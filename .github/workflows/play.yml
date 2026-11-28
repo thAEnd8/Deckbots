@@ -1,0 +1,57 @@
+name: AAB Deckbots para Google Play
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+        shell: bash -eo pipefail {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Armar la página
+        run: npm install --no-audit --no-fund && node scripts/prepare-www.mjs
+
+      - name: Llave privada de Google Play (desde los secretos)
+        env:
+          KS_B64: ${{ secrets.DECKBOTS_UPLOAD_KEYSTORE }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "LP_KS_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Crear proyecto Android
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: npx cap add android && node scripts/patch-android.mjs && npx cap sync android
+
+      - name: Compilar AAB firmado
+        env:
+          LP_KS_PASS: ${{ secrets.DECKBOTS_UPLOAD_PASS }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          VER=$(node -p "require('../package.json').version")
+          mkdir -p ../out
+          cp app/build/outputs/bundle/release/app-release.aab "../out/Deckbots-V${VER%.*}-play.aab"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deckbots-aab-play
+          path: web/out/*.aab
