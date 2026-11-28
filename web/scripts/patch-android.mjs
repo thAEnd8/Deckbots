@@ -45,7 +45,27 @@ edit(join(A, 'app', 'build.gradle'), s => s
     }`));
 }
 
-edit(join(A, 'variables.gradle'), s => s.replace(/minSdkVersion = \d+/, 'minSdkVersion = 24'));
+// versión para Google Play (taller "release"): se firma con la llave privada que vive en los secretos de GitHub,
+// nunca en el repo, y usa el identificador de la tienda (play.json)
+if (process.env.LP_KS_FILE) {
+  const play = JSON.parse(readFileSync(join(root, 'play.json'), 'utf8'));
+  edit(join(A, 'app', 'build.gradle'), s => s
+    .replace('    signingConfigs {', `    signingConfigs {
+        release {
+            storeFile file(System.getenv('LP_KS_FILE'))
+            storePassword System.getenv('LP_KS_PASS')
+            keyAlias System.getenv('LP_KEY_ALIAS') ?: 'upload'
+            keyPassword System.getenv('LP_KS_PASS')
+        }`)
+    .replace('        release {\n            minifyEnabled false', '        release {\n            signingConfig signingConfigs.release\n            minifyEnabled false')
+    .replace(/applicationId "[^"]*"/, `applicationId "${play.appId}"`));
+}
+
+// Android 7 o más nuevo (Capacitor 8 ya trae 24; solo se ajusta si fuera distinto)
+{
+  const f = join(A, 'variables.gradle'), v = readFileSync(f, 'utf8');
+  writeFileSync(f, v.replace(/minSdkVersion = \d+/, 'minSdkVersion = 24'));
+}
 
 // solo vertical
 edit(join(A, 'app', 'src', 'main', 'AndroidManifest.xml'), s =>
