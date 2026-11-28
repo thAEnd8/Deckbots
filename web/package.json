@@ -1,7 +1,7 @@
 {
   "name": "litopulso",
   "private": true,
-  "version": "10.7.0",
+  "version": "10.8.0",
   "description": "Deckbots: prototipo HTML empaquetado como app de Android",
   "dependencies": {
     "@capacitor/android": "8.6.1",
@@ -9,6 +9,7 @@
     "@capacitor/cli": "8.6.1",
     "@capacitor/core": "8.6.1",
     "@capacitor/haptics": "8.0.2",
+    "@capacitor/local-notifications": "8.3.1",
     "@capacitor/status-bar": "8.0.4",
     "@fontsource/chakra-petch": "5.2.5",
     "@fontsource/inter": "5.2.5"

@@ -5,5 +5,11 @@
   "android": {
     "backgroundColor": "#0e1319",
     "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_deckbots",
+      "iconColor": "#3FD9D2"
+    }
   }
 }

@@ -67,9 +67,11 @@ if (process.env.LP_KS_FILE) {
   writeFileSync(f, v.replace(/minSdkVersion = \d+/, 'minSdkVersion = 24'));
 }
 
-// solo vertical
-edit(join(A, 'app', 'src', 'main', 'AndroidManifest.xml'), s =>
-  s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"'));
+// solo vertical; y sin alarmas exactas (las notificaciones no las necesitan y Google Play las restringe)
+edit(join(A, 'app', 'src', 'main', 'AndroidManifest.xml'), s => s
+  .replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">')
+  .replace('<uses-permission android:name="android.permission.INTERNET" />', '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />')
+  .replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"'));
 
 // colores y pantalla de carga
 put(join(res, 'values', 'lp_colors.xml'), `<?xml version="1.0" encoding="utf-8"?>
@@ -117,5 +119,15 @@ put(join(res, 'drawable', 'lp_splash.xml'), `<?xml version="1.0" encoding="utf-8
     <item android:drawable="@color/lp_bg"/>
     <item android:width="140dp" android:height="140dp" android:gravity="center" android:drawable="@drawable/lp_logo"/>
 </layer-list>
+`);
+// ícono pequeño de las notificaciones (blanco, Android lo pinta del color del juego)
+put(join(res, 'drawable', 'ic_stat_deckbots.xml'), `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2 L20.7,7 L20.7,17 L12,22 L3.3,17 L3.3,7 Z M12,8 L8.5,12 L12,16 L15.5,12 Z"
+        android:fillType="evenOdd"/>
+</vector>
 `);
 console.log('Android listo: versión', `${maj}.${min}.${build}`);

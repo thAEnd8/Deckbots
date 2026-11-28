@@ -1,0 +1,71 @@
+@@ 730 730 1
+.shx svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+@@ 892 896 17
+.rem { position: relative; overflow: hidden; min-height: 108px; padding: 10px 4px 12px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--line); border-radius: 4px 14px 4px 14px; background: var(--panel); color: var(--fg); text-align: center; cursor: pointer; }
+.rem:not(.free) { border-color: color-mix(in srgb, var(--rc) 55%, var(--line)); background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--rc) 24%, var(--panel)), var(--panel) 72%); }
+.rem .rgem { position: relative; width: 42px; height: 46px; display: block; animation: remBob 3s ease-in-out infinite; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 65%, transparent)); }
+.rem .rgem svg { width: 100%; height: 100%; display: block; }
+.rem .rgem .o { fill: color-mix(in srgb, var(--rc) 38%, #0b1016); stroke: var(--rc); stroke-width: 1.6; stroke-linejoin: round; }
+.rem .rgem .i { fill: color-mix(in srgb, var(--rc) 75%, #fff); opacity: .9; }
+.rem .rgem .f { fill: none; stroke: color-mix(in srgb, var(--rc) 70%, #fff); stroke-width: .8; opacity: .55; }
+.rem .rgem .t { fill: #fff; opacity: .28; }
+.rem b { font: 700 12.5px var(--font-display); color: color-mix(in srgb, var(--rc) 55%, var(--fg)); }
+.rem .rbar { position: absolute; left: 10px; right: 10px; bottom: 6px; height: 3px; border-radius: 2px; background: #ffffff14; overflow: hidden; }
+.rem .rbar i { display: block; height: 100%; width: var(--p); background: var(--rc); border-radius: 2px; }
+.rem .rrib { position: absolute; top: 9px; right: -26px; transform: rotate(38deg); padding: 2px 26px; background: #ffd34a; color: #2c1c00; font: 800 9px var(--font-display); letter-spacing: .08em; font-style: normal; box-shadow: 0 2px 6px #0008; }
+.rem .rgem s { position: absolute; width: 5px; height: 5px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: remTw 1.8s ease-in-out infinite; }
+.rem .rgem s:nth-of-type(1) { left: -6px; top: 6px; } .rem .rgem s:nth-of-type(2) { right: -7px; top: 14px; animation-delay: .6s; } .rem .rgem s:nth-of-type(3) { left: 16px; top: -6px; animation-delay: 1.2s; }
+@keyframes remBob { 50% { transform: translateY(-3px); } }
+@keyframes remShake { 0%, 62%, 100% { transform: rotate(0) scale(1); } 68% { transform: rotate(-9deg) scale(1.1); } 74% { transform: rotate(8deg) scale(1.1); } 80% { transform: rotate(-6deg) scale(1.06); } 86% { transform: rotate(4deg); } }
+@keyframes remTw { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } }
+@@ 897 898 2
+.rem.ready { border: 2px solid var(--rc); animation: remRdy 1.6s ease-in-out infinite; }
+.rem.ready .rgem { animation: remShake 1.8s ease-in-out infinite; filter: drop-shadow(0 0 12px var(--rc)) brightness(1.15); }
+@@ 899 900 1
+@keyframes remRdy { 50% { box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 60%, transparent), inset 0 0 14px color-mix(in srgb, var(--rc) 25%, transparent); } }
+@@ 1073 1074 1
+  .ringmap .you .pl, .seekhex i, .rem.ready, .rem .rgem, .rem.ready .rgem, .rem .rgem s { animation: none; }
+@@ 1114 1115 2
+.rem.rbw .rgem svg { animation: rbwHue 2.6s linear infinite; }
+@keyframes rbwHue { to { filter: hue-rotate(360deg); } }
+@@ 1261 1262 1
+    <p class="hxver"><span class="rec"></span> · v10.8</p>
+@@ 1307 1307 1
+    <div class="setrow" id="notifRow"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></i><div class="stx"><b>Notificaciones</b><small>Remanentes listos y recordatorios para jugar</small></div><button class="tg" id="notifTg" aria-label="Notificaciones" aria-pressed="true"></button></div>
+@@ 1310 1311 1
+    <p class="ver">Deckbots · v10.8</p>
+@@ 3684 3684 1
+  if (rem) setTimeout(() => notifSync(true), 1200);
+@@ 3736 3737 2
+    const pct = ready ? 100 : Math.max(4, Math.min(99, Math.round(100 - (x.at - Date.now()) / (R.h * 36e5) * 100)));
+    return '<button class="rem' + (ready ? ' ready' : '') + (x.t === 'a' ? ' rbw' : '') + '" data-rem="' + i + '" style="--rc:' + R.c + ';--p:' + pct + '%" aria-label="Remanente ' + R.n + (ready ? ', listo para abrir' : ', faltan ' + remLeft(x)) + '">' + (ready ? '<em class="rrib">LISTO</em>' : '') + '<span class="rgem">' + REMGEM + (ready ? '<s></s><s></s><s></s>' : '') + '</span><b>' + R.n + '</b><small>' + (ready ? 'Toca para abrir' : remLeft(x)) + '</small></button>';
+@@ 3740 3740 25
+// ---- notificaciones (solo en la app instalada): remanentes listos y recordatorios para jugar ----
+const LN = () => window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+let notifOn = true; try { notifOn = localStorage.getItem('lito-notif') !== '0'; } catch (e) {}
+function notifHour(t) { const d = new Date(t), h = d.getHours(); if (h >= 22 || h < 9) { if (h >= 22) d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); } return d; }
+async function notifSync(ask) {
+  const L = LN(); if (!L) return;
+  try {
+    const pend = await L.getPending();
+    if (pend && pend.notifications && pend.notifications.length) await L.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
+    if (!notifOn) return;
+    let pm = await L.checkPermissions();
+    if (pm.display !== 'granted' && ask && pm.display !== 'denied') pm = await L.requestPermissions();
+    if (pm.display !== 'granted') return;
+    const now = Date.now(), list = [];
+    ((HX && HX.rem) || []).forEach((x, i) => { if (x && x.at > now + 30000) list.push({ id: 100 + i, title: '¡Remanente ' + REM[x.t].n.toLowerCase() + ' listo!', body: 'Ya se estabilizó. Entra a abrirlo y mira qué trae.', schedule: { at: new Date(x.at), allowWhileIdle: true }, isExactNotification: false }); });
+    const rob = ROBOTS[(build && build.robot) || 'petreo'].name;
+    list.push({ id: 200, title: 'El Hexx te espera', body: (pname || 'Piloto') + ', tu ' + rob + ' está listo para otro duelo.', schedule: { at: notifHour(now + 22 * 36e5), allowWhileIdle: true }, isExactNotification: false });
+    list.push({ id: 201, title: 'Tus rivales siguen subiendo', body: 'Juega un duelo rápido y defiende tu anillo en el Hexx.', schedule: { at: notifHour(now + 72 * 36e5), allowWhileIdle: true }, isExactNotification: false });
+    await L.schedule({ notifications: list });
+  } catch (e) {}
+}
+function notifUi() { const b = $('#notifTg'); if (b) b.setAttribute('aria-pressed', String(notifOn)); const r = $('#notifRow'); if (r) r.hidden = !LN(); }
+$('#notifTg').addEventListener('click', () => { AU.tap(); notifOn = !notifOn; try { localStorage.setItem('lito-notif', notifOn ? '1' : '0'); } catch (e) {} notifUi(); notifSync(notifOn); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) notifSync(false); });
+const REMGEM = '<svg viewBox="-20 -22 40 44" aria-hidden="true"><path class="o" d="M0 -20 L17 -10 V10 L0 20 L-17 10 V-10 Z"/><path class="t" d="M0 -20 L17 -10 L0 -4 L-17 -10 Z"/><path class="i" d="M0 -8 L7 -4 V4 L0 8 L-7 4 V-4 Z"/><path class="f" d="M0 -20 V-8 M17 -10 L7 -4 M17 10 L7 4 M0 20 V8 M-17 10 L-7 4 M-17 -10 L-7 -4"/></svg>';
+@@ 3762 3763 1
+  HX.rem[i] = null; hxSave(); notifSync(false);
+@@ 4071 4071 1
+notifUi(); notifSync(false);
