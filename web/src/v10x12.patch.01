@@ -1,0 +1,371 @@
+@@ 209 209 6
+.rule { margin: -2px 0 0; min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted, #9aa8b8); }
+.rule:empty { visibility: hidden; }
+.rule.in { animation: ruleIn .35s ease-out; }
+.rule .cico.sm { width: 20px; height: 20px; }
+.rule.good b { color: #6fe39a; } .rule.bad b { color: #ff6b81; }
+@keyframes ruleIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@@ 523 523 36
+.cm-pulse { animation: cmPulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cm-float { animation: cmFloat 3.6s ease-in-out infinite; }
+.cm-blink { animation: cmBlink 1.6s steps(2, jump-none) infinite; }
+.cm-hue { animation: cmHue 4s linear infinite; }
+.cm-dash { stroke-dasharray: 6 6; animation: cmDash 1.2s linear infinite; }
+.cm-sweep { animation: cmSweep 5s ease-in-out infinite alternate; transform-origin: 55px 0; transform-box: view-box; }
+.cm-ring { animation: cmRing 2.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.cm-shake { animation: cmShake .5s linear infinite; }
+.cm-glitch { animation: cmGlitch 1.4s steps(1) infinite; }
+.cm-rise { animation: cmRise 1.6s ease-out both; }
+@keyframes cmPulse { 50% { opacity: .55; } }
+@keyframes cmFloat { 50% { transform: translateY(-4px); } }
+@keyframes cmBlink { 50% { opacity: .25; } }
+@keyframes cmHue { to { filter: hue-rotate(360deg); } }
+@keyframes cmDash { to { stroke-dashoffset: -12; } }
+@keyframes cmSweep { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+@keyframes cmRing { from { transform: scale(.7); opacity: .7; } to { transform: scale(1.4); opacity: 0; } }
+@keyframes cmShake { 25% { transform: translate(1.5px, -1px); } 75% { transform: translate(-1.5px, 1px); } }
+@keyframes cmGlitch { 0%, 100% { transform: none; opacity: 1; } 20% { transform: translate(-4px, 0); opacity: .7; } 22% { transform: translate(5px, 1px); } 24% { transform: none; } 60% { opacity: .5; } 62% { opacity: 1; } }
+@keyframes cmRise { from { transform: translateY(40px); } }
+@media (prefers-reduced-motion: reduce) { [class*="cm-"] { animation: none !important; } }
+.stchips { display: flex; gap: 6px; overflow-x: auto; max-width: 520px; width: 100%; margin: 12px auto 0; padding-bottom: 2px; }
+.stchips button { flex: none; padding: 7px 12px; border-radius: 4px 12px 4px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 600 12.5px var(--font-display); letter-spacing: .04em; }
+.stchips button[aria-selected="true"] { background: var(--you); border-color: var(--you); color: #000; } .stchips button:disabled { opacity: .35; }
+.cmv { position: relative; border-radius: 6px; overflow: hidden; border: 2px solid #000; box-shadow: 0 0 0 1px var(--line), 4px 4px 0 #000; background: #0b1016; aspect-ratio: 300 / 190; }
+.cmv svg { display: block; width: 100%; height: 100%; } .cmv.in svg { animation: cmIn .45s ease-out; }
+@keyframes cmIn { from { opacity: 0; transform: scale(1.04); } }
+.cmlk { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 8px; padding: 16px; text-align: center; color: var(--muted); font: 600 13px var(--font-display); background: repeating-linear-gradient(135deg, #0f151d 0 10px, #121a23 10px 20px); }
+.cmlk svg { width: 30px; height: 30px; }
+.cmmeta { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; } .cmnew { padding: 2px 8px; border-radius: 10px; background: #ffd34a; color: #000; font: 700 11px var(--font-display); letter-spacing: .06em; }
+.stbody .cmtxt { font-size: 17px; line-height: 1.5; } .stbody .cmtxt b { color: var(--you); }
+.cmstrip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 4px; }
+.cmth { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #0b1016; aspect-ratio: 300 / 190; cursor: pointer; }
+.cmth svg { display: block; width: 100%; height: 100%; } .cmth * { animation: none !important; }
+.cmth.lk { background: repeating-linear-gradient(135deg, #0f151d 0 5px, #121a23 5px 10px); } .cmth.lk svg { width: 26%; height: 40%; margin: auto; opacity: .45; position: absolute; inset: 0; }
+.cmth.boss { border-color: #ffd34a88; } .cmth.nw::after { content: ''; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: #ffd34a; box-shadow: 0 0 6px #ffd34a; }
+@@ 1306 1307 1
+    <p class="hxver"><span class="rec"></span> · v10.12</p>
+@@ 1357 1358 1
+    <p class="ver">Deckbots · v10.12</p>
+@@ 1442 1442 1
+    <p class="rule" id="rule" aria-hidden="true"></p>
+@@ 1463 1464 2
+  <div class="sthead"><button class="stback" id="stClose" aria-label="Cerrar">&#8592;</button><b id="stTitle">Historia</b></div>
+  <div class="stchips" id="stChips" role="tablist" aria-label="Capítulos"></div>
+@@ 1503 1503 1
+    <button class="btn gold" id="endStory" hidden>Ver nueva viñeta</button>
+@@ 1504 1504 1
+    <button class="btn ghost" id="endShare">Retar a un amigo</button>
+@@ 2739 2739 21
+// regla que decidió el turno: qué tipo le gana a cuál
+const RULES = {
+  'attack|dodge': ['attack', 'gana a'], 'attack|guard': ['guard', 'frena'],
+  'skill|guard': ['skill', 'rompe'], 'skill|dodge': ['dodge', 'evita'],
+  'over|dodge': ['dodge', 'evita'], 'over|guard': ['guard', 'frena la mitad de']
+};
+function ruleOf(a, b) {
+  const r = RULES[a + '|' + b] || RULES[b + '|' + a];
+  if (r) return { w: r[0], l: r[0] === a ? b : a, v: r[1] };
+  if (isDef({ type: a }) && isDef({ type: b })) return { t: 'Nadie ataca' };
+  return { t: 'Los dos atacan: se cruzan' };
+}
+function showRule(a, b) {
+  const ru = $('#rule'); if (!ru) return;
+  const r = ruleOf(a, b), ic = t => '<span class="cico sm" style="--tc:' + TCOL[t] + '">' + icon(t) + '</span>';
+  ru.className = 'rule';
+  if (r.t) ru.innerHTML = r.t;
+  else { ru.innerHTML = ic(r.w) + '<b>' + TYPE_NAME[r.w] + '</b> ' + r.v + ' ' + TYPE_NAME[r.l] + ic(r.l); if (a !== b) ru.classList.add(r.w === a ? 'good' : 'bad'); }
+  void ru.offsetWidth; ru.classList.add('in');
+}
+
+@@ 2743 2743 1
+  { const ru = $('#rule'); if (ru) { ru.innerHTML = ''; ru.className = 'rule'; } }
+@@ 2830 2830 1
+  showRule(card.type, bc.type);
+@@ 2855 2856 1
+  $('.xpbox .xpbar').hidden = false; $('#endGarage').hidden = false; $('#endShare').hidden = false; $('#again').disabled = false; $('#again').textContent = HXBOT ? 'Buscar otro rival' : 'Revancha'; $('#endHome').textContent = HXBOT ? 'Volver al Hexx' : 'Inicio';
+@@ 2865 2865 1
+  CMNEW = null;
+@@ 2866 2866 1
+  { const b = $('#endStory'); b.hidden = !CMNEW; if (CMNEW) b.textContent = CMNEW.boss ? 'Ver el final del capítulo ' + CMNEW.c : 'Ver nueva viñeta del cómic'; }
+@@ 2927 2928 2
+  h += '<div class="cmstrip">' + Array.from({ length: 6 }, (_, j) => { const ok = cmOpen(cur, j); return '<button class="cmth' + (ok ? '' : ' lk') + (j === 5 ? ' boss' : '') + (ok && !CMSEEN[cur + '-' + j] ? ' nw' : '') + '" data-cm="' + cur + '-' + j + '" aria-label="' + (j === 5 ? 'Final del capítulo' : 'Viñeta ' + (j + 1)) + (ok ? '' : ' (bloqueada)') + '">' + (ok ? CM.svg(cur - 1, j, cmCore()) : LOCKSVG) + '</button>'; }).join('') + '</div>';
+  h += '<button class="btn-link" id="storyBtn">Leer la historia</button>';
+@@ 3056 3057 1
+$('#endHome').addEventListener('click', () => { const hx = HXBOT || PVP.ranked; $('#end').hidden = true; pvpLeave(); HXBOT = false; show('home'); if (hx) goPage('home', true); const n = CMNEW; if (n && n.boss && !$('#endStory').hidden && !CMSEEN[n.c + '-' + n.i]) setTimeout(() => openStory(n.c, n.i), 250); });
+@@ 3144 3145 1
+      col.st = 0; col.bs = (col.bs | 0) + 1; col.mod = col.mod || {}; if (col.bs <= 5) CMNEW = { c: col.bs, i: 5, boss: true };
+@@ 3152 3153 1
+  } else if (res === 'win' && dif !== 'easy' && (col.st | 0) < 5) { col.st = (col.st | 0) + 1; if ((col.bs | 0) < 5) CMNEW = { c: (col.bs | 0) + 1, i: col.st - 1 }; msg += col.st === 5 ? ' · ¡Peldaño 5! El jefe te espera en Historia' : ' · Peldaño ' + col.st + '/5'; }
+@@ 3372 3373 181
+// ---- cómic de la historia: 5 capítulos × 6 viñetas (dibujos SVG) ----
+const CM = (() => {
+  const HX = '#a98bff', HX2 = '#6c4fd6';
+  const r = (x, y, w, h, c, o) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"' + (o != null ? ' opacity="' + o + '"' : '') + '/>';
+  const ci = (x, y, rr, c, o, cls) => '<circle' + (cls ? ' class="' + cls + '"' : '') + ' cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + c + '"' + (o != null ? ' opacity="' + o + '"' : '') + '/>';
+  const pa = (d, c, o, cls) => '<path' + (cls ? ' class="' + cls + '"' : '') + ' d="' + d + '" fill="' + c + '"' + (o != null ? ' opacity="' + o + '"' : '') + '/>';
+  const st = (d, c, w, o, cls) => '<path' + (cls ? ' class="' + cls + '"' : '') + ' d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (o != null ? ' opacity="' + o + '"' : '') + '/>';
+  const hx = (rr, x, y, f, s, w, o, cls) => '<polygon' + (cls ? ' class="' + cls + '"' : '') + ' points="' + hexPts(rr, x, y) + '" fill="' + f + '"' + (s ? ' stroke="' + s + '" stroke-width="' + (w || 2) + '" stroke-linejoin="round"' : '') + (o != null ? ' opacity="' + o + '"' : '') + '/>';
+  const g = (inner, tr, cls) => { const t = '<g' + (tr ? ' transform="' + tr + '"' : '') + '>' + inner + '</g>'; return cls ? '<g class="' + cls + '">' + t + '</g>' : t; };
+  const glow = (x, y, rr, c, o, cls) => g(ci(x, y, rr, c, o * .35) + ci(x, y, rr * .66, c, o * .5) + ci(x, y, rr * .36, c, o), '', cls);
+  const sfx = (x, y, t, c, sz, rot) => '<text x="' + x + '" y="' + y + '" transform="rotate(' + (rot || -6) + ' ' + x + ' ' + y + ')" text-anchor="middle" fill="' + c + '" stroke="#000" stroke-width="3" paint-order="stroke" style="font:700 ' + (sz || 18) + 'px var(--font-display);letter-spacing:.04em">' + t + '</text>';
+  const stars = (n, seed, h) => { let s = seed * 9301 + 49297, o = ''; for (let i = 0; i < n; i++) { s = (s * 9301 + 49297) % 233280; const x = s / 233280 * 300; s = (s * 9301 + 49297) % 233280; const y = s / 233280 * (h || 90); o += ci(x.toFixed(1), y.toFixed(1), i % 4 ? .8 : 1.3, '#dfe8ff', i % 3 ? .35 : .7); } return o; };
+  const city = (y, c, k) => pa(k ? 'M0 190V' + (y + 6) + 'h20v-14h12v-10h10v24h16v-30h18v22h10v-12h14v26h22v-20h16v-16h10v30h18v-8h16v-22h14v26h20v-12h12v20h16v-34h14v28h18v-10h10v16h20v' + (190 - y) + 'z'
+    : 'M0 190V' + y + 'h18v-14h14v14h10v-24h20v24h12v-10h16v20h12v-16h22v16h14v-12h18v-14h12v22h16v-8h20v-18h14v26h18v-12h12v14h20v-24h14v20h14v' + (190 - y) + 'z', c);
+  const hexx = (x, y, rr, cls) => glow(x, y, rr * 2.4, HX, .45, cls || 'cm-pulse') + hx(rr, x, y, 'none', HX, 2.2, .9) + hx(rr * .55, x, y, HX, null, 0, .35, 'cm-pulse') +
+    st('M' + x + ' ' + (y - rr) + 'V' + (y - rr * 3.2) + 'M' + (x - rr) + ' ' + (y - rr * .6) + 'L' + (x - rr * 2.6) + ' ' + (y - rr * 2.4) + 'M' + (x + rr) + ' ' + (y - rr * .6) + 'L' + (x + rr * 2.6) + ' ' + (y - rr * 2.4), HX, 1.4, .35, 'cm-pulse');
+  // persona (pies en 0,0, ~100 de alto). o: {raise, core, back, stoneC, dim}
+  const person = (x, y, s, o) => {
+    o = o || {}; const c = o.core || '#3fd9d2', B = o.body || '#2b3646', K = o.skin || '#8a7462', D = '#1a222d';
+    const armR = o.raise ? st('M11 -68 L24 -78 L34 -90', B, 7) + '<rect x="28" y="-96" width="11" height="9" rx="2" transform="rotate(-40 33 -91)" fill="#9aa8b8"/>' + ci(33.5, -91.5, 2.2, c, 1, 'cm-blink')
+      : st('M11 -68 L18 -52 L20 -42', B, 7) + '<rect x="15" y="-47" width="10" height="8" rx="2" fill="#9aa8b8"/>' + ci(20, -43, 2, c, 1);
+    return g(
+      pa('M-10 0 L-7 -38 H-1 L-2 0Z M2 0 L1 -38 H7 L10 0Z', D) +
+      pa('M-15 -36 L-12 -70 Q0 -77 12 -70 L15 -36Z', B) + pa('M-12 -66 L-5 -60 L-9 -48Z', o.stoneC || '#5b5048', .9) +
+      st('M-11 -68 L-18 -52 L-19 -40', B, 7) + armR +
+      glow(0, -56, 12, c, o.dim ? .25 : .6, 'cm-pulse') + hx(5.5, 0, -56, o.dim ? '#55606e' : c, '#0b1016', 1.2) +
+      ci(0, -86, 10.5, K) + (o.back ? pa('M-10.5 -86 a10.5 10.5 0 0 1 21 0 v3 h-21z', '#1d1a19') : pa('M-10.5 -88 a10.5 10.5 0 0 1 21 0 q-8 -5 -21 0z', '#1d1a19') + pa('M3 -84 l6 -2 l1 6 l-5 2z', '#5b5048', .9)),
+      'translate(' + x + ' ' + y + ') scale(' + s + ')');
+  };
+  const pid = (x, y, s, c, cls) => g(glow(0, 0, 40, c, .25) + hx(30, 0, 0, 'none', c, 3) + hx(22, 0, 0, c, null, 0, .14) + '<rect x="-12" y="-6" width="7" height="10" rx="3" fill="' + c + '"/><rect x="5" y="-6" width="7" height="10" rx="3" fill="' + c + '"/>' + st('M-7 11q7 5 14 0', c, 3),
+    'translate(' + x + ' ' + y + ') scale(' + s + ')', cls || 'cm-float');
+  const bot = (id, x, y, w, c, cls) => '<g' + (cls ? ' class="' + cls + '"' : '') + '>' + robotSVG(id).replace('<svg viewBox="0 0 120 140" aria-hidden="true">', '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + (w * 140 / 120).toFixed(1) + '" viewBox="0 0 120 140" style="--side:' + c + '">') + '</g>';
+  const crys = (x, y, s, c, cls) => g('<polygon points="0,-22 8,-9 8,10 0,17 -8,10 -8,-9" fill="' + c + '" stroke="#0b1016" stroke-width="1.5"/>' + '<polygon points="0,-22 8,-9 8,10 0,17" fill="#fff" opacity=".18"/>' + st('M-4 -8 L-4 6', '#fff', 1.6, .55),
+    'translate(' + x + ' ' + y + ') scale(' + s + ')', cls);
+  const crysA = (x, y, s, cls) => g('<g class="cm-hue"><polygon points="0,-22 8,-9 8,10 0,17 -8,10 -8,-9" fill="#ff5d73"/><polygon points="0,-22 8,-9 8,0 0,4" fill="#ffe066"/><polygon points="0,4 8,0 8,10 0,17" fill="#5fb4ff"/><polygon points="-8,-9 0,-22 0,4 -8,6" fill="#6ee7a8"/></g>' +
+    '<polygon points="0,-22 8,-9 8,10 0,17 -8,10 -8,-9" fill="none" stroke="#0b1016" stroke-width="1.5"/>' + st('M-4 -8 L-4 6', '#fff', 1.6, .55), 'translate(' + x + ' ' + y + ') scale(' + s + ')', cls);
+  const lit = (x, y, s, c) => g(ci(0, 0, 20, 'none') + '<circle cx="0" cy="0" r="20" fill="#11161d" stroke="' + c + '" stroke-width="3"/><polygon points="0,-13 12,8 -12,8" fill="none" stroke="' + c + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<text x="0" y="5" text-anchor="middle" fill="' + c + '" style="font:700 9px var(--font-display);letter-spacing:.08em">LIT</text>', 'translate(' + x + ' ' + y + ') scale(' + s + ')');
+  const wall = (y, c) => r(0, y, 300, 190 - y, c);
+  const ground = (y, c, c2) => pa('M0 ' + y + ' Q75 ' + (y - 6) + ' 150 ' + y + ' T300 ' + y + ' V190 H0Z', c) + (c2 ? pa('M0 ' + (y + 14) + ' Q90 ' + (y + 8) + ' 170 ' + (y + 16) + ' T300 ' + (y + 12) + ' V190 H0Z', c2) : '');
+  const bracelet = (x, y, s, c, screen) => g('<ellipse cx="0" cy="0" rx="44" ry="17" fill="none" stroke="#9aa8b8" stroke-width="10"/><rect x="-26" y="-22" width="52" height="34" rx="6" fill="#1d2530" stroke="#5d6b7c" stroke-width="2"/><rect x="-21" y="-17" width="42" height="24" rx="3" fill="#0a0f15"/>' + (screen || ''),
+    'translate(' + x + ' ' + y + ') scale(' + s + ')');
+  // ---- jefes ----
+  const guardian = (x, y, s) => g(
+    glow(0, -112, 30, HX, .35, 'cm-pulse') +
+    pa('M-12 0 L-9 -46 H-2 L-3 0Z M3 0 L2 -46 H9 L12 0Z', '#232c38') +
+    pa('M-20 -46 L-16 -100 L0 -108 L16 -100 L20 -46Z', '#3a4452') + pa('M-16 -100 L0 -108 L16 -100 L0 -94Z', '#4d596a') +
+    pa('M-34 -100 L-16 -104 L-14 -86 L-30 -84Z M34 -100 L16 -104 L14 -86 L30 -84Z', '#4d596a') +
+    hx(12, 0, -122, '#2b3440', '#4d596a', 2) + '<rect class="cm-blink" x="-8" y="-125" width="16" height="5" rx="2" fill="' + HX + '"/>' +
+    hx(6, 0, -74, HX, '#0b1016', 1.5, 1, 'cm-pulse') +
+    st('M30 -84 L36 -40', '#3a4452', 7) + st('M40 6 L40 -160', '#c9b8ff', 3) + st('M40 -160 L40 -175', '#fff', 4, .9, 'cm-blink') + glow(40, -170, 10, HX, .7, 'cm-pulse') + st('M-30 -84 L-34 -44', '#3a4452', 7),
+    'translate(' + x + ' ' + y + ') scale(' + s + ')');
+  const coloso = (x, y, s, eyes) => g(
+    pa('M-38 0 L-30 -50 L-12 -46 L-14 0Z M14 0 L12 -46 L30 -50 L38 0Z', '#4a3f38') +
+    pa('M-46 -50 L-40 -112 L-12 -128 L14 -126 L42 -110 L46 -50 L20 -42 L-20 -42Z', '#5d4f45') +
+    pa('M-40 -112 L-12 -128 L-2 -100 L-30 -86Z', '#6e5e52') + pa('M14 -126 L42 -110 L28 -88 L4 -98Z', '#4a3f38') +
+    pa('M-46 -108 L-70 -96 L-78 -50 L-62 -44 L-56 -84 L-42 -90Z M46 -108 L70 -96 L78 -50 L62 -44 L56 -84 L42 -90Z', '#54473e') +
+    pa('M-22 -128 L-18 -152 L18 -154 L24 -128Z', '#6e5e52') + (eyes ? '<rect class="cm-blink" x="-12" y="-145" width="8" height="5" fill="#ffb347"/><rect class="cm-blink" x="5" y="-145" width="8" height="5" fill="#ffb347"/>' : '') +
+    crys(-24, -74, .55, '#5fb4ff') + crys(18, -82, .6, '#ff5d73') + crys(-4, -108, .45, '#ffe066') + crys(32, -60, .4, '#a7b0bb') + crys(-66, -70, .4, '#6ee7a8') + crysA(66, -66, .45),
+    'translate(' + x + ' ' + y + ') scale(' + s + ')');
+  const custodia = (x, y, s) => g(
+    glow(0, -70, 60, '#9fe7ff', .25, 'cm-pulse') +
+    pa('M-24 0 L-20 -40 H-6 L-8 0Z M8 0 L6 -40 H20 L24 0Z', '#3b5368') +
+    pa('M-34 -40 L-30 -110 H30 L34 -40Z', '#5e7e98') + pa('M-30 -110 H30 L26 -100 H-26Z', '#cfefff', .7) +
+    '<rect x="-18" y="-96" width="36" height="40" rx="3" fill="#0d1a26" stroke="#9fe7ff" stroke-width="2"/>' + st('M-9 -96V-56M0 -96V-56M9 -96V-56', '#9fe7ff', 2, .8) +
+    '<ellipse cx="-3" cy="-66" rx="7" ry="3" fill="none" stroke="#9aa8b8" stroke-width="2"/><ellipse cx="5" cy="-80" rx="7" ry="3" fill="none" stroke="#9aa8b8" stroke-width="2"/>' +
+    pa('M-34 -110 L-48 -126 L-40 -104Z M-26 -110 L-30 -132 L-20 -110Z M34 -110 L48 -126 L40 -104Z M26 -110 L30 -132 L20 -110Z', '#dff6ff') +
+    '<rect x="-16" y="-134" width="32" height="22" rx="4" fill="#5e7e98"/><rect x="-11" y="-127" width="22" height="5" rx="2" fill="#9fe7ff" class="cm-blink"/>' +
+    st('M-34 -100 L-48 -60', '#5e7e98', 10) + st('M34 -100 L48 -60', '#5e7e98', 10) + pa('M-54 -62 l6 -6 l8 4 l-2 10 l-10 2z M54 -62 l-6 -6 l-8 4 l2 10 l10 2z', '#dff6ff'),
+    'translate(' + x + ' ' + y + ') scale(' + s + ')');
+  const furioso = (x, y, s) => g(
+    glow(0, -70, 70, '#ff7a3a', .4, 'cm-pulse') +
+    st('M-30 -70 L-62 -96 L-74 -70 M-30 -60 L-66 -44 L-58 -20 M30 -70 L62 -96 L74 -70 M30 -60 L66 -44 L58 -20', '#3a3030', 8) +
+    ci(0, -70, 36, '#2a2222') + ci(0, -70, 26, '#ff7a3a', 1, 'cm-pulse') + ci(0, -70, 14, '#ffd08a') +
+    st('M-20 -92 L-8 -74 L-16 -60 M14 -96 L6 -78 L18 -66 M-4 -40 L2 -54 L-6 -62', '#2a2222', 3) +
+    st('M0 -110 V-128 M28 -98 L40 -112 M-28 -98 L-40 -112', '#ffb15a', 3, .9, 'cm-blink') +
+    pa('M-22 -34 L-30 0 H-14 L-8 -32Z M22 -34 L30 0 H14 L8 -32Z', '#3a3030'),
+    'translate(' + x + ' ' + y + ') scale(' + s + ')');
+  const origen = (x, y, s, c, broken) => g(
+    glow(0, -70, 90, HX, .45, 'cm-pulse') +
+    (broken ? [[-40, -110, 18], [36, -120, 14], [-58, -50, 12], [54, -40, 16], [0, -140, 10], [-20, -20, 9], [22, -10, 11]].map(p => hx(p[2], p[0], p[1], '#d9ccff', HX, 1.5, .85, 'cm-float')).join('')
+      : '<polygon points="0,-150 46,-110 46,-30 0,10 -46,-30 -46,-110" fill="#d9ccff" opacity=".22" stroke="' + HX + '" stroke-width="3"/><polygon points="0,-150 46,-110 46,-30 0,10" fill="#fff" opacity=".08"/>' +
+        g(pa('M-8 0 L-6 -30 H-1 L-1 0Z M1 0 L1 -30 H6 L8 0Z M-12 -28 L-10 -56 Q0 -61 10 -56 L12 -28Z', c, .85) + ci(0, -68, 8.5, c, .85) + hx(4.5, 0, -45, '#fff', null, 0, 1, 'cm-pulse'), 'translate(0 -8) scale(.95)')),
+    'translate(' + x + ' ' + y + ') scale(' + s + ')');
+
+  // ---- las 30 viñetas ----
+  const P = [
+    [ // 1 · La grieta del Hexx
+      c => r(0, 0, 300, 190, '#0b1020') + stars(26, 1) + hexx(214, 104, 16) + city(118, '#141b29') + city(140, '#0f141d', 1) + person(64, 186, .95, { core: c, back: true }),
+      c => r(0, 0, 300, 190, '#101826') + r(0, 150, 300, 40, '#0c121b') + st('M0 150H300', '#1f2a38', 2) + person(70, 178, 1, { core: c, raise: true }) + pid(150, 62, .9, c) + bot('petreo', 196, 72, 82, c),
+      c => r(0, 0, 300, 190, '#0b1020') + stars(18, 3) + hexx(150, 96, 13) + '<polygon class="cm-sweep" points="40,0 70,0 175,150 120,150" fill="#fff6c8" opacity=".09"/>' +
+        r(0, 120, 300, 70, '#1a2230') + st('M0 120H300', '#3a4452', 3) + [20, 70, 120, 170, 220, 270].map(x => r(x, 96, 4, 26, '#3a4452') + st('M' + x + ' 104H' + (x + 50), '#3a4452', 1.6) + st('M' + x + ' 112H' + (x + 50), '#3a4452', 1.6)).join('') +
+        [60, 150, 240].map(x => hx(9, x, 146, '#232c38', '#5d6b7c', 2) + hx(4, x, 146, '#5d6b7c')).join(''),
+      c => r(0, 0, 300, 190, '#0d1420') + glow(150, 100, 90, c, .25, 'cm-pulse') + person(150, 186, 1.55, { core: c }) +
+        g(r(-14, -4, 28, 6, '#5d6b7c') + st('M-20 -7h12M8 -7h12', '#9aa8b8', 2) + ci(0, 6, 5, '#1a222d') + ci(0, 6, 2.2, '#ff4f6d', 1, 'cm-blink'), 'translate(258 40)', 'cm-float'),
+      c => r(0, 0, 300, 190, '#0b1020') + stars(20, 5) + glow(210, 140, 120, HX, .3, 'cm-pulse') + pa('M120 190 L150 132 L180 150 L215 124 L250 152 L300 140 V190Z', '#06080d') + st('M150 132 L180 150 L215 124 L250 152', HX, 2, .7, 'cm-pulse') +
+        r(0, 156, 300, 34, '#121822') + guardian(212, 132, .62) + person(52, 182, .8, { core: c, back: true }),
+      c => r(0, 0, 300, 190, '#0c121b') + r(0, 150, 300, 40, '#10161f') + g(guardian(0, 0, .5), 'translate(230 168) rotate(-78)') + glow(110, 92, 70, HX, .25, 'cm-pulse') +
+        bracelet(110, 100, 1.45, c, st('M-18 -5 q4 -9 8 0 t8 0 t8 0 t8 0', HX, 2.2, 1, 'cm-blink') + hx(3, 17, -10, HX)) + sfx(110, 40, 'SEÑAL', HX, 20, -4)
+    ],
+    [ // 2 · La cantera olvidada
+      c => r(0, 0, 300, 190, '#16131a') + glow(240, 40, 50, '#ffb15a', .25) + pa('M0 70 H300 V190 H0Z', '#3e342e') + pa('M0 96 H300 V190 H0Z', '#4a3f38') + pa('M0 124 H300 V190 H0Z', '#56493f') + pa('M30 150 Q150 136 270 150 V190 H30Z', '#2d2622') +
+        st('M0 70H300M0 96H300M0 124H300', '#2d2622', 3) + '<rect x="196" y="132" width="60" height="22" rx="2" fill="#c8a25b"/>' + st('M200 137 l52 12 M200 149 l52 -12', '#2d2622', 3) + st('M206 154v18M246 154v18', '#2d2622', 3) + person(90, 172, .7, { core: c, back: true }),
+      c => r(0, 0, 300, 190, '#14121a') + ground(140, '#2d2622', '#3e342e') + glow(150, 120, 90, '#ffffff', .08) + crys(50, 132, 1.1, '#a7b0bb') + crys(100, 122, 1.4, '#5fb4ff', 'cm-float') + crys(150, 128, 1.2, '#ff5d73') + crys(200, 120, 1.5, '#ffe066', 'cm-float') + crysA(252, 126, 1.6),
+      c => r(0, 0, 300, 190, '#14121a') + ground(140, '#2d2622') + st('M40 150 L130 142 M260 154 L170 144 M150 186 L150 156', '#a7b0bb', 2, .4, 'cm-dash') + crys(40, 150, .8, '#5fb4ff') + crys(260, 154, .8, '#ffe066') + crys(150, 186, .8, '#ff5d73') + glow(150, 140, 30, '#fff', .3, 'cm-pulse') + pid(70, 60, .7, c) + sfx(220, 60, '¿?', c, 26, 6),
+      c => r(0, 0, 300, 190, '#110f15') + ground(150, '#241f1c') + glow(150, 150, 34, '#ffb15a', .6, 'cm-pulse') + st('M140 160 l10 -18 l10 18', '#ffb15a', 3) +
+        bot('granito', 40, 80, 64, '#b79cff') + bot('cuarzo', 196, 86, 58, '#8ee26b') + person(126, 180, .62, { core: '#ffd34a', back: true }) + person(176, 180, .6, { core: '#ff7ab8', back: true }),
+      c => r(0, 0, 300, 190, '#16131a') + g(coloso(0, 0, 1, true), 'translate(170 192) scale(1.05)', 'cm-rise') + pa('M0 170 L40 150 L80 166 L120 146 L160 168 L210 150 L250 168 L300 152 V190 H0Z', '#2d2622') + sfx(70, 54, '¡RUMMM!', '#ffb347', 20, -8) + person(50, 186, .55, { core: c, back: true }),
+      c => r(0, 0, 300, 190, '#14121a') + [[30, 150, 22], [70, 166, 16], [230, 152, 24], [270, 170, 14], [120, 176, 12], [190, 178, 14]].map(p => pa('M' + (p[0] - p[2]) + ' ' + (p[1] + 8) + ' L' + (p[0] - p[2] * .4) + ' ' + (p[1] - p[2] * .7) + ' L' + (p[0] + p[2] * .6) + ' ' + (p[1] - p[2] * .5) + ' L' + (p[0] + p[2]) + ' ' + (p[1] + 8) + 'Z', '#4a3f38')).join('') +
+        glow(150, 96, 70, '#ffd34a', .18, 'cm-pulse') + '<rect x="100" y="62" width="100" height="70" rx="6" fill="#6b5f52" stroke="#2d2622" stroke-width="3"/>' + lit(150, 96, 1.35, '#ffd34a') + st('M106 70l8 8M194 124l-10 -6', '#2d2622', 2)
+    ],
+    [ // 3 · Pulseras vacías
+      c => r(0, 0, 300, 190, '#121821') + city(70, '#18212d') + r(0, 150, 300, 40, '#0e141c') + person(70, 182, .9, { core: c, dim: true }) + person(150, 182, .95, { core: c, dim: true }) + person(230, 182, .88, { core: c, dim: true }) + sfx(150, 40, '...', '#8c9aaa', 26, 0),
+      c => r(0, 0, 300, 190, '#121821') + r(0, 140, 300, 50, '#0e141c') + '<rect x="150" y="64" width="130" height="80" rx="8" fill="#3a4452"/><rect x="160" y="74" width="40" height="26" rx="3" fill="#0b1016"/>' + hx(14, 240, 100, '#232c38', '#9fe7ff', 2) + ci(176, 146, 12, '#0b1016') + ci(256, 146, 12, '#0b1016') +
+        '<rect x="70" y="114" width="56" height="34" rx="3" fill="#5d6b7c"/>' + [80, 96, 112].map(x => '<ellipse cx="' + x + '" cy="112" rx="8" ry="3.5" fill="none" stroke="#9aa8b8" stroke-width="3"/>').join('') + person(50, 180, .78, { body: '#4f6a80', core: '#9fe7ff' }),
+      c => r(0, 0, 300, 190, '#0d1420') + g(pid(0, 0, 1.5, c), 'translate(150 92)', 'cm-glitch') + r(60, 70, 180, 4, '#ff4f6d', .5) + r(90, 110, 140, 3, c, .5) + sfx(150, 172, 'ERROR', '#ff4f6d', 18, 0),
+      c => r(0, 0, 300, 190, '#0e1720') + glow(150, 20, 120, '#9fe7ff', .12) + [30, 90, 150, 210].map(x => r(x, 30, 52, 120, '#1a2734') + [50, 80, 110].map(y => r(x, y, 52, 4, '#2b3e50') + [10, 26, 42].map(dx => '<ellipse cx="' + (x + dx) + '" cy="' + (y - 5) + '" rx="6" ry="2.6" fill="none" stroke="#6f8293" stroke-width="2"/>').join('')).join('')).join('') +
+        pa('M0 0 L40 0 L20 14Z M120 0 L170 0 L146 18Z M240 0 L300 0 L300 10 L270 16Z', '#dff6ff', .8) + person(270, 182, .7, { core: c, back: true }),
+      c => r(0, 0, 300, 190, '#0e1720') + glow(160, 110, 110, '#9fe7ff', .2) + custodia(160, 182, .95) + pa('M0 182 Q150 172 300 182 V190 H0Z', '#dff6ff', .5) + sfx(60, 70, '¡CRRR!', '#9fe7ff', 18, -8),
+      c => r(0, 0, 300, 190, '#0b1016') + [0, 1, 2, 3, 4, 5, 6, 7].map(i => r(24, 20 + i * 18, 60 + (i * 37) % 70, 5, c, .35)).join('') + [0, 1, 2, 3, 4, 5].map(i => r(210, 30 + i * 22, 30 + (i * 23) % 50, 5, c, .3)).join('') + pid(150, 84, 1.2, c) + lit(150, 160, .9, '#ffd34a')
+    ],
+    [ // 4 · El reactor dormido
+      c => r(0, 0, 300, 190, '#120f12') + stars(14, 9, 70) + glow(150, 110, 110, '#ff7a3a', .25, 'cm-pulse') + '<circle class="cm-ring" cx="150" cy="104" r="60" fill="none" stroke="#ffb15a" stroke-width="2" opacity=".5"/>' +
+        pa('M70 160 V110 Q150 30 230 110 V160Z', '#3a3236') + pa('M92 160 V114 Q150 54 208 114 V160Z', '#2a2428') + [[110, 96, '#a98bff'], [180, 86, '#9fe7ff'], [214, 120, '#a98bff'], [88, 128, '#9fe7ff']].map(p => crys(p[0], p[1], .9, p[2])).join('') + r(0, 158, 300, 32, '#1b1619') + r(30, 120, 22, 40, '#2a2428') + r(250, 100, 26, 60, '#2a2428'),
+      c => r(0, 0, 300, 190, '#120f12') + glow(236, 96, 70, '#ff7a3a', .35, 'cm-pulse') + glow(80, 96, 70, c, .35, 'cm-pulse') + person(80, 186, 1.2, { core: c }) + pa('M210 186 V120 Q236 70 262 120 V186Z', '#3a3236') + ci(236, 130, 14, '#ff7a3a', 1, 'cm-pulse') +
+        st('M100 116 q16 -14 32 0 t32 0 t32 0', '#ffd08a', 2, .8, 'cm-dash') + st('M100 130 q16 -14 32 0 t32 0 t32 0', c, 2, .6, 'cm-dash'),
+      c => r(0, 0, 300, 190, '#1a1618') + r(0, 150, 300, 40, '#120f12') + [[40, 50], [110, 40], [180, 52], [240, 44]].map((p, i) => '<rect x="' + p[0] + '" y="' + p[1] + '" width="44" height="54" fill="#d9d2c6"/>' + r(p[0] + 4, p[1] + 4, 36, 38, i === 2 ? '#3d4a5a' : '#8a8378') +
+        (i === 2 ? ci(p[0] + 22, p[1] + 16, 7, '#8a7462') + pa('M' + (p[0] + 10) + ' ' + (p[1] + 42) + ' q12 -16 24 0z', '#2b3646') : st('M' + (p[0] + 8) + ' ' + (p[1] + 10) + 'l28 26M' + (p[0] + 36) + ' ' + (p[1] + 10) + 'l-28 26', '#5b554d', 3))).join('') +
+        '<rect x="176" y="48" width="52" height="62" fill="none" stroke="' + c + '" stroke-width="3" class="cm-blink"/>' + person(256, 186, .62, { core: c, back: true }),
+      c => r(0, 0, 300, 190, '#0d1420') + pid(90, 90, 1.1, c) + '<rect x="160" y="40" width="100" height="120" rx="6" fill="#1a222d" stroke="#3a4452" stroke-width="2"/>' + r(172, 54, 50, 6, '#5d6b7c') + r(172, 70, 76, 4, '#2b3440') + r(172, 82, 76, 4, '#2b3440') + r(172, 94, 60, 4, '#2b3440') + sfx(210, 136, '0', c, 34, 0),
+      c => r(0, 0, 300, 190, '#120f12') + pa('M60 190 V120 Q150 40 240 120 V190Z', '#2a2428') + g(furioso(0, 0, 1), 'translate(150 184)', 'cm-shake') + sfx(240, 50, '¡GRRR!', '#ff7a3a', 20, 8),
+      c => r(0, 0, 300, 190, '#0b0a0c') + pa('M100 190 V60 H200 V190Z', '#1a1618') + r(122, 70, 56, 120, '#fff6e0') + glow(150, 120, 110, '#fff6e0', .3, 'cm-pulse') + pa('M122 70 L104 62 L104 190 L122 190Z M178 70 L196 62 L196 190 L178 190Z', '#3a3236') + person(150, 186, .7, { core: c, back: true })
+    ],
+    [ // 5 · El corazón del Hexx
+      c => r(0, 0, 300, 190, '#0b0a18') + stars(30, 11) + glow(150, 80, 110, HX, .3, 'cm-pulse') + pa('M70 190 V70 H230 V190Z', '#1b1630') + r(110, 86, 80, 104, HX, .9) + pa('M110 86 L70 70 V190 H110Z M190 86 L230 70 V190 H190Z', '#2a2346') +
+        person(150, 186, 1, { core: '#2a1d6e', back: true }) + glow(150, 130, 16, '#2a1d6e', .9),
+      c => r(0, 0, 300, 190, '#d9ccff') + r(0, 0, 300, 190, '#6c4fd6', .55) + [[40, 40, 14], [96, 70, 9], [150, 30, 18], [210, 64, 11], [262, 36, 15], [70, 120, 10], [230, 120, 12], [180, 100, 7]].map(p => hx(p[2], p[0], p[1], '#fff', '#a98bff', 2, .75, 'cm-float')).join('') +
+        pa('M0 160 Q150 140 300 160 V190 H0Z', '#3b2e7a') + person(150, 180, .75, { core: '#2a1d6e', back: true }),
+      c => r(0, 0, 300, 190, '#0e0c1c') + stars(16, 13) + pa('M0 150 Q150 136 300 150 V190 H0Z', '#1b1630') + [[46, 60, '#ff5d73'], [110, 40, '#9fe7ff'], [196, 48, '#ffd34a'], [256, 70, '#6ee7a8']].map(p =>
+        g(r(-14, -4, 28, 6, '#5d6b7c') + st('M-20 -7h12M8 -7h12', '#9aa8b8', 2) + hx(6, 0, 8, '#1a222d', p[2], 2) + '<polygon points="-6,14 6,14 18,70 -18,70" fill="' + p[2] + '" opacity=".1"/>', 'translate(' + p[0] + ' ' + p[1] + ')', 'cm-float')).join('') + person(150, 182, .7, { core: '#2a1d6e', back: true }),
+      c => r(0, 0, 300, 190, '#120f26') + glow(220, 70, 60, HX, .5, 'cm-pulse') + '<polygon points="220,26 248,46 248,94 220,114 192,94 192,46" fill="#d9ccff" opacity=".35" stroke="#a98bff" stroke-width="2"/>' + st('M90 130 L200 80', HX, 2, .5, 'cm-dash') + pid(80, 120, .9, c),
+      c => r(0, 0, 300, 190, '#120f26') + origen(170, 176, 1, c) + person(52, 182, .8, { core: '#2a1d6e' }),
+      c => r(0, 0, 300, 190, '#0b0a18') + origen(150, 160, 1, c, true) + glow(150, 90, 60, '#fff', .3, 'cm-pulse') + sfx(150, 180, 'CONTINUARÁ…', '#fff', 20, 0)
+    ]
+  ];
+  const TXT = [
+    ['Ciudad Brecha, a la sombra del Hexx. Cada noche, la grieta brilla un poco más.',
+     'P.I.D.: «Tu primer duelo oficial. Recuerda: no gana quien tiene más energía, gana quien anticipa al rival».',
+     'Las organizaciones vigilan la grieta. Nadie entra sin su permiso… ni sin el nivel suficiente.',
+     'Con cada victoria tu núcleo brilla distinto. Y alguien empezó a notarlo.',
+     'En el borde de la grieta, un guardián bloquea el paso. Parece que te estaba esperando.',
+     'El guardián cae. Tu pulsera capta una señal que nadie debería poder enviar: viene de dentro del Hexx.'],
+    ['La señal te lleva a las afueras, a una cantera cerrada desde el día del pulso.',
+     'Aquí los remanentes brotan solos: gris, azul, rojo, dorado… y uno que cambia de color.',
+     'P.I.D.: «Los remanentes no están quietos. Se están… juntando».',
+     'Otros canalizadores entrenan aquí en secreto. Ninguno quiere hablar de lo que vio en el fondo.',
+     'El suelo tiembla. Las piedras se levantan con forma de gigante.',
+     'Bajo los restos del Coloso hay una placa vieja con un símbolo: LIT. El nombre de la instalación que explotó.'],
+    ['En la ciudad, las pulseras de algunas personas se apagan sin razón. Sus núcleos se vuelven grises.',
+     'Una de las organizaciones dice que es una falla y se lleva las pulseras «para repararlas».',
+     'P.I.D.: «Algo… intenta… entrar a mi sistema».',
+     'Sigues el rastro hasta un almacén helado, lleno de pulseras apagadas.',
+     'La Custodia fría protege el almacén. Su energía congela todo lo que toca.',
+     'Al vencerla, P.I.D. lee su propio código por primera vez. La firma dice LIT. «¿Quién me hizo?»'],
+    ['La vieja central del LIT sigue en pie, cubierta de cristal. Y late, como un corazón.',
+     'Al acercarte, tu núcleo vibra al mismo ritmo que el reactor.',
+     'En un muro hay fotos borrosas del personal. En una, alguien se parece mucho a ti.',
+     'P.I.D.: «No tengo ningún registro tuyo de antes del pulso. Ninguno».',
+     'Del centro del reactor sale un canalizador sin dueño, hecho de pura furia.',
+     'El reactor se apaga un segundo y se abre una puerta: un camino directo al corazón del Hexx.'],
+    ['Tu núcleo llegó a su color más oscuro. Por fin tienes el nivel para entrar al Hexx.',
+     'Adentro no hay ruinas: hay un cielo de cristal lleno de hexágonos flotando.',
+     'Las organizaciones también vienen en camino. Nadie quiere que llegues primero.',
+     'P.I.D.: «La señal viene de ahí… del primer núcleo».',
+     'El Origen despierta. Su silueta… es igual a la tuya.',
+     'El Origen se rompe en mil luces. Entre ellas, una voz: «Esto apenas empieza».']
+  ];
+  function svg(ch, i, core) { return '<svg viewBox="0 0 300 190" aria-hidden="true">' + P[ch][i](core) + '</svg>'; }
+  return { svg, TXT, N: 6 };
+})();
+const PROLOGO = [
+@@ 3374 3376 1
+  { t: 'El núcleo y la pulsera', p: ['Cada núcleo nace con un mineral que nunca cambia. Con el tiempo solo cambia de color, del más claro al más oscuro, a medida que su dueño entrena y gana experiencia. Con él se pueden convertir partes del cuerpo en piedra o cristal y manipular energía.', 'Un año después llegaron las pulseras. La pulsera extrae la energía del núcleo y es tu menú; el canalizador, un pequeño robot, la recibe para desplegarse y combatir.'] }
+@@ 3377 3378 8
+const LOCKSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+let stC = 1, stI = 0, CMNEW = null, CMSEEN = {};
+try { CMSEEN = JSON.parse(localStorage.getItem('lito-comic-seen') || '{}') || {}; } catch (e) {}
+const cmCore = () => (getComputedStyle(document.documentElement).getPropertyValue('--you') || '').trim() || '#3fd9d2';
+function cmOpen(c, i) { const bs = col.bs | 0; return c <= bs || (c === bs + 1 && i < Math.min(5, col.st | 0)); }
+const chOpen = c => c === 0 || c <= Math.min(5, (col.bs | 0) + 1);
+const cmIsNew = (c, i) => cmOpen(c, i) && !CMSEEN[c + '-' + i];
+function cmSeen(c, i) { if (CMSEEN[c + '-' + i]) return; CMSEEN[c + '-' + i] = 1; try { localStorage.setItem('lito-comic-seen', JSON.stringify(CMSEEN)); } catch (e) {} }
+@@ 3379 3385 18
+  $('#stChips').innerHTML = [0, 1, 2, 3, 4, 5].map(c => '<button role="tab" data-stc="' + c + '" aria-selected="' + (c === stC) + '"' + (chOpen(c) ? '' : ' disabled') + '>' + (c ? 'Cap. ' + c : 'Prólogo') + '</button>').join('');
+  const nav = $('#storyNav'); nav.hidden = false;
+  if (stC === 0) {
+    $('#stTitle').textContent = 'Prólogo';
+    $('#storyBody').innerHTML = '<small>Parte ' + (stI + 1) + ' de ' + PROLOGO.length + '</small><h3>' + PROLOGO[stI].t + '</h3>' + PROLOGO[stI].p.map(x => '<p>' + x + '</p>').join('');
+    $('#stPrev').style.visibility = stI === 0 ? 'hidden' : 'visible';
+    $('#stNext').textContent = stI < PROLOGO.length - 1 ? 'Siguiente' : 'Ir al capítulo 1';
+    return;
+  }
+  const ch = CHAPS[stC - 1], ok = cmOpen(stC, stI), nw = ok && !CMSEEN[stC + '-' + stI];
+  $('#stTitle').textContent = 'Capítulo ' + stC + ' · ' + ch.n;
+  const lockMsg = stI === 5 ? 'Vence a ' + ch.b.toLowerCase() + ' para ver el final del capítulo.' : stC > (col.bs | 0) + 1 ? 'Termina el capítulo ' + (stC - 1) + ' primero.' : 'Sube al peldaño ' + (stI + 1) + ': gana duelos en Normal o Difícil.';
+  $('#storyBody').innerHTML = '<div class="cmv in">' + (ok ? CM.svg(stC - 1, stI, cmCore()) : '<div class="cmlk">' + LOCKSVG + '<span>' + lockMsg + '</span></div>') + '</div>' +
+    '<div class="cmmeta"><small>' + (stI === 5 ? 'Final del capítulo' : 'Viñeta ' + (stI + 1) + ' de 6') + '</small>' + (nw ? '<span class="cmnew">NUEVA</span>' : '') + '</div>' +
+    (ok ? '<p class="cmtxt">' + CM.TXT[stC - 1][stI].replace(/^P[.]I[.]D[.]:/, '<b>P.I.D.:</b>') + '</p>' : '');
+  if (ok) cmSeen(stC, stI);
+  $('#stPrev').style.visibility = stI === 0 && stC <= 1 ? 'hidden' : 'visible';
+  $('#stNext').textContent = stI < 5 ? 'Siguiente' : stC < 5 && chOpen(stC + 1) ? 'Capítulo ' + (stC + 1) : 'Cerrar';
+@@ 3386 3388 11
+function openStory(c, i) {
+  if (c == null) { c = chapNow(); i = 0; for (let k = 0; k < 6; k++) if (cmIsNew(c, k)) { i = k; break; } }
+  stC = c; stI = i || 0; renderStory(); $('#storyV').hidden = false;
+}
+function closeStory() { $('#storyV').hidden = true; try { if (curPage === 'ent') renderHis(); } catch (e) {} }
+function stStep(d) {
+  if (stC === 0) { if (d > 0 && stI >= PROLOGO.length - 1) { stC = 1; stI = 0; } else stI = Math.max(0, stI + d); return renderStory(); }
+  if (d > 0) { if (stI < 5) stI++; else if (stC < 5 && chOpen(stC + 1)) { stC++; stI = 0; } else return closeStory(); }
+  else { if (stI > 0) stI--; else if (stC > 1) { stC--; stI = 5; } else { stC = 0; stI = PROLOGO.length - 1; } }
+  renderStory();
+}
+@@ 3391 3391 2
+  else if (t.dataset.cm) { AU.tap(); const [c, i] = t.dataset.cm.split('-').map(Number); openStory(c, i); }
+  else if (t.dataset.stc != null && !t.disabled) { AU.tap(); stC = +t.dataset.stc; stI = 0; renderStory(); }
+@@ 3392 3396 3
+  else if (t.id === 'stNext') { AU.tap(); stStep(1); }
+  else if (t.id === 'stPrev') { AU.tap(); stStep(-1); }
+  else if (t.id === 'endStory') { AU.tap(); const n = CMNEW; $('#end').hidden = true; show('home'); if (n) openStory(n.c, n.i); }
+@@ 3723 3724 1
+  $('#endHome').textContent = PVP.ranked ? 'Volver al Hexx' : 'Salir'; $('#endStory').hidden = true;
+@@ 3935 3936 1
+  if (!col || !col.inv || curView !== 'home' || $('#com') || !$('#storyV').hidden || !$('#buySheet').hidden || !$('#remSheet').hidden || !$('#dlySheet').hidden || !$('#seek').hidden || !$('#pvp').hidden || !$('#end').hidden || !$('#prizePop').hidden || !$('#tut').hidden || GUIDE.on || GUIDE.post || INTRO.on) return;
+@@ 4202 4204 2
+  $('#endUp').hidden = true; $('#endGarage').hidden = true; $('#endShare').hidden = true;
+  $('#again').hidden = true; $('#endStory').hidden = true; $('#endHome').textContent = 'Continuar';
+@@ 4208 4208 3
+  let named = pname !== 'Jugador';
+  try { named = named || localStorage.getItem('lito-named') === '1'; } catch (e) {}
+  if (!named) { introStart('name', guidePost); return; }
+@@ 4244 4245 1
+function introStart(mode, done) {
+@@ 4246 4247 1
+  INTRO = { on: true, lit: false, mode: mode, done: done };
+@@ 4248 4248 1
+  if (mode === 'name') { $('#com .cpage').hidden = true; $('#comArm').hidden = true; $('#comSay').innerHTML = '¡Buen duelo! Soy <b>P.I.D.</b> Para que te reconozcan en el Hexx, ¿cómo te llamas?'; $('#comSkip').textContent = 'Después'; }
+@@ 4255 4256 2
+    if (mode !== 'name') { setTimeout(() => introEnd(true), 1200); return; }
+    setTimeout(() => { $('#comArm').classList.add('away'); com.classList.add('ask'); $('#comAsk').hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => $('#comAsk').classList.add('in'))); const nm = $('#comName'); if (pname && pname !== 'Jugador') nm.value = pname; setTimeout(() => { try { nm.focus(); } catch (e) {} }, 500); }, mode === 'name' ? 60 : 1500);
+@@ 4258 4258 1
+  if (mode === 'name') setTimeout(lightUp, 60);
+@@ 4266 4266 1
+    if (INTRO.mode === 'name') $('#comGo').textContent = 'Continuar';
+@@ 4270 4271 1
+  $('#comSkip').addEventListener('click', () => { AU.tap(); if (INTRO.mode !== 'name' && !INTRO.lit) { lightUp(); return; } introEnd(false); });
+@@ 4276 4276 1
+  if (INTRO.mode === 'name') { try { localStorage.setItem('lito-named', '1'); } catch (e) {} renderHome(); if (INTRO.done) setTimeout(INTRO.done, 300); return; }
+@@ 4305 4305 13
+
+// ---- retar a un amigo ----
+async function shareGame() {
+  const url = 'https://thaend8.github.io', R = G && G.result;
+  const t = R === 'win' ? 'Le gané a mi rival en ' + G.turn + ' turnos en Deckbots. ¿Me ganas?' : R === 'lose' ? 'Me ganaron en Deckbots… ¿tú lo haces mejor?' : 'Te reto a un duelo de robots en Deckbots.';
+  gcHit('compartir', 'Retar a un amigo', true);
+  try { if (navigator.share) { await navigator.share({ title: 'Deckbots', text: t, url: url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const b = $('#endShare'), msg = t + ' ' + url;
+  try { await navigator.clipboard.writeText(msg); b.textContent = '¡Enlace copiado! Pégalo en un chat'; }
+  catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); }
+  setTimeout(() => { b.textContent = 'Retar a un amigo'; }, 2500);
+}
+$('#endShare').addEventListener('click', () => { AU.tap(); shareGame(); });
