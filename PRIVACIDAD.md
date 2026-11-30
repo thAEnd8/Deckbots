@@ -1,8 +1,8 @@
 # Política de privacidad de Deckbots
 
-**Última actualización:** 28 de noviembre de 2026
+**Última actualización:** 30 de noviembre de 2026
 
-Deckbots es un juego de cartas y duelos de robots creado por **thAEnd** (desarrollador independiente, México). Esta política explica qué información usa el juego y para qué. Resumen: **no tenemos servidores propios, no hay cuentas, no hay anuncios, no hay compras y no vendemos ni compartimos datos con nadie para publicidad.**
+Deckbots es un juego de cartas y duelos de robots creado por **thAEnd** (desarrollador independiente, México). Esta política explica qué información usa el juego y para qué. Resumen: **no tenemos servidores propios, no hay cuentas, no hay anuncios, no hay compras y no vendemos ni compartimos datos con nadie para publicidad.** Solo contamos visitas de forma anónima para saber cuánta gente juega.
 
 ## 1. Información que se guarda en tu teléfono
 
@@ -28,20 +28,30 @@ No se envía tu nombre real, correo, teléfono, ubicación, contactos ni ningún
 
 Si das permiso, la app programa **notificaciones locales** en tu teléfono (por ejemplo, cuando un remanente está listo o un recordatorio para jugar). Se crean y se muestran dentro del teléfono, sin pasar por ningún servidor. Puedes apagarlas en *Configuración* dentro del juego o en los ajustes de Android.
 
-## 4. Lo que el juego no hace
+## 4. Estadísticas anónimas
+
+Para saber cuántas personas juegan, el juego y la página web usan **GoatCounter** (goatcounter.com), un contador de visitas que no usa cookies ni guarda datos personales. Cuando abres el juego o el enlace se envía:
+
+- La página que se abrió (juego web, app o enlace corto) y desde qué sitio llegaste (por ejemplo, Facebook o TikTok).
+- Una vez al día, un aviso anónimo de "jugador activo" y, solo la primera vez, uno de "jugador nuevo".
+- El tamaño de la pantalla y, de forma aproximada, el país y el tipo de navegador o sistema.
+
+GoatCounter no guarda tu dirección IP: la usa solo para no contar dos veces la misma visita y después la descarta. **No se envía tu nombre de jugador, tu ID, tu progreso ni nada que te identifique.** Solo vemos totales, como "40 jugadores activos hoy". GoatCounter tiene su propia política de privacidad en goatcounter.com.
+
+## 5. Lo que el juego no hace
 
 - No pide ni usa tu ubicación, cámara, micrófono, contactos, fotos ni archivos.
-- No tiene publicidad, compras dentro de la app ni herramientas de análisis o rastreo.
+- No tiene publicidad ni compras dentro de la app, y no te rastrea entre otras apps o sitios.
 - No crea cuentas ni pide correo o contraseña.
 
-## 5. Niños
+## 6. Niños
 
 Deckbots no está dirigido a menores de 13 años y no recopila a sabiendas información personal de niños. Si eres madre, padre o tutor y crees que un menor escribió datos personales en su nombre de jugador, escríbenos.
 
-## 6. Cambios a esta política
+## 7. Cambios a esta política
 
 Si el juego cambia (por ejemplo, si agregamos cuentas o un servidor propio), actualizaremos esta página y la fecha de arriba antes de que el cambio llegue a la app.
 
-## 7. Contacto
+## 8. Contacto
 
 Para dudas sobre privacidad o para pedir ayuda con tus datos: **thaend.games.8@gmail.com**
