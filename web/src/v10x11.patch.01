@@ -1,0 +1,81 @@
+@@ 391 392 8
+.ct { position: relative; } .ct.lock { border-color: color-mix(in srgb, var(--rc, #9aa3ad) 45%, transparent); } .ct.lock > :not(.cprice) { opacity: .4; } .ct.on { box-shadow: 0 0 0 2px var(--you); }
+.cprice { position: absolute; top: -8px; right: -4px; display: flex; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border-radius: 10px; background: var(--panel-2, #161d26); border: 1px solid var(--line); font: 700 10.5px var(--font-display); color: var(--muted); }
+.cprice .fri { width: 13px; height: 13px; } .cprice.ok { color: #fff; border-color: #2d86c4; box-shadow: 0 0 8px #2d86c466; }
+.frrow { display: flex; gap: 8px; margin-top: 10px; } .frb { flex: 1; min-width: 0; margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 10px; border-color: #2d86c488; font-size: 12.5px; letter-spacing: .04em; text-align: left; }
+.frb span { display: flex; flex-direction: column; line-height: 1.15; } .frb small { font: 600 10.5px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.frb .fri, .buycard .fri { width: 22px; height: 22px; flex: none; }
+.buycard { align-items: center; text-align: center; } .buyprev { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 14px; border: 2px solid var(--rc, #9aa3ad); } .buyprev svg, .buyprev .sw2, .buyprev .fr { width: 44px; height: 44px; border-radius: 50%; display: block; box-sizing: border-box; }
+.buycost { display: flex; align-items: center; gap: 6px; font: 700 18px var(--font-display); } .buyrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; } .buyrow .btn { margin: 0; }
+@@ 1266 1267 1
+      <div class="frrow"><button class="btn ghost frb" id="fragBtn" hidden><svg class="fri" viewBox="-11 -11 22 22" aria-hidden="true"><polygon points="0,-9 7.8,-4.5 7.8,4.5 0,9 -7.8,4.5 -7.8,-4.5" fill="#2d86c4" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><polygon points="0,-4 3.5,-2 3.5,2 0,4 -3.5,2 -3.5,-2" fill="#fff"/></svg><span>Cambiar 10 por 1 giro<small>1 ticket para la ruleta</small></span></button><button class="btn ghost frb" id="fragCos"><svg class="fri" viewBox="-11 -11 22 22" aria-hidden="true"><polygon points="0,-9 7.8,-4.5 7.8,4.5 0,9 -7.8,4.5 -7.8,-4.5" fill="#2d86c4" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><polygon points="0,-4 3.5,-2 3.5,2 0,4 -3.5,2 -3.5,-2" fill="#fff"/></svg><span>Elegir cosmético<small>25 · 40 · 60 fragmentos</small></span></button></div>
+@@ 1299 1300 1
+    <p class="hxver"><span class="rec"></span> · v10.11</p>
+@@ 1350 1351 1
+    <p class="ver">Deckbots · v10.11</p>
+@@ 1384 1384 9
+  </div>
+</div>
+<div class="sheet" id="buySheet" hidden>
+  <div class="sheet-card buycard" role="dialog" aria-label="Comprar cosmético">
+    <div class="buyprev" id="buyPrev"></div>
+    <h2 id="buyT"></h2>
+    <div class="buycost"><svg class="fri" viewBox="-11 -11 22 22" aria-hidden="true"><polygon points="0,-9 7.8,-4.5 7.8,4.5 0,9 -7.8,4.5 -7.8,-4.5" fill="#2d86c4" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><polygon points="0,-4 3.5,-2 3.5,2 0,4 -3.5,2 -3.5,-2" fill="#fff"/></svg><span id="buyC"></span></div>
+    <p class="sub" id="buyS"></p>
+    <div class="buyrow"><button class="btn ghost" id="buyNo">Cancelar</button><button class="btn gold" id="buyOk">Comprar</button></div>
+@@ 3158 3158 1
+const FRI = '<svg class="fri" viewBox="-11 -11 22 22" aria-hidden="true"><polygon points="0,-9 7.8,-4.5 7.8,4.5 0,9 -7.8,4.5 -7.8,-4.5" fill="#2d86c4" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><polygon points="0,-4 3.5,-2 3.5,2 0,4 -3.5,2 -3.5,-2" fill="#fff"/></svg>';
+@@ 3161 3162 2
+  const pr = !own && !c.hint && COSTF[c.r] ? '<b class="cprice' + (col.fr >= COSTF[c.r] ? ' ok' : '') + '">' + FRI + COSTF[c.r] + '</b>' : '';
+  return '<button class="ct r-' + c.r + (own ? '' : ' lock') + (on ? ' on' : '') + '" data-id="' + c.id + '">' + face + '<small>' + c.n + '</small>' + pr + '</button>';
+@@ 3182 3184 2
+  else if (col.fr >= COSTF[c.r]) { pend = c.id; msg.textContent = ''; buyOpen(c); }
+  else { pend = ''; msg.textContent = c.n + ' cuesta ' + COSTF[c.r] + ' fragmentos y tienes ' + col.fr + ': te faltan ' + (COSTF[c.r] - col.fr) + '. También puede salirte en la ruleta.'; }
+@@ 3185 3185 20
+});
+function buyOpen(c) {
+  const face = c.k === 'col' ? '<i class="sw2" style="background:' + c.v + '"></i>' : c.k === 'emb' ? emblemSVG(c.v) : '<i class="fr ' + c.v + '"></i>';
+  $('#buyPrev').innerHTML = face; $('#buyPrev').className = 'buyprev r-' + c.r;
+  $('#buyT').textContent = '¿Comprar ' + c.n + '?';
+  $('#buyC').textContent = COSTF[c.r] + ' fragmentos';
+  $('#buyS').textContent = 'Cosmético ' + RN[c.r].toLowerCase() + '. Tienes ' + col.fr + ' fragmentos; te quedarán ' + (col.fr - COSTF[c.r]) + '.';
+  $('#buySheet').hidden = false;
+}
+function buyClose() { $('#buySheet').hidden = true; pend = ''; }
+$('#buyNo').addEventListener('click', () => { AU.tap(); buyClose(); });
+$('#buySheet').addEventListener('click', e => { if (e.target.id === 'buySheet') buyClose(); });
+$('#buyOk').addEventListener('click', () => {
+  const c = CBY[pend]; buyClose(); if (!c || col.own[c.id] || col.fr < COSTF[c.r]) return;
+  col.fr -= COSTF[c.r]; grant(c.id); saveCol(); updateBadge(); AU.ready();
+  $('#colMsg').textContent = '¡' + c.n + ' ya es tuyo! Tócalo para ponértelo.'; renderCol();
+});
+$('#fragCos').addEventListener('click', () => {
+  AU.tap(); goPage('prof');
+  setTimeout(() => { $('#colMsg').textContent = 'Toca un cosmético que no tengas para comprarlo. Tienes ' + col.fr + ' fragmentos.'; try { $('#pgProf .h2s').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {} }, 450);
+@@ 3697 3697 1
+  if (!$('#buySheet').hidden) { buyClose(); return true; }
+@@ 3896 3897 1
+  if (!col || !col.inv || curView !== 'home' || $('#com') || !$('#buySheet').hidden || !$('#remSheet').hidden || !$('#dlySheet').hidden || !$('#seek').hidden || !$('#pvp').hidden || !$('#end').hidden || !$('#prizePop').hidden || !$('#tut').hidden || GUIDE.on || GUIDE.post || INTRO.on) return;
+@@ 4245 4245 22
+// ---- estadísticas anónimas (GoatCounter: sin cookies ni datos personales) ----
+const GC_URL = 'https://deckbots.goatcounter.com/count';
+const GC_ON = NATIVE || ['localhost', '127.0.0.1', '[::1]', ''].indexOf(location.hostname) < 0;
+function gcHit(path, title, ev) {
+  if (!GC_ON || !navigator.onLine) return;
+  try {
+    const q = 'p=' + encodeURIComponent(path) + '&t=' + encodeURIComponent(title || path) + (ev ? '&e=true' : '') +
+      (!ev && document.referrer ? '&r=' + encodeURIComponent(document.referrer) : '') + '&s=' + encodeURIComponent(screen.width + ',' + screen.height + ',' + (window.devicePixelRatio || 1)) + '&rnd=' + Math.random().toString(36).slice(2);
+    const img = new Image(); img.referrerPolicy = 'no-referrer-when-downgrade'; img.src = GC_URL + '?' + q;
+  } catch (e) {}
+}
+function gcDaily() {
+  try {
+    const today = dayKey(Date.now());
+    if (!localStorage.getItem('lito-gc-new')) { localStorage.setItem('lito-gc-new', today); gcHit('jugador-nuevo-' + (NATIVE ? 'app' : 'web'), 'Jugador nuevo (' + (NATIVE ? 'app' : 'web') + ')', true); }
+    if (localStorage.getItem('lito-gc-day') !== today) { localStorage.setItem('lito-gc-day', today); gcHit('activo-hoy-' + (NATIVE ? 'app' : 'web'), 'Jugador activo hoy (' + (NATIVE ? 'app' : 'web') + ')', true); }
+  } catch (e) {}
+}
+gcHit(NATIVE ? '/app' : '/juego', NATIVE ? 'Deckbots (app)' : 'Deckbots (web)');
+setTimeout(gcDaily, 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) gcDaily(); });
+
