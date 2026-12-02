@@ -1,0 +1,254 @@
+@@ 390 391 1
+.f-remache { border: 4px ridge var(--you); } .f-plata { border: 3px solid #cfd8e3; box-shadow: 0 0 8px #cfd8e3; } .f-oro { border: 3px solid #ffd34a; box-shadow: 0 0 10px #ffd34a, inset 0 0 6px rgba(255,211,74,.5); }
+@@ 405 406 1
+.r-g { --rc: #9aa3ad; } .r-b { --rc: #4aa3ff; } .r-r { --rc: #ff5a5a; } .r-o { --rc: #ffd34a; } .r-s { --rc: #cfd8e3; } .r-k { --rc: #c38bff; }
+@@ 603 603 2
+.hxst{font-style:normal;color:#ff9a4a;font-size:11px;letter-spacing:.04em}
+.merh{margin:16px 0 8px;font:700 13px var(--font-display);letter-spacing:.12em;text-transform:uppercase;opacity:.8}.mday{display:grid;gap:8px;margin:6px 0}.mday .upr{display:flex;align-items:center;gap:10px}.mday .upr>div{flex:1;min-width:0}.mday .upr small{display:block;opacity:.75}.mdt{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0}.mdt .sw2{width:26px;height:26px}.mdt svg{width:26px;height:26px}.mdone{font-size:12px;opacity:.7}.skf{display:block;width:30px}.skf svg{width:100%;height:auto}
+@@ 1325 1325 2
+      <div id="merDay"></div>
+      <h3 class="merh">Cartas</h3>
+@@ 1326 1326 1
+      <div id="merUp"></div>
+@@ 1348 1349 1
+    <p class="hxver"><span class="rec"></span> · v10.13</p>
+@@ 1399 1400 1
+    <p class="ver">Deckbots · v10.13</p>
+@@ 1528 1529 1
+    <p class="sub"><b>Elementos:</b> en el Garaje puedes poner un cristal en hasta 2 cartas. Se activa cuando esa carta golpea o acierta. Fuego quema 4 por 2 turnos (puede debilitar), Hielo quita 1 de recarga por 2 turnos, Veneno hace 2 por turno durante 3 (se acumula, pero no baja de 1 de vida), Energía sube 1 tu racha y Acero te da coraza de 6 (en una Defensa también apaga y evita la quemadura).</p>
+@@ 1633 1634 9
+  grito:    { id: 'grito',    name: 'Grito',     type: 'skill',  r: 'r', cost: 5, dmg: 17, lockDodge: true, text: 'Quita 17 de vida y, si golpea, bloquea una carta al azar del rival el siguiente turno.' },
+  // exclusivas del Mercado (ex): no se desbloquean por nivel
+  drenaje:  { id: 'drenaje',  name: 'Drenaje',   type: 'attack', r: 'b', cost: 3, dmg: 14, leech: 0.5, ex: 1, text: 'Quita 14 de vida y te curas la mitad del daño que hace.' },
+  taladro:  { id: 'taladro',  name: 'Taladro',   type: 'attack', r: 'r', cost: 3, dmg: 18, pierce: true, ex: 1, text: 'Quita 18 de vida e ignora la coraza de Acero y la mitad de daño de Sombra.' },
+  bastion:  { id: 'bastion',  name: 'Bastión',   type: 'guard',  r: 'b', cost: 2, scUp: 1, ex: 1, text: 'Frena el Ataque y, si lo logra, ganas 1 de racha extra.' },
+  retirada: { id: 'retirada', name: 'Retirada',  type: 'dodge',  r: 'b', cost: 2, heal: 6, ex: 1, text: 'Evita la Habilidad y, si lo logra, recuperas 6 de vida.' },
+  ignicion: { id: 'ignicion', name: 'Ignición',  type: 'skill',  r: 'b', cost: 4, dmg: 14, burnOn: true, ex: 1, text: 'Quita 14 de vida y, si golpea, quema al rival aunque la carta no tenga cristal de Fuego.' },
+  purga:    { id: 'purga',    name: 'Purga',     type: 'skill',  r: 'b', cost: 4, dmg: 12, purge: true, ex: 1, text: 'Quita 12 de vida y te quita el veneno y la quemadura, aunque falle.' },
+  sello:    { id: 'sello',    name: 'Sello',     type: 'skill',  r: 'r', cost: 5, dmg: 16, seal: true, ex: 1, text: 'Quita 16 de vida y, si golpea, el rival no gana racha el siguiente turno.' }
+@@ 1638 1639 1
+  fuego:   { n: 'Fuego',   c: '#ff7a3a', t: 'Quema: el rival pierde 4 de vida al final de los 2 turnos siguientes. La quemadura sí puede debilitarlo.' },
+@@ 1640 1641 1
+  veneno:  { n: 'Veneno',  c: '#8ee26b', t: 'Envenena: 2 de daño por turno durante 3 turnos. Se acumula hasta 3 veces, pero nunca baja de 1 de vida.' },
+@@ 1642 1643 1
+  acero:   { n: 'Acero',   c: '#b4bdca', t: 'Coraza: el siguiente golpe que recibas hace 6 menos. En una Defensa, además apaga tu quemadura y no te pueden quemar mientras dure la coraza.' }
+@@ 1660 1661 1
+  g_roca:   { robot: 'granito', name: 'Lecho de roca',    short: 'Lecho',    dr: 3,    text: 'Cada golpe que recibes hace 3 menos de daño.' },
+@@ 1662 1663 1
+  g_coraza: { robot: 'granito', name: 'Contragolpe',      short: 'Contra',   refAdd: 5, text: 'Cuando tu Defensa frena un Ataque, el rival recibe 5 de daño.' },
+@@ 1753 1755 2
+  if (c.dmg && (c.gain || c.drain || c.lockDodge || c.missLoss || c.leech || c.pierce || c.burnOn || c.purge || c.seal)) return '−' + c.dmg + ' +';
+  if (c.gain || c.drain || c.scUp || c.heal) return (c.type === 'guard' ? 'Frena' : 'Evita') + ' +';
+@@ 1768 1769 1
+  if (d > 0 && def.half && att.type === 'attack' && !att.pierce) d = Math.round(d / 2);
+@@ 1774 1774 2
+  if (d > 0 && atkF && atkF.clv && (atkF.clv[att.id] | 0) > 1) d += 2 * Math.min(2, (atkF.clv[att.id] | 0) - 1);
+  if (d > 0 && defF && defF.dr) d = Math.max(1, d - defF.dr);
+@@ 1818 1819 1
+  furia:   { name: 'Frenesí', text: 'Todo el daño se duplica.' }
+@@ 1859 1860 3
+// Grito: bloquea solo una carta al azar del rival (si le queda otra que pueda pagar)
+const dLock = (f, c) => (f.lockDodge || 0) > 0 && c.id === f.gLock && f.hand.some(h => h.id !== f.gLock && h.cost <= f.en);
+const gPick = (x, g) => { const h = x.hand.filter(c => c.type !== 'over'); return h.length ? h[Math.floor((x.rng || g.rng || Math.random)() * h.length)].id : null; };
+@@ 2012 2013 1
+  return { robot: b.robot, hp, maxHp: hp, en: Math.max(0, Math.min(CFG.maxEnergy, r.en + sum('start'))), sc: 0, hand: b.cards.map(id => CARDS[id]), passives: b.passives.slice(), mods: (b.mods || []).slice(), regen: Math.max(0, CFG.regen + sum('regen')), idle: sum('idle'), bonus: Math.max(CFG.bonus, ...P.map(p => p.def || 0)) + M.reduce((t, p) => t + (p.bonus || 0), 0), fury: sum('fury'), edge: sum('edge'), overAdd: sum('overAdd'), takeAtk: sum('takeAtk'), refAdd: sum('refAdd'), dr: sum('dr'), leak: sum('leak'), el: cleanEl(b), burn: 0, chill: 0, pzn: 0, pzt: 0, armor: 0, cmb: null, dot: 0 };
+@@ 2021 2023 3
+  const fpY = !!y.fireproof, fpF = !!f.fireproof;
+  if (r.toYou > 0 && y.armor && !bc.pierce) { r.armYou = Math.min(y.armor, r.toYou); r.toYou -= r.armYou; y.armor = 0; y.fireproof = false; }
+  if (r.toFoe > 0 && f.armor && !pc.pierce) { r.armFoe = Math.min(f.armor, r.toFoe); r.toFoe -= r.armFoe; f.armor = 0; f.fireproof = false; }
+@@ 2041 2042 1
+    if (e === 'fuego') { if (op === y ? fpY : fpF) return 'fuegox'; op.burn = 2; } else if (e === 'hielo') op.chill = 2; else if (e === 'veneno') { op.pzn = Math.min(3, (op.pzn || 0) + 1); op.pzt = 3; } else if (e === 'acero') { me.armor = 6; if (c.type === 'guard') { me.burn = 0; me.fireproof = true; } } else if (e === 'energia') me.scx = 1;
+@@ 2045 2045 10
+  // cartas del Mercado
+  if (pc.burnOn && sY(pc, true)) { if (fpF) r.elYou = r.elYou || 'fuegox'; else { f.burn = 2; r.elYou = r.elYou || 'fuego'; } }
+  if (bc.burnOn && sY(bc, false)) { if (fpY) r.elFoe = r.elFoe || 'fuegox'; else { y.burn = 2; r.elFoe = r.elFoe || 'fuego'; } }
+  if (pc.leech && r.toFoe > 0 && y.hp > 0) y.hp = Math.min(y.maxHp, y.hp + Math.round(r.toFoe * pc.leech));
+  if (bc.leech && r.toYou > 0 && f.hp > 0) f.hp = Math.min(f.maxHp, f.hp + Math.round(r.toYou * bc.leech));
+  if (pc.heal && sY(pc, true) && y.hp > 0) y.hp = Math.min(y.maxHp, y.hp + pc.heal);
+  if (bc.heal && sY(bc, false) && f.hp > 0) f.hp = Math.min(f.maxHp, f.hp + bc.heal);
+  if (pc.purge) { y.burn = 0; y.pzn = 0; y.pzt = 0; } if (bc.purge) { f.burn = 0; f.pzn = 0; f.pzt = 0; }
+  if (r.bonusYou && y.clv && (y.clv[pc.id] | 0) > 1) r.bonusYou += Math.min(2, (y.clv[pc.id] | 0) - 1);
+  if (r.bonusFoe && f.clv && (f.clv[bc.id] | 0) > 1) r.bonusFoe += Math.min(2, (f.clv[bc.id] | 0) - 1);
+@@ 2051 2051 2
+  const selY = (y.sealT || 0) > 0, selF = (f.sealT || 0) > 0;
+  if (selY && r.scYou === 1) r.scYou = 0; if (selF && r.scFoe === 1) r.scFoe = 0;
+@@ 2053 2054 4
+  if (y.scx) { if (!selY) y.sc = Math.min(CFG.scMax, y.sc + 1); y.scx = 0; } if (f.scx) { if (!selF) f.sc = Math.min(CFG.scMax, f.sc + 1); f.scx = 0; }
+  if (pc.scUp && sY(pc, true) && !selY) y.sc = Math.min(CFG.scMax, y.sc + pc.scUp); if (bc.scUp && sY(bc, false) && !selF) f.sc = Math.min(CFG.scMax, f.sc + bc.scUp);
+  if (selY) y.sealT--; if (selF) f.sealT--;
+  if (pc.seal && sY(pc, true)) f.sealT = 1; if (bc.seal && sY(bc, false)) y.sealT = 1;
+@@ 2063 2064 1
+  if (setY) { y.lockDodge = 1; y.gLock = gPick(y, g); } if (setF) { f.lockDodge = 1; f.gLock = gPick(f, g); }
+@@ 2067 2068 1
+    g.result = y.hp > f.hp ? 'win' : y.hp < f.hp ? 'lose' : 'draw';
+@@ 2071 2075 10
+    // el veneno nunca baja de 1 de vida; la quemadura sí puede debilitar
+    for (const x of [g.you, g.foe]) { let p = 0, b = 0; if (x.burn > 0) { b = 4; x.burn--; } if (x.pzt > 0) { p = 2 * x.pzn; if (--x.pzt <= 0) x.pzn = 0; } x.dot = p + b; if (p) x.hp = Math.max(1, x.hp - p); if (b) x.hp = Math.max(0, x.hp - b); }
+    if (g.you.hp <= 0 || g.foe.hp <= 0) {
+      g.over = true; g.burnKo = true; g.turn--;
+      g.result = g.you.hp > g.foe.hp ? 'win' : g.you.hp < g.foe.hp ? 'lose' : 'draw';
+    } else {
+      if (g.ev && --g.ev.left <= 0) evEnd(g);
+      if ((g.evAt || EV_AT).includes(g.turn) && !g.ev) evStart(g, null, g.evNext);
+      else if ((g.evAt || EV_AT).includes(g.turn + 1) && !g.ev) g.evNext = evPick(g, null, g.turn + 1 >= 13);
+    }
+@@ 2294 2295 8
+  grito:   { pro: 'Si golpea, bloquea una carta al azar del rival el siguiente turno.', con: 'Cuesta 5, el daño es bajo (17) y el Desvío la evita.' },
+  drenaje: { pro: 'Te curas la mitad del daño que haces.', con: 'Daño bajo (14) y la Defensa la frena.' },
+  taladro: { pro: 'Atraviesa la coraza de Acero y la Sombra.', con: 'La Defensa la frena igual que a cualquier Ataque.' },
+  bastion: { pro: 'Si frena, ganas 2 de racha en vez de 1.', con: 'Cuesta 2 y la Habilidad la rompe.' },
+  retirada:{ pro: 'Si evita, recuperas 6 de vida.', con: 'El Ataque la golpea completa.' },
+  ignicion:{ pro: 'Quema sin gastar un cristal de Fuego.', con: 'Daño bajo (14) y el Desvío la evita.' },
+  purga:   { pro: 'Te limpia veneno y quemadura aunque falle.', con: 'El daño más bajo de las Habilidades (12).' },
+  sello:   { pro: 'Si golpea, el rival no sube su racha el siguiente turno.', con: 'Cuesta 5 y el Desvío la evita.' },
+@@ 2296 2297 1
+  g_roca:   { pro: 'Todos los golpes que recibes hacen 3 menos.', con: 'Contra golpes pequeños se nota poco.' },
+@@ 2298 2299 1
+  g_coraza: { pro: 'Cada Ataque que frenas le cuesta 5 de vida al rival.', con: 'Solo funciona con Defensa contra Ataque.' },
+@@ 2316 2317 1
+  $('#infoK').textContent = kind === 'card' ? TYPE_NAME[o.type] + ' · cuesta ' + o.cost + ' de energía' + (cardLevel(id) > levelOf(xp).level ? (o.ex ? ' · solo en el Mercado' : ' · se desbloquea en el nivel ' + cardLevel(id)) : '') : kind === 'pass' ? 'Pasiva (siempre activa)' : 'Robot · ' + o.short;
+@@ 2405 2406 1
+function natLevel(id) { if (CARDS[id] && CARDS[id].ex) return 99; for (const l in UNLOCK) if (UNLOCK[l].includes(id)) return +l; return 1; }
+@@ 2407 2408 10
+function mktPts() { return Math.max(0, levelOf(xp).level - 1 + starsOf(xp) - mkt.b.reduce((t, id) => t + PRICE[CARDS[id].r], 0)); }
+const UPF = [0, 20, 40];   // fragmentos para subir una carta a nivel 2 y 3
+function daySeed() { return [...today()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); }
+function dayOffer() {
+  if (mkt.od !== today()) { mkt.od = today(); mkt.ob = []; try { localStorage.setItem('duelo-mkt', JSON.stringify(mkt)); } catch (e) {} }
+  const sd = daySeed(), pool = CAT.filter(c => !c.hint && COSTF[c.r] && !col.own[c.id]).sort((a, b) => a.id < b.id ? -1 : 1);
+  const c = pool.length ? pool[sd % pool.length] : null;
+  return { cos: c, cosP: c ? Math.round(COSTF[c.r] * 0.7) : 0, el: ELEM_IDS[sd % ELEM_IDS.length], elP: 15 };
+}
+function cosFace(c) { return c.k === 'col' ? '<i class="sw2" style="background:' + c.v + '"></i>' : c.k === 'emb' ? emblemSVG(c.v) : c.k === 'skn' ? '<span class="skf" style="' + skinVars(c.id) + '">' + robotSVG(c.robot) + '</span>' : '<i class="fr ' + c.v + '"></i>'; }
+@@ 2409 2412 8
+  const pts = mktPts(), lv = levelOf(xp).level; invInit();
+  const l = CARD_IDS.filter(id => natLevel(id) > lv && !mkt.b.includes(id)).sort((a, b) => (CARDS[a].ex | 0) - (CARDS[b].ex | 0) || PRICE[CARDS[a].r] - PRICE[CARDS[b].r]);
+  $('#merHead').innerHTML = '<div class="rstats"><div class="rs"><b>' + pts + '</b><small>Puntos de habilidad</small></div><div class="rs"><b>' + col.fr + '</b><small>Fragmentos</small></div><div class="rs"><b>1 · 2 · 3</b><small>Precio gris · azul · rojo</small></div></div><small class="fbl">Ganas 1 punto por nivel y 1 por cada estrella ★. Las cartas exclusivas solo se consiguen aquí.</small>';
+  const o = dayOffer(), got = k => mkt.ob.includes(k), E = ELEMS[o.el];
+  $('#merDay').innerHTML = '<h3 class="merh">Oferta del día</h3><div class="mday">' +
+    (o.cos ? '<div class="upr"><span class="ctile mdt r-' + o.cos.r + '">' + cosFace(o.cos) + '</span><div><b>' + o.cos.n + '</b><small>' + (o.cos.k === 'skn' ? 'Skin de ' + ROBOTS[o.cos.robot].name : 'Cosmético ' + RN[o.cos.r].toLowerCase()) + ' · <s>' + COSTF[o.cos.r] + '</s> ' + o.cosP + ' fragmentos</small></div>' + (got('cos') ? '<span class="mdone">Comprado</span>' : '<button class="chipbtn" data-day="cos"' + (col.fr < o.cosP ? ' disabled' : '') + '>' + o.cosP + ' ◆</button>') + '</div>' : '') +
+    '<div class="upr"><span class="ctile mdt"><i class="sw2" style="background:' + E.c + '"></i></span><div><b>Cristal de ' + E.n + '</b><small>Para ponerlo en una carta en el Garaje · ' + o.elP + ' fragmentos</small></div>' + (got('el') ? '<span class="mdone">Comprado</span>' : '<button class="chipbtn" data-day="el"' + (col.fr < o.elP ? ' disabled' : '') + '>' + o.elP + ' ◆</button>') + '</div>' +
+    '</div><small class="fbl">Cambia cada día.</small>';
+@@ 2413 2414 7
+    return '<div class="mk"><div class="ctile r-' + c.r + '"><span class="cost">' + c.cost + '</span>' + infoTile('card', id) + cardFace(c) + '<em>' + statOf(c) + '</em></div><button class="btn mkb" data-id="' + id + '"' + (pts < p ? ' disabled' : '') + '>Comprar · ' + p + ' pts</button><small>' + (c.ex ? 'Exclusiva' : 'o nivel ' + natLevel(id)) + '</small></div>'; }).join('') : '<p class="sub">Ya tienes todas las cartas.</p>';
+  col.clv = col.clv || {};
+  const ups = unlockedIds(lv);
+  $('#merUp').innerHTML = '<h3 class="merh">Mejorar cartas</h3><small class="fbl">Cada nivel: +2 de daño, o +1 de energía al acertar en Defensa y Desvío. Cuenta contra bots y en la Historia; en línea todas juegan a nivel 1 para que sea parejo.</small><div class="mday">' + ups.map(id => {
+    const c = CARDS[id], lv2 = col.clv[id] || 1, max = lv2 >= 3, cost = UPF[lv2] || 0, eff = c.dmg ? (c.dmg + 2 * (lv2 - 1)) + ' de daño' : lv2 > 1 ? '+' + (lv2 - 1) + ' de energía al acertar' : 'Sin mejora · el nivel 2 da +1 de energía al acertar';
+    return '<div class="upr"><div><b>' + c.name + ' · Nv ' + lv2 + '</b><small>' + eff + (max ? ' · nivel máximo' : '') + '</small></div>' + (max ? '' : '<button class="chipbtn" data-cup="' + id + '"' + (col.fr < cost ? ' disabled' : '') + '>' + cost + ' ◆</button>') + '</div>';
+  }).join('') + '</div>';
+@@ 2415 2415 12
+$('#merDay').addEventListener('click', e => {
+  const b = e.target.closest('[data-day]'); if (!b || b.disabled) return; const k = b.dataset.day, o = dayOffer(); if (mkt.ob.includes(k)) return;
+  if (k === 'cos') { if (!o.cos || col.fr < o.cosP) return; col.fr -= o.cosP; grant(o.cos.id); }
+  else { if (col.fr < o.elP) return; invInit(); col.fr -= o.elP; col.inv.cr[o.el] = (col.inv.cr[o.el] | 0) + 1; }
+  mkt.ob.push(k); try { localStorage.setItem('duelo-mkt', JSON.stringify(mkt)); } catch (x) {}
+  saveCol(); updateBadge(); AU.ready(); buzz(30); renderMer();
+});
+$('#merUp').addEventListener('click', e => {
+  const b = e.target.closest('[data-cup]'); if (!b || b.disabled) return; col.clv = col.clv || {};
+  const id = b.dataset.cup, lv2 = col.clv[id] || 1, cost = UPF[lv2]; if (lv2 >= 3 || col.fr < cost) return;
+  col.fr -= cost; col.clv[id] = lv2 + 1; saveCol(); updateBadge(); AU.ready(); buzz(30); renderMer();
+});
+@@ 2507 2508 1
+  $('#gRobots').innerHTML = '<div class="gbr">' + infoTile('robot', draft.robot) + '<span class="mini" style="--c:' + ROBOTS[draft.robot].color + ';' + skinVars(mySkin(draft.robot)) + '">' + robotSVG(draft.robot) + '</span></div>';
+@@ 2626 2627 2
+  const sk = side === 'you' ? (PVP.on || !GUIDE.on ? mySkin(f.robot) : '') : (PVP.on && PVP.opp && PVP.opp.av && PVP.opp.av.s && CBY[PVP.opp.av.s].robot === f.robot ? PVP.opp.av.s : '');
+  return '<div class="rob" id="' + side + '-rob"' + (sk ? ' style="' + skinVars(sk) + '"' : '') + '>' + robotSVG(f.robot) + '<div class="shield"></div><div class="burst"></div></div>';
+@@ 2696 2697 1
+  if ((G.you.lockDodge || 0) > 0 && G.you.gLock && CARDS[G.you.gLock]) $('#msg').textContent = '¡Grito! Tu carta ' + CARDS[G.you.gLock].name + ' está bloqueada este turno.';
+@@ 2862 2863 1
+  { const EN = { fuegox: '¡No se quema!', fuego: '¡Quemado!', hielo: '¡Congelado!', veneno: '¡Envenenado!', energia: '+1 racha', acero: '¡Coraza!' };
+@@ 2900 2901 1
+  if ((!G.over || G.burnKo) && (G.you.dot || G.foe.dot)) { for (const sd of ['you', 'foe']) if (G[sd].dot) { floatTxt(sd, '−' + G[sd].dot, 'dmg', G[sd].dot); flash(sd, 'hit', 300); } AU.hit(4); render(); if (G.burnKo) $('#msg').textContent = G.result === 'draw' ? '¡Los dos quedan debilitados por la quemadura!' : G.result === 'win' ? '¡El rival queda debilitado por la quemadura!' : '¡Tu robot queda debilitado por la quemadura!'; if (!(await wait(G.burnKo ? 1800 : 650, tok))) return; }
+@@ 3019 3019 1
+  if (!PVP.on && !GUIDE.on && col && col.clv) G.you.clv = col.clv;
+@@ 3153 3153 1
+  corona: '<path d="M3 18h18l-1.6-10-4.6 4.2L12 5l-2.8 7.2L4.6 8z"/>',
+@@ 3174 3174 7
+  { id: 'c_turquesa', k: 'col', r: 'b', n: 'Turquesa', v: '#2fd0c0' }, { id: 'c_obsidiana', k: 'col', r: 'r', n: 'Obsidiana', v: '#5a4f7a' },
+  { id: 'au_emb', k: 'emb', r: 'o', n: 'Corona', v: 'corona', hint: 'Gana 5 duelos seguidos en el Hexx.' },
+  { id: 'au_mar', k: 'mar', r: 'o', n: 'Marco dorado', v: 'f-oro', hint: 'Gana 10 duelos seguidos en el Hexx.' },
+  // skins: cambian los colores de piedra del robot y el rival también las ve en línea
+  { id: 'k_p_obs', k: 'skn', r: 'k', robot: 'petreo', n: 'Obsidiana', v: '#25222c|#17151c|#3a3645' }, { id: 'k_p_jade', k: 'skn', r: 'k', robot: 'petreo', n: 'Jade', v: '#2f6b57|#1f4a3c|#43907a' }, { id: 'k_p_mag', k: 'skn', r: 'k', robot: 'petreo', n: 'Magma', v: '#5a2c22|#371a14|#80402c' },
+  { id: 'k_g_art', k: 'skn', r: 'k', robot: 'granito', n: 'Ártico', v: '#9fb2c4|#71859a|#c8d6e3' }, { id: 'k_g_oxi', k: 'skn', r: 'k', robot: 'granito', n: 'Óxido', v: '#7a4a2a|#55331d|#9c6236' }, { id: 'k_g_mar', k: 'skn', r: 'k', robot: 'granito', n: 'Mármol', v: '#c9c3b9|#9e978c|#e6e1d9' },
+  { id: 'k_c_ame', k: 'skn', r: 'k', robot: 'cuarzo', n: 'Amatista', v: '#5b3f7a|#3f2b57|#7c58a6' }, { id: 'k_c_neon', k: 'skn', r: 'k', robot: 'cuarzo', n: 'Neón', v: '#1d2c3c|#111c27|#2b4560' }, { id: 'k_c_amb', k: 'skn', r: 'k', robot: 'cuarzo', n: 'Ámbar', v: '#8a5a1c|#633f10|#b37a2a' },
+@@ 3177 3180 4
+const RN = { g: 'Gris', b: 'Azul', r: 'Rojo', o: 'Dorado', s: 'Plateado', x: 'Exclusivo del Hexx', k: 'Skin' };
+const DUPF = { g: 2, b: 4, r: 6, k: 6 }, COSTF = { g: 25, b: 40, r: 60, k: 60 };
+const WHEEL = [['f1', 22], ['g', 16], ['xp', 8], ['f3', 15], ['b', 10], ['sk', 5], ['x', 8], ['cr', 5], ['r', 6], ['m', 5]];
+const RED_PITY = 10;   // cada 10 giros sin Rojo, el siguiente es Rojo seguro
+@@ 3186 3186 2
+function skinVars(sid) { const c = CBY[sid]; if (!c || c.k !== 'skn') return ''; const v = c.v.split('|'); return '--stone-1:' + v[0] + ';--stone-2:' + v[1] + ';--stone-3:' + v[2]; }
+function mySkin(robot) { const sid = col && col.eq && col.eq.sk && col.eq.sk[robot]; return sid && col.own[sid] && CBY[sid] && CBY[sid].robot === robot ? sid : ''; }
+@@ 3188 3190 2
+function myAv() { const e = col && CBY[col.eq.emb], m = col && CBY[col.eq.mar]; return { e: e && col.own[e.id] ? e.v : 'hex', m: m && col.own[m.id] ? m.v : 'f-simple', s: mySkin(build.robot) }; }
+function cleanAv(x) { return { e: x && typeof x.e === 'string' && SVGE[x.e] ? x.e : 'hex', m: x && typeof x.m === 'string' && CAT.some(c => c.k === 'mar' && c.v === x.m) ? x.m : 'f-simple', s: x && typeof x.s === 'string' && CBY[x.s] && CBY[x.s].k === 'skn' ? x.s : '' }; }
+@@ 3203 3203 2
+  if (HX && (HX.bst | 0) >= 5 && grant('au_emb')) got.push('Corona');
+  if (HX && (HX.bst | 0) >= 10 && grant('au_mar')) got.push('Marco dorado');
+@@ 3232 3234 2
+  col.tk--; col.since++; col.sinceR = (col.sinceR | 0) + 1;
+  const o = col.sinceR >= RED_PITY ? 'r' : wheelPick(); if (o === 'r') col.sinceR = 0; let txt = '', nw = false, item = null, mod = null, dupf = 0, gar = false, r_el = '';
+@@ 3235 3235 3
+  else if (o === 'xp') { invInit(); col.inv.xpb++; txt = 'Cristal de XP: tu siguiente duelo da doble XP'; }
+  else if (o === 'cr') { invInit(); const e = ELEM_IDS[Math.floor(Math.random() * ELEM_IDS.length)]; col.inv.cr[e] = (col.inv.cr[e] | 0) + 1; mod = null; item = null; txt = 'Cristal de ' + ELEMS[e].n; r_el = e; }
+  else if (o === 'sk') { const miss = CAT.filter(c => c.k === 'skn' && !col.own[c.id]); if (miss.length) { const c = miss[Math.floor(Math.random() * miss.length)]; grant(c.id); item = c; nw = true; txt = 'Skin nueva: ' + c.n + ' (' + ROBOTS[c.robot].name + ')'; } else { col.fr += DUPF.k; dupf = DUPF.k; txt = 'Ya tienes todas las skins: +' + DUPF.k + ' fragmentos'; } }
+@@ 3242 3243 1
+  saveCol(); updateBadge(); return { txt, nw, o, item, dupf, gar, mod, el: r_el };
+@@ 3245 3246 1
+const TABN = { col: 'Colores', emb: 'Emblemas', mar: 'Marcos', skn: 'Skins' };
+@@ 3248 3250 2
+  const own = !!col.own[c.id], on = c.k === 'skn' ? !!(col.eq.sk && col.eq.sk[c.robot] === c.id) : col.eq[c.k] === c.id;
+  const face = cosFace(c);
+@@ 3259 3260 1
+  { const n = Math.min(5, col.since | 0), nr = Math.min(RED_PITY, col.sinceR | 0); $('#pity').innerHTML = '<span>Garantía</span><div class="pp">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i < n ? 'f' : '') + '"></i>').join('') + '</div><small>' + (n >= 5 ? '¡El siguiente giro trae algo nuevo seguro!' : n + ' de 5 giros sin algo nuevo') + ' · ' + (nr >= RED_PITY - 1 ? '¡el siguiente es Rojo seguro!' : (RED_PITY - nr) + ' giros para un Rojo seguro') + '</small>'; }
+@@ 3263 3264 2
+  const LN = { f1: '1 fragmento', f3: '3 fragmentos', x: 'Giro extra', g: 'Cosmético gris', b: 'Cosmético azul', r: 'Cosmético rojo', m: 'Pieza de robot', xp: 'Cristal de XP', cr: 'Cristal de elemento', sk: 'Skin de robot' };
+  const LG = WHEEL.map(([k, p]) => [k, LN[k], p]).sort((a, b) => b[2] - a[2]);
+@@ 3270 3271 2
+  if (col.own[c.id] && c.k === 'skn') { col.eq.sk = col.eq.sk || {}; col.eq.sk[c.robot] = col.eq.sk[c.robot] === c.id ? '' : c.id; saveCol(); msg.textContent = col.eq.sk[c.robot] ? 'Skin ' + c.n + ' puesta en ' + ROBOTS[c.robot].name + '. En línea tu rival también la ve.' : 'Skin ' + c.n + ' quitada.'; pend = ''; }
+  else if (col.own[c.id]) { col.eq[c.k] = col.eq[c.k] === c.id ? '' : c.id; saveCol(); setColor(build.robot); msg.textContent = col.eq[c.k] ? c.n + ' equipado.' + (c.robot ? ' Solo se ve en ' + ROBOTS[c.robot].name + '.' : '') : c.n + ' quitado.'; pend = ''; }
+@@ 3277 3279 1
+  $('#buyPrev').innerHTML = cosFace(c); $('#buyPrev').className = 'buyprev r-' + c.r;
+@@ 3281 3282 1
+  $('#buyS').textContent = (c.k === 'skn' ? 'Skin de ' + ROBOTS[c.robot].name : 'Cosmético ' + RN[c.r].toLowerCase()) + '. Tienes ' + col.fr + ' fragmentos; te quedarán ' + (col.fr - COSTF[c.r]) + '.';
+@@ 3300 3302 2
+const SLICES = WHEEL;   // cada cristal mide lo mismo que su probabilidad real
+const SLC = { f1: '#2d86c4', f3: '#14c99a', g: '#b4bdca', b: '#5a74ff', r: '#f0475a', x: '#ffd34a', m: '#ff8a2a', xp: '#3fd9d2', cr: '#e86bd0', sk: '#c38bff' }, SLT = { f1: '◆ 1', f3: '◆ 3', g: 'GRIS', b: 'AZUL', r: 'ROJO', x: '+1', m: 'PIEZA', xp: 'XP', cr: 'CRISTAL', sk: 'SKIN' };
+@@ 3308 3308 3
+  if (k === 'xp') return '<text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#06201e">XP</text>';
+  if (k === 'cr') return '<polygon points="0,-11 7,-3 4,10 -4,10 -7,-3" fill="#fff" opacity=".9"/><polygon points="0,-11 0,10 -4,10 -7,-3" fill="#3a0f33" opacity=".35"/>';
+  if (k === 'sk') return '<rect x="-7" y="-11" width="14" height="9" rx="3" fill="#fff"/><rect x="-9" y="-1" width="18" height="12" rx="4" fill="#fff"/><circle cy="5" r="2.6" fill="#5a2c8c"/>';
+@@ 3319 3324 6
+    // cada rebanada mide lo mismo que su probabilidad real
+    const w = s.a1 - s.a0, a0 = s.a0 + 0.8, a1 = s.a1 - 0.8, lg = w > 180 ? 1 : 0, si = Math.min(.78, .3 + w / 60).toFixed(2);
+    const wedge = (ro, ri) => 'M' + polar(ri, a0) + ' L' + polar(ro, a0) + ' A' + ro + ' ' + ro + ' 0 ' + lg + ' 1 ' + polar(ro, a1) + ' L' + polar(ri, a1) + ' A' + ri + ' ' + ri + ' 0 ' + lg + ' 0 ' + polar(ri, a0) + ' Z';
+    h += '<path class="cry" d="' + wedge(101, 33) + '" fill="' + c + '" stroke="#0a0f16" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="' + wedge(101, 86) + '" fill="#fff" opacity=".22"/>' +
+      '<g transform="rotate(' + s.mid.toFixed(1) + ')"><g transform="translate(0,-66) scale(' + si + ')">' + sliceIco(s.k) + '</g></g>';
+@@ 3335 3336 2
+  if (r.o === 'sk' && !r.item) return '<div class="prize pop"><div class="big">+' + r.dupf + ' ◆</div><div><b>Ya tienes todas las skins</b><br><small>Te tocan fragmentos</small></div></div>';
+  if (r.item) { const c = r.item; return '<div class="prize r-' + c.r + ' pop"><div class="ptile">' + cosFace(c) + '</div><div><b>' + (r.dupf ? 'Repetido' : '¡Nuevo!') + '</b><br>' + c.n + ' · ' + RN[c.r] + '<br><small>' + (r.dupf ? '+' + r.dupf + ' fragmentos' : r.gar ? 'Garantía de 5 giros' : 'Ya está en tu colección') + '</small></div></div>'; }
+@@ 3338 3338 2
+  if (r.o === 'xp') return '<div class="prize pop"><div class="big">×2</div><div><b>Cristal de XP</b><br><small>Tu siguiente duelo da el doble de XP</small></div></div>';
+  if (r.o === 'cr') return '<div class="prize pop"><div class="big" style="color:' + ELEMS[r.el].c + '">⬢</div><div><b>Cristal de ' + ELEMS[r.el].n + '</b><br><small>Ponlo en una carta en el Garaje</small></div></div>';
+@@ 3913 3914 1
+    if (PVP.role === 'g') pvpSend({ t: 'hello', sid: NET.me, name: pname, tag: myTag(), ring: hxRing(), b: PVP.myB, av: myAv(), v: VER });
+@@ 3929 3930 1
+    h.map(f => [f.hp, f.maxHp, f.en, f.sc, f.lockDodge || 0, f.gLock || '', f.fireproof ? 1 : 0, f.sealT || 0, f.scNeed || 0, f.hand.map(c => c.id).join('.'), (f.locked || []).join('.')].join(',')).join('|');
+@@ 4030 4031 1
+const VER = 11;
+@@ 4105 4105 3
+  // racha de victorias en el Hexx: desde la 3a seguida, +5 de Pulso extra por victoria
+  const prevSt = HX.st | 0; let stb = 0;
+  if (res === 'win') { HX.st = prevSt + 1; HX.bst = Math.max(HX.bst | 0, HX.st); if (HX.st >= 3) { stb = 5; d += 5; } } else HX.st = 0;
+@@ 4113 4114 1
+  return { d: HX.p - before, up: ringOf(HX.p).k > ringOf(before).k, rem, ring: ringOf(HX.p), full: res === 'win' && !rem, est, st: HX.st, stb, lostSt: res !== 'win' && prevSt >= 2 ? prevSt : 0 };
+@@ 4117 4117 2
+  if (g.st >= 2) t += ' · Racha de ' + g.st + ' victorias' + (g.stb ? ' (+' + g.stb + ' de Pulso extra)' : '');
+  else if (g.lostSt) t += ' · Se cortó tu racha de ' + g.lostSt;
+@@ 4156 4157 1
+    '<div class="rch"><div><span class="eyb">' + (r.k === 6 ? 'CENTRO' : 'ANILLO ' + ROMAN[r.k - 1]) + '</span><b>' + r.n + '</b></div><span class="rwl">' + HX.w + ' G · ' + HX.d + ' E · ' + HX.l + ' P' + ((HX.st | 0) >= 1 ? '<br><em class="hxst">Racha ' + HX.st + ' · mejor ' + (HX.bst | 0) + '</em>' : (HX.bst | 0) >= 2 ? '<br><em class="hxst">Mejor racha ' + HX.bst + '</em>' : '') + '</span></div>' +
+@@ 4160 4161 1
+  $('#teamRob').innerHTML = robotSVG(build.robot); $('#teamRob').setAttribute('style', skinVars(mySkin(build.robot)));
