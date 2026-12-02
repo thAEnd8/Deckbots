@@ -25,8 +25,9 @@ function put(file, text) {
 }
 
 // versión: cada compilación sube el número para que el APK nuevo se instale encima del anterior
+// (desde la V11: mayor × 100000, para que la V11.0 quede arriba de la V10.14)
 edit(join(A, 'app', 'build.gradle'), s => s
-  .replace(/versionCode \d+/, `versionCode ${maj * 10000 + min * 1000 + build}`)
+  .replace(/versionCode \d+/, `versionCode ${maj * 100000 + min * 1000 + build}`)
   .replace(/versionName "[^"]*"/, `versionName "${maj}.${min}.${build}"`));
 
 // firma fija: el mismo certificado en cada compilación para que el APK nuevo se instale encima del anterior

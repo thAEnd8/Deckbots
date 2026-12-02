@@ -1,0 +1,14 @@
+@@ 1298 1299 1
+      <div class="sec-t"><h3>Elementos · hasta 3 cartas</h3><span class="count" id="eCount"></span></div>
+@@ 1357 1358 1
+    <p class="hxver"><span class="rec"></span> · v11.0</p>
+@@ 1408 1409 1
+    <p class="ver">Deckbots · v11.0</p>
+@@ 1537 1538 1
+    <p class="sub"><b>Elementos:</b> en el Garaje puedes poner un cristal en hasta 3 cartas. Se activa cuando esa carta golpea o acierta. Fuego quema 4 por 2 turnos (puede debilitar), Hielo quita 1 de recarga por 2 turnos, Veneno hace 2 por turno durante 3 (se acumula, pero no baja de 1 de vida), Energía sube 1 tu racha y Acero te da coraza de 6 (en una Defensa también apaga y evita la quemadura).</p>
+@@ 1669 1670 1
+const ELEM_IDS = Object.keys(ELEMS), EL_MAX = 3;
+@@ 2409 2410 1
+  el: [{ t: 'Elementos: elige un cristal y toca una carta. Cuando esa carta golpee o acierte, hace su efecto extra. Máximo 3 cartas.', sel: '#gElPick', pos: 'bot' }],
+@@ 4150 4151 1
+const VER = 13;
