@@ -1,0 +1,105 @@
+@@ 865 865 3
+.mailb { position: relative; } .mdot { position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: #ff5a5a; border: 2px solid var(--bg); }
+.mlist { display: flex; flex-direction: column; gap: 10px; } .mitem { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 4px 12px 4px 12px; background: var(--panel-2, var(--bg)); }
+.mitem.new { border-color: var(--you); } .mitem.up { border-color: #ffd34a; } .mitem b { font: 700 15px var(--font-display); } .mitem small { opacity: .6; font-size: 11px; } .mitem p { font-size: 14px; opacity: .9; } .mitem a { justify-self: start; margin-top: 4px; color: var(--you); font-weight: 600; }
+@@ 1339 1339 1
+        <button class="gear mailb" id="mailBtn" aria-label="Buzón de P.I.D."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><i class="mdot" id="mailDot" hidden></i></button>
+@@ 1353 1354 1
+    <p class="hxver"><span class="rec"></span> · v10.14</p>
+@@ 1404 1405 1
+    <p class="ver">Deckbots · v10.14</p>
+@@ 1531 1532 1
+    <p class="sub">Gana quien deje al rival sin vida; tras 25 turnos gana quien tenga más. Del turno 20 en adelante siempre hay un evento de ataque (Golpes pesados o Frenesí).</p>
+@@ 1605 1605 8
+<div class="sheet" id="mailSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-label="Buzón de P.I.D.">
+    <h2>Buzón de P.I.D.</h2>
+    <p class="sub">Avisos del equipo de Deckbots. Aquí no se puede responder.</p>
+    <div class="mlist" id="mailList"></div>
+    <button class="btn" id="mailClose">Cerrar</button>
+  </div>
+</div>
+@@ 1616 1617 1
+const CFG = { hp: 100, energy: 5, maxEnergy: 10, regen: 2, bonus: 1, maxTurns: 25, scMax: 5, overDmg: 60, handSize: 5, passiveSlots: 2 };
+@@ 1755 1756 1
+  petreo:  { name: 'Pétreo',  hp: 103, en: 5, color: '#3fd9d2', short: 'Equilibrado', text: '103 de vida y 5 de energía inicial.' },
+@@ 1757 1758 1
+  cuarzo:  { name: 'Cuarzo',  hp: 86, en: 8, color: '#8ee26b', short: 'Veloz',       text: '86 de vida, pero empieza con 8 de energía.' }
+@@ 1835 1836 2
+const EV_LATE = ['colapso', 'desgaste', 'furia', 'pesado'], EV_AT = [5, 9, 13, 17, 20, 23];
+const EV_ATK = ['pesado', 'furia'];   // del turno 20 en adelante: eventos de ataque, para que alguien caiga
+@@ 1838 1839 1
+function evPick(g, rnd, late) { rnd = rnd || g.rng || Math.random; const pool = late === 2 ? EV_ATK : late ? EV_LATE : EV_IDS, f = pool.filter(i => i !== g.evLast), l = f.length ? f : pool; return l[Math.floor(rnd() * l.length)]; }
+@@ 2111 2113 2
+      if ((g.evAt || EV_AT).includes(g.turn) && !g.ev) evStart(g, null, g.evNext || evPick(g, null, g.turn >= 20 ? 2 : g.turn >= 13));
+      else if ((g.evAt || EV_AT).includes(g.turn + 1) && !g.ev) g.evNext = evPick(g, null, g.turn + 1 >= 20 ? 2 : g.turn + 1 >= 13);
+@@ 2356 2357 1
+  cuarzo:  { pro: 'Empieza con 8 de energía: puede abrir con una Habilidad.', con: 'La menor vida (86): cada golpe duele más.' }
+@@ 2440 2441 1
+const XP_TABLE = { easy: { win: 20, draw: 14, lose: 4 }, normal: { win: 45, draw: 32, lose: 12 }, hard: { win: 75, draw: 52, lose: 18 } };   // el empate da ~70 % de la victoria
+@@ 3268 3269 1
+const RED_PITY = 15;   // cada 15 giros sin Rojo, el siguiente es Rojo seguro
+@@ 3334 3335 1
+    const miss = CAT.filter(c => (c.r === 'g' || c.r === 'b') && !col.own[c.id]);   // la garantía de 5 da gris o azul; el Rojo tiene su propio seguro
+@@ 3961 3962 1
+  pvpSend({ t: 'start', to: PVP.sid, seed: PVP.seed, arena: PVP.arena, name: pname, tag: myTag(), ring: hxRing(), b: PVP.myB, av: myAv(), v: VER });
+@@ 3979 3979 1
+      if ((m.v | 0) !== VER) { pvpSend({ t: 'ver', to: m.sid, v: VER }); pvpSay('Tu amigo tiene otra versión de Deckbots. Actualicen los dos a la más nueva para poder jugar.'); return; }
+@@ 3981 3982 1
+      else if (PVP.okRound !== PVP.round) pvpSend({ t: 'start', to: PVP.sid, seed: PVP.seed, arena: PVP.arena, name: pname, tag: myTag(), ring: hxRing(), b: PVP.myB, av: myAv(), v: VER });
+@@ 3986 3986 2
+    if (m.t === 'ver' && m.to === NET.me) { pvpSay('Tu amigo tiene otra versión de Deckbots. Actualicen los dos a la más nueva para poder jugar.'); return; }
+    if (m.t === 'start' && m.to === NET.me && m.r > (PVP.round || 0) && (m.v | 0) !== VER) { pvpSay('Tu amigo tiene otra versión de Deckbots. Actualicen los dos a la más nueva para poder jugar.'); return; }
+@@ 4020 4021 1
+  if (PVP.role === 'h' && PVP.okRound !== PVP.round && PVP.state === 'play') pvpSend({ t: 'start', to: PVP.sid, seed: PVP.seed, arena: PVP.arena, name: pname, tag: myTag(), ring: hxRing(), b: PVP.myB, av: myAv(), v: VER });
+@@ 4134 4135 37
+const VER = 12;
+
+// ---- buzón de P.I.D.: avisos que solo mandamos nosotros (un archivo en la página de thAEnd) ----
+const MAIL_URL = 'https://thaend8.github.io/buzon.json';
+let MAIL = [];
+function appVer() { const e = document.querySelector('.hxver'), t = e ? e.textContent : ''; return t.slice(t.lastIndexOf('v') + 1).trim(); }
+function vcmp(a, b) { const x = String(a).split('.').map(n => n | 0), y = String(b).split('.').map(n => n | 0); for (let i = 0; i < 3; i++) { if ((x[i] | 0) !== (y[i] | 0)) return (x[i] | 0) - (y[i] | 0); } return 0; }
+function mailRead() { try { return JSON.parse(localStorage.getItem('lito-mail-read') || '[]'); } catch (e) { return []; } }
+function mailSafeUrl(u) { return typeof u === 'string' && (u.indexOf('https://thaend8.github.io') === 0 || u.indexOf('https://github.com/thAEnd8/') === 0) ? u : ''; }
+function mailDot() { const rd = mailRead(); $('#mailDot').hidden = !MAIL.some(m => !rd.includes(m.id)); }
+function mailLoad() {
+  fetch(MAIL_URL + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || typeof d !== 'object') return;
+    const out = [], cur = appVer();
+    if (typeof d.latest === 'string' && cur && vcmp(d.latest, cur) > 0) out.push({ id: 'upd-' + d.latest, up: true, titulo: 'Hay una versión nueva: V' + d.latest, texto: NATIVE ? 'Tienes la V' + cur + '. Descarga la nueva desde la página de Deckbots: se instala encima y no pierdes tu progreso. Para jugar con amigos en línea, los dos necesitan la misma versión.' : 'Tienes la V' + cur + '. Recarga la página para tener la nueva.', link: mailSafeUrl(d.url) });
+    (Array.isArray(d.msgs) ? d.msgs : []).slice(0, 20).forEach(m => { if (m && typeof m.id === 'string' && typeof m.titulo === 'string') out.push({ id: m.id.slice(0, 40), titulo: m.titulo.slice(0, 80), texto: String(m.texto || '').slice(0, 600), fecha: String(m.fecha || '').slice(0, 10), link: mailSafeUrl(m.link) }); });
+    MAIL = out; mailDot();
+  }).catch(() => {});
+}
+function mailOpen() {
+  const rd = mailRead(), el = $('#mailList'); el.innerHTML = '';
+  if (!MAIL.length) { const p = document.createElement('p'); p.className = 'sub'; p.textContent = 'No hay avisos por ahora.'; el.appendChild(p); }
+  MAIL.forEach(m => {
+    const d = document.createElement('div'); d.className = 'mitem' + (m.up ? ' up' : rd.includes(m.id) ? '' : ' new');
+    const b = document.createElement('b'); b.textContent = m.titulo; d.appendChild(b);
+    if (m.fecha) { const s2 = document.createElement('small'); s2.textContent = m.fecha; d.appendChild(s2); }
+    const p = document.createElement('p'); p.textContent = m.texto; d.appendChild(p);
+    if (m.link) { const a = document.createElement('a'); a.href = m.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.up ? 'Ir a descargar' : 'Ver más'; d.appendChild(a); }
+    el.appendChild(d);
+  });
+  try { localStorage.setItem('lito-mail-read', JSON.stringify(MAIL.map(m => m.id).concat(rd).slice(0, 80))); } catch (e) {}
+  $('#mailSheet').hidden = false; mailDot();
+}
+$('#mailBtn').addEventListener('click', () => { AU.tap(); mailOpen(); });
+$('#mailClose').addEventListener('click', () => { AU.tap(); $('#mailSheet').hidden = true; });
+$('#mailSheet').addEventListener('click', e => { if (e.target.id === 'mailSheet') $('#mailSheet').hidden = true; });
+setTimeout(mailLoad, 1500);
+@@ 4205 4206 1
+  if (bot) d = res === 'win' ? 12 : res === 'lose' ? -8 : 5;
+@@ 4208 4210 2
+  else d = 10;
+  // racha de victorias en el Hexx: desde la 3a seguida, +5 de Pulso extra por victoria; el empate no la sube ni la corta
+@@ 4211 4212 1
+  if (res === 'win') { HX.st = prevSt + 1; HX.bst = Math.max(HX.bst | 0, HX.st); if (HX.st >= 3) { stb = 5; d += 5; } } else if (res === 'lose') HX.st = 0;
+@@ 4220 4221 1
+  return { d: HX.p - before, up: ringOf(HX.p).k > ringOf(before).k, rem, ring: ringOf(HX.p), full: res === 'win' && !rem, est, st: HX.st, stb, lostSt: res === 'lose' && prevSt >= 2 ? prevSt : 0, keptSt: res === 'draw' && prevSt >= 2 ? prevSt : 0 };
+@@ 4224 4225 1
+  if (g.st >= 2 && !g.keptSt) t += ' · Racha de ' + g.st + ' victorias' + (g.stb ? ' (+' + g.stb + ' de Pulso extra)' : '');
+@@ 4226 4226 1
+  else if (g.keptSt) t += ' · Tu racha de ' + g.keptSt + ' sigue';

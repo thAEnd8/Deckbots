@@ -1,6 +1,6 @@
 # Política de privacidad de Deckbots
 
-**Última actualización:** 30 de noviembre de 2026
+**Última actualización:** 2 de diciembre de 2026
 
 Deckbots es un juego de cartas y duelos de robots creado por **thAEnd** (desarrollador independiente, México). Esta política explica qué información usa el juego y para qué. Resumen: **no tenemos servidores propios, no hay cuentas, no hay anuncios, no hay compras y no vendemos ni compartimos datos con nadie para publicidad.** Solo contamos visitas de forma anónima para saber cuánta gente juega.
 
@@ -19,7 +19,7 @@ Esta información **no se envía a nosotros**. Si desinstalas la app o borras su
 Cuando juegas en línea (Hexx o sala con un amigo), tu teléfono se conecta con el del rival a través de servidores públicos de mensajería MQTT de terceros: **EMQX** (broker.emqx.io) y **HiveMQ** (broker.hivemq.com). Durante la búsqueda de rival y el duelo se envía únicamente:
 
 - Tu nombre de jugador y tu número de 4 dígitos.
-- Tu anillo del Hexx, tu emblema y marco, y tu equipo (robot, cartas, pasivas y elementos).
+- Tu anillo del Hexx, tu emblema, marco y skin, y tu equipo (robot, cartas, pasivas y elementos).
 - Las cartas que eliges en cada turno, las reacciones rápidas que mandas y un identificador temporal de la sesión.
 
 No se envía tu nombre real, correo, teléfono, ubicación, contactos ni ningún identificador del dispositivo. Estos mensajes **no van cifrados de punta a punta** y otras personas conectadas al mismo servidor público podrían verlos, por eso **no pongas datos personales en tu nombre de jugador**. Nosotros no guardamos estos mensajes; los servidores de EMQX y HiveMQ tienen sus propias políticas de privacidad. Si no quieres que se envíe nada, juega solo en Entrenamiento.
@@ -37,6 +37,8 @@ Para saber cuántas personas juegan, el juego y la página web usan **GoatCounte
 - El tamaño de la pantalla y, de forma aproximada, el país y el tipo de navegador o sistema.
 
 GoatCounter no guarda tu dirección IP: la usa solo para no contar dos veces la misma visita y después la descarta. **No se envía tu nombre de jugador, tu ID, tu progreso ni nada que te identifique.** Solo vemos totales, como "40 jugadores activos hoy". GoatCounter tiene su propia política de privacidad en goatcounter.com.
+
+**Buzón de avisos.** El juego descarga un archivo con los avisos del buzón de P.I.D. desde la página de thAEnd en GitHub Pages (thaend8.github.io). Solo se descarga: no se envía ningún dato tuyo. Como pasa con cualquier página web, GitHub puede ver tu dirección IP al entregar el archivo.
 
 ## 5. Lo que el juego no hace
 
