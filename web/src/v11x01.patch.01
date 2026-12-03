@@ -1,0 +1,14 @@
+@@ 1357 1358 1
+    <p class="hxver"><span class="rec"></span> · v11.1</p>
+@@ 1408 1409 1
+    <p class="ver">Deckbots · v11.1</p>
+@@ 1480 1481 0
+@@ 1539 1540 1
+    <p class="sub"><b>Eventos de arena:</b> en los turnos 5, 9, 13, 17, 20 y 23 pasa algo que cambia las reglas para los dos (barajar cartas, mano corta, Sobrecarga con racha 2, daño a la mitad o doble, y más). Se avisa un turno antes. Los de los turnos 13 y 17 quitan vida para terminar los duelos largos, y los de los turnos 20 y 23 siempre son de ataque (Golpes pesados o Frenesí).</p>
+@@ 1558 1558 1
+    <button class="btn ghost" id="endLog">Ver historial</button>
+@@ 1563 1563 2
+
+<div class="logp" id="logPanel" hidden><div class="logbox"><div class="logh"><b>Historial</b><button class="icon-btn" id="logClose" aria-label="Cerrar">✕</button></div><ol id="logList"></ol></div></div>
+@@ 3159 3159 1
+$('#endLog').addEventListener('click', () => { AU.tap(); showLog(); });
