@@ -1,0 +1,146 @@
+@@ 74 75 1
+.crack { fill: none; stroke: var(--crack, var(--stone-2)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: var(--crack-glow, none); }
+@@ 868 868 3
+.bkcard { gap: 10px; } .bkcode { width: 100%; box-sizing: border-box; min-height: 110px; resize: none; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: inherit; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; } .bkcode[readonly] { opacity: .9; } .bkmsg { min-height: 1.2em; margin: 0; font-size: 13px; font-weight: 600; } .bkmsg.ok { color: #6fdc8c; } .bkmsg.bad { color: #ff6b6b; } .bkmsg.warn { color: #ffd34a; }
+.mitem.imp { border-color: #ff6b6b; background: rgba(255,107,107,.08); } .mitem .mtag { justify-self: start; padding: 2px 8px; border-radius: 6px; background: #ff6b6b; color: #14070a; font: 700 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; opacity: 1; } .mitem.imp .mmore { color: #ff6b6b; }
+.mitem { cursor: pointer; text-align: left; } .mitem .mmore { font-size: 12px; font-weight: 600; color: var(--you); opacity: 1; } .mitem.up .mmore { color: #ffd34a; } .mitem .mbody { display: none; gap: 6px; } .mitem.open .mbody { display: grid; } .mitem.open .mmore { display: none; } .mitem ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 3px; opacity: .92; }
+@@ 1189 1194 5
+.prizepop .pr5 { display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow-y: auto; }
+.prizepop .pr5 .prize { flex-direction: row; text-align: left; padding: 10px 12px; font-size: 13px; animation: ppPop .4s cubic-bezier(.2,1.4,.4,1) backwards; }
+.prizepop .pr5 .prize:nth-child(2) { animation-delay: .12s; } .prizepop .pr5 .prize:nth-child(3) { animation-delay: .24s; } .prizepop .pr5 .prize:nth-child(4) { animation-delay: .36s; } .prizepop .pr5 .prize:nth-child(5) { animation-delay: .48s; }
+.prizepop .pr5 .prize .ptile, .prizepop .pr5 .prize .ptile svg, .prizepop .pr5 .prize .ptile .sw2, .prizepop .pr5 .prize .ptile .fr { width: 40px; height: 40px; }
+.prizepop .pr5 .prize .big { font-size: 24px; min-width: 48px; }
+@@ 1357 1358 1
+    <p class="hxver"><span class="rec"></span> · v11.2</p>
+@@ 1396 1397 1
+    <p class="sub">Tu perfil se guarda en este teléfono. Para pasarlo a otro, usa Respaldar progreso en Configuración.</p>
+@@ 1405 1405 3
+    <div class="sech">Tu progreso</div>
+    <button class="setrow link" id="bkSave"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></i><div class="stx"><b>Respaldar progreso</b><small>Crea un código con todo tu avance</small></div><span class="go">›</span></button>
+    <button class="setrow link" id="bkLoad"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 5h16"/></svg></i><div class="stx"><b>Recuperar progreso</b><small>Pega un código para pasar tu avance a este teléfono</small></div><span class="go">›</span></button>
+@@ 1408 1409 1
+    <p class="ver">Deckbots · parche 11.2</p>
+@@ 1611 1611 9
+<div class="sheet" id="bkSheet" hidden>
+  <div class="sheet-card bkcard" role="dialog" aria-labelledby="bkT">
+    <h2 id="bkT">Respaldar progreso</h2>
+    <p class="sub" id="bkS"></p>
+    <textarea id="bkCode" class="bkcode" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Código de respaldo"></textarea>
+    <p class="bkmsg" id="bkMsg" aria-live="polite"></p>
+    <div class="buyrow"><button class="btn ghost" id="bkNo">Cerrar</button><button class="btn gold" id="bkOk">Copiar código</button></div>
+  </div>
+</div>
+@@ 3277 3278 1
+  { id: 'k_c_ame', k: 'skn', r: 'k', robot: 'cuarzo', n: 'Amatista', v: '#5b3f7a|#3f2b57|#7c58a6' }, { id: 'k_c_neon', k: 'skn', r: 'k', robot: 'cuarzo', n: 'Neón', v: '#1c2234|#10141f|#2e3858|#ff3fd0' }, { id: 'k_c_amb', k: 'skn', r: 'k', robot: 'cuarzo', n: 'Ámbar', v: '#8a5a1c|#633f10|#b37a2a' },
+@@ 3291 3292 1
+function skinVars(sid) { const c = CBY[sid]; if (!c || c.k !== 'skn') return ''; const v = c.v.split('|'); return '--stone-1:' + v[0] + ';--stone-2:' + v[1] + ';--stone-3:' + v[2] + (v[3] ? ';--crack:' + v[3] + ';--crack-glow:drop-shadow(0 0 2px ' + v[3] + ') drop-shadow(0 0 5px ' + v[3] + ')' : ''); }   // 4.º color opcional: grietas que brillan
+@@ 3302 3303 1
+function updateBadge() { const b = $('#tkBadge'); if (!b || !col) return; const tk = (typeof colShow !== 'undefined' && colShow || col).tk; b.hidden = tk <= 0; b.textContent = tk; }
+@@ 3356 3357 1
+let colTab = 'col', pend = '', spinning = false, colShow = null;   // colShow: lo que se ve mientras gira (solo con los tickets ya pagados)
+@@ 3367 3367 4
+  const real = col; if (colShow) col = colShow;
+  try { drawCol(); } finally { col = real; }
+}
+function drawCol() {
+@@ 3483 3483 1
+  colShow = JSON.parse(JSON.stringify(col)); colShow.tk -= 1;
+@@ 3484 3485 1
+  spinTo(r, 5000, () => { colShow = null; updateBadge(); (r.nw || r.o === 'x') ? AU.win() : AU.ready(); setTimeout(() => showPrize(prizeHTML(r)), 450); });
+@@ 3488 3488 1
+  colShow = JSON.parse(JSON.stringify(col)); colShow.tk -= 5;
+@@ 3491 3492 1
+  spinTo(best, 3400, () => { colShow = null; updateBadge(); rs.some(r => r.nw) ? AU.win() : AU.ready(); setTimeout(() => showPrize('<div class="pr5">' + rs.map(prizeHTML).join('') + '</div>'), 450); });
+@@ 4168 4170 9
+    const notasOf = m => Array.isArray(m.notas) ? m.notas.filter(x => typeof x === 'string').slice(0, 8).map(x => x.slice(0, 160)) : [];
+    (Array.isArray(d.msgs) ? d.msgs : []).slice(0, 20).forEach(m => { if (m && typeof m.id === 'string' && typeof m.titulo === 'string' && !(typeof m.hasta === 'string' && cur && vcmp(cur, m.hasta) > 0)) out.push({ imp: m.importante === true, id: m.id.slice(0, 40), titulo: m.titulo.slice(0, 80), texto: String(m.texto || '').slice(0, 600), notas: notasOf(m), ver: typeof m.version === 'string' ? m.version.slice(0, 8) : '', fecha: String(m.fecha || '').slice(0, 10), link: mailSafeUrl(m.link) }); });
+    const up = out.find(m => m.up);
+    if (up && isPatch(d.latest)) { const pm = out.find(m => !m.up && m.ver === d.latest); up.titulo = 'Nuevo parche ' + d.latest; up.notas = pm ? pm.notas : []; up.texto = (NATIVE ? 'Descárgalo desde la página de Deckbots: se instala encima y no pierdes tu progreso.' : 'Recarga la página para tenerlo.'); if (pm) { up.imp = pm.imp; out.splice(out.indexOf(pm), 1); } }
+    let hasProg = false; try { hasProg = (+localStorage.getItem('duelo-xp') || 0) > 0 && !localStorage.getItem('lito-bk-made'); } catch (e) {}
+    if (hasProg) out.push({ id: 'bk-new', imp: true, titulo: 'Nuevo: respalda tu progreso', texto: '', fecha: '', link: '', notas: ['Ve a Perfil → Configuración → Respaldar progreso y copia el código.', 'Guárdalo en tus notas o mándatelo por mensaje.', 'Si cambias de teléfono o reinstalas el juego, usa Recuperar progreso y pega el código.', 'Este aviso se quita cuando creas tu primer código.'] });
+    out.sort((a, b) => (b.imp | 0) - (a.imp | 0)); MAIL = out; mailDot();
+    const rd = mailRead();   // un aviso importante sin leer abre el buzón solo, una vez, si estás en el menú
+    if (MAIL.some(m => m.imp && !rd.includes(m.id))) { const tryOpen = n => { if (!$('#homeView').hidden && $('#duelView').hidden && !document.querySelector('.sheet:not([hidden])')) mailOpen(); else if (n > 0) setTimeout(() => tryOpen(n - 1), 4000); }; tryOpen(30); }
+@@ 4172 4172 1
+function isPatch(v) { const p = String(v || '').split('.'); return +p[0] >= 11 && p.length > 1 && +p[1] > 0; }   // desde la V11: X.0 = versión grande, X.1, X.2… = parche
+@@ 4176 4177 2
+    const d = document.createElement('div'); d.className = 'mitem' + (m.imp ? ' imp' : m.up ? ' up' : rd.includes(m.id) ? '' : ' new');
+    if (m.imp) { const tg = document.createElement('small'); tg.className = 'mtag'; tg.textContent = 'Importante'; d.appendChild(tg); }
+@@ 4178 4181 7
+    const mm = document.createElement('small'); mm.className = 'mmore'; mm.textContent = 'Más info aquí ▾'; d.appendChild(mm);
+    const bd = document.createElement('div'); bd.className = 'mbody'; d.appendChild(bd);
+    if (m.fecha) { const s2 = document.createElement('small'); s2.textContent = m.fecha; bd.appendChild(s2); }
+    if (m.notas && m.notas.length) { const ul = document.createElement('ul'); m.notas.forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); }); bd.appendChild(ul); }
+    if (m.texto && (m.up || !(m.notas && m.notas.length))) { const p = document.createElement('p'); p.textContent = m.texto; bd.appendChild(p); }   // con notas, el texto queda para versiones viejas del juego
+    if (m.link) { const a = document.createElement('a'); a.href = m.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.up ? 'Ir a descargar' : 'Ver más'; bd.appendChild(a); }
+    d.addEventListener('click', e => { if (e.target.closest('a')) return; AU.tap(); d.classList.toggle('open'); });
+@@ 4190 4190 69
+
+// ---- respaldo de progreso: un código con todo lo guardado en este teléfono, para pasarlo a otro ----
+const BK_KEY = /^(duelo|lito)-[a-z0-9-]{1,30}$/;
+function bkB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function bkUnB64(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function bkSum(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+async function bkPipe(u8, Ctor) { const st = new Blob([u8]).stream().pipeThrough(new Ctor('deflate')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+function bkNow() { const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BK_KEY.test(k)) d[k] = localStorage.getItem(k); } return d; }
+async function bkMake() {
+  const raw = new TextEncoder().encode(JSON.stringify({ v: appVer(), t: Date.now(), d: bkNow() }));
+  let tag = 'DB1', body = raw;
+  if (window.CompressionStream) { try { body = await bkPipe(raw, CompressionStream); tag = 'DB2'; } catch (e) { body = raw; tag = 'DB1'; } }
+  const b = bkB64(body); return tag + '.' + b + '.' + bkSum(b);
+}
+async function bkRead(code) {
+  const m = /^(DB[12])\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/.exec(String(code || '').replace(/\s+/g, ''));
+  if (!m) throw new Error('fmt');
+  if (bkSum(m[2]) !== m[3]) throw new Error('sum');
+  let u = bkUnB64(m[2]);
+  if (m[1] === 'DB2') { if (!window.DecompressionStream) throw new Error('old'); u = await bkPipe(u, DecompressionStream); }
+  const o = JSON.parse(new TextDecoder().decode(u)), d = {};
+  if (!o || !o.d || typeof o.d !== 'object') throw new Error('fmt');
+  Object.keys(o.d).forEach(k => { if (BK_KEY.test(k) && typeof o.d[k] === 'string' && o.d[k].length < 400000) d[k] = o.d[k]; });
+  if (!Object.keys(d).length) throw new Error('fmt');
+  return { v: typeof o.v === 'string' ? o.v.slice(0, 8) : '', t: +o.t || 0, d };
+}
+function bkWho(d) { return (d['duelo-name'] || 'Sin nombre').slice(0, 14) + ', nivel ' + levelOf(+d['duelo-xp'] || 0).level; }
+let bkMode = '', bkPend = null;
+function bkMsg(t, c) { const e = $('#bkMsg'); e.textContent = t || ''; e.className = 'bkmsg' + (c ? ' ' + c : ''); }
+async function bkOpenSave() {
+  bkMode = 'save'; bkPend = null; $('#bkT').textContent = 'Respaldar progreso';
+  $('#bkS').textContent = 'Este código guarda todo tu avance: nivel, cartas, cosméticos, monedas y el Hexx. Cópialo y guárdalo en tus notas o mándatelo por mensaje. En el otro teléfono abre Configuración → Recuperar progreso y pégalo.';
+  const ta = $('#bkCode'); ta.readOnly = true; ta.value = 'Creando código…'; $('#bkOk').textContent = 'Copiar código'; bkMsg('');
+  $('#bkSheet').hidden = false;
+  try { ta.value = await bkMake(); try { localStorage.setItem('lito-bk-made', String(Date.now())); MAIL = MAIL.filter(m => m.id !== 'bk-new'); mailDot(); } catch (e) {} bkMsg('No lo compartas: quien tenga el código puede copiar tu progreso.', 'warn'); } catch (e) { ta.value = ''; bkMsg('No se pudo crear el código. Intenta otra vez.', 'bad'); }
+}
+function bkOpenLoad() {
+  bkMode = 'load'; bkPend = null; $('#bkT').textContent = 'Recuperar progreso';
+  $('#bkS').textContent = 'Pega aquí el código que creaste con Respaldar progreso en tu otro teléfono.';
+  const ta = $('#bkCode'); ta.readOnly = false; ta.value = ''; $('#bkOk').textContent = 'Revisar código'; bkMsg('');
+  $('#bkSheet').hidden = false;
+}
+function bkCopy() {
+  const ta = $('#bkCode'), t = ta.value, fb = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} bkMsg(ok ? '¡Copiado! Pégalo en tus notas o mándatelo por mensaje.' : 'Mantén presionado el código y elige Copiar.', ok ? 'ok' : 'warn'); };
+  if (!/^DB[12]\./.test(t)) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => bkMsg('¡Copiado! Pégalo en tus notas o mándatelo por mensaje.', 'ok'), fb); else fb();
+}
+async function bkCheck() {
+  try { bkPend = await bkRead($('#bkCode').value); }
+  catch (e) { bkPend = null; bkMsg(e.message === 'sum' ? 'El código está incompleto o cambió. Cópialo completo otra vez.' : e.message === 'old' ? 'Este teléfono no puede abrir el código: actualiza Chrome o "Android System WebView" en Play Store.' : 'Ese no es un código de respaldo de Deckbots.', 'bad'); return; }
+  if (bkPend.v && vcmp(bkPend.v, appVer()) > 0) { const v = bkPend.v; bkPend = null; bkMsg('Este respaldo es de una versión más nueva (' + v + '). Descarga esa versión primero.', 'bad'); return; }
+  bkMode = 'confirm';
+  const when = bkPend.t ? ' del ' + new Date(bkPend.t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  bkMsg('Respaldo de ' + bkWho(bkPend.d) + when + '. Va a reemplazar el progreso de este teléfono (' + bkWho(bkNow()) + ') y no se puede deshacer.', 'warn');
+  $('#bkOk').textContent = 'Sí, recuperar';
+}
+function bkApply() {
+  const old = bkNow();
+  try { Object.keys(old).forEach(k => localStorage.removeItem(k)); Object.keys(bkPend.d).forEach(k => localStorage.setItem(k, bkPend.d[k])); }
+  catch (e) { try { Object.keys(bkNow()).forEach(k => localStorage.removeItem(k)); Object.keys(old).forEach(k => localStorage.setItem(k, old[k])); } catch (_) {} bkMsg('No se pudo guardar. Libera espacio en el teléfono e intenta otra vez.', 'bad'); return; }
+  bkMode = 'done'; bkMsg('¡Listo! Cargando tu progreso…', 'ok'); setTimeout(() => location.reload(), 700);
+}
+$('#bkSave').addEventListener('click', () => { AU.tap(); bkOpenSave(); });
+$('#bkLoad').addEventListener('click', () => { AU.tap(); bkOpenLoad(); });
+$('#bkOk').addEventListener('click', () => { AU.tap(); if (bkMode === 'save') bkCopy(); else if (bkMode === 'load') bkCheck(); else if (bkMode === 'confirm') bkApply(); });
+$('#bkCode').addEventListener('input', () => { if (bkMode === 'confirm') { bkMode = 'load'; bkPend = null; $('#bkOk').textContent = 'Revisar código'; bkMsg(''); } });
+const bkClose = () => { if (bkMode !== 'done') $('#bkSheet').hidden = true; };
+$('#bkNo').addEventListener('click', () => { AU.tap(); bkClose(); });
+$('#bkSheet').addEventListener('click', e => { if (e.target.id === 'bkSheet') bkClose(); });
