@@ -2,7 +2,7 @@ name: APK Deckbots (HTML)
 
 on:
   push:
-    branches: [main]
+    branches: [main, "prueba-*"]
     paths:
       - "web/**"
       - ".github/workflows/android-web.yml"
@@ -37,26 +37,32 @@ jobs:
         run: |
           { npm install --no-audit --no-fund && node scripts/prepare-www.mjs; } 2>&1 | tee -a "$LOG"
 
+      - name: Llave privada del APK (desde los secretos; desde la V13 ya no hay llave en el repo)
+        env:
+          KS_B64: ${{ secrets.DECKBOTS_APK_KEYSTORE }}
+        run: |
+          test -n "$KS_B64" || { echo "Falta el secreto DECKBOTS_APK_KEYSTORE" | tee -a "$LOG"; exit 1; }
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/apk.jks"
+          echo "LP_KS_FILE=$RUNNER_TEMP/apk.jks" >> "$GITHUB_ENV"
+          echo "LP_KEY_ALIAS=deckbots" >> "$GITHUB_ENV"
+
       - name: Crear proyecto Android
         env:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           { npx cap add android && node scripts/patch-android.mjs && npx cap sync android; } 2>&1 | tee -a "$LOG"
 
-      - name: Firma fija (cada APK nuevo se instala encima del anterior)
-        run: |
-          mkdir -p ~/.android
-          base64 -d res/debug.keystore.b64 > ~/.android/debug.keystore
-
-      - name: Compilar APK
+      - name: Compilar APK firmado
+        env:
+          LP_KS_PASS: ${{ secrets.DECKBOTS_APK_PASS }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon 2>&1 | tee -a "$LOG"
+          ./gradlew assembleRelease --no-daemon 2>&1 | tee -a "$LOG"
           VER=$(node -p "require('../package.json').version")
           echo "VER=${VER%.*}" >> "$GITHUB_ENV"
           mkdir -p ../out
-          cp app/build/outputs/apk/debug/app-debug.apk "../out/Deckbots-V${VER%.*}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../out/Deckbots-V${VER%.*}.apk"
           ls -la ../out
 
       - uses: actions/upload-artifact@v4
@@ -69,10 +75,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v${VER}-build${{ github.run_number }}"
+          if [ "${{ github.ref_name }}" != "main" ]; then
+            # rama de prueba: versión de prueba (la página y el botón de descarga no la muestran)
+            gh release create "$TAG-prueba" out/*.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+              --title "Deckbots V${VER} · prueba ${{ github.run_number }} (no compartir)" \
+              --notes "Versión de prueba para revisar en un teléfono antes de publicar. No la compartas." \
+              --prerelease --latest=false
+            exit 0
+          fi
           gh release create "$TAG" out/*.apk \
             --repo "${{ github.repository }}" \
             --title "Deckbots V${VER} · build ${{ github.run_number }}" \
-            --notes "APK para Android 7 o más nuevo. Bájalo desde el teléfono y ábrelo para instalarlo. Si ya tienes una versión anterior de esta app, se actualiza encima sin borrar tu progreso." \
+            --notes "APK para Android 7 o más nuevo. Bájalo desde el teléfono y ábrelo para instalarlo. Desde la V13 la app tiene una firma nueva: si tenías una versión anterior, primero usa Configuración → Respaldar progreso y guarda tu archivo, desinstala la versión anterior, instala esta y usa Recuperar progreso." \
             --latest
 
       - name: Avisar si falló
