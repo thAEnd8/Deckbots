@@ -1,3 +1,4 @@
+const MISI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>';
 document.addEventListener('click', e => { const t = e.target.closest('#sumRem, #sumMis'); if (!t) return; AU.tap(); if (t.id === 'sumMis') { goPage('rec'); recTab = 'rul'; renderRwd(); setTimeout(() => { const m = $('#recMis'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); } else { const r = $('.rems'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 @@ 4413 4416 4
   { const lv = levelOf(xp), pr = L >= MAX_LEVEL ? starProg(xp) : Math.round(lv.into / lv.need * 100);   // anillo de nivel alrededor del emblema

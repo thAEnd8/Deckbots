@@ -91,7 +91,7 @@ $('#cdSheet').addEventListener('click', e => { if (e.target.id === 'cdSheet') $(
 @@ 4335 4335 169
 // ===== V13: servidor (Supabase): cuenta e ID único, Pulso y ranking, Escudos (nivel 2) y progreso en línea (nivel 1) =====
 const SVC = { url: 'https://ktxwwrkyktjokyghbsjv.supabase.co', key: 'sb_publishable_PpFKn48sPdSDQ2FbOOTYLw_dcXjhxuG', on: true };   // Google: ver svGoogleOk (solo en el APK con el plugin)
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && !/[?&]sv=1/.test(location.search)) SVC.on = false;   // pruebas locales: sin servidor
+if (!NATIVE && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && !/[?&]sv=1/.test(location.search)) SVC.on = false;   // pruebas locales: sin servidor (dentro del APK Android también se llama localhost: ahí sí se conecta)
 var SV = { s: null, reg: '', regOk: false, me: null, busy: null, okAt: 0, saveT: 0, saved: 0, saveRes: '', ticket: null, err: '' };
 try { SV.s = JSON.parse(localStorage.getItem('dk_sv') || 'null'); } catch (e) {}   // la sesión NO entra en los respaldos (dk_ no es duelo-/lito-)
 function svStore() { try { localStorage.setItem('dk_sv', JSON.stringify(SV.s)); } catch (e) {} }
@@ -273,4 +273,3 @@ function remSlots() { const k = ringOf(Math.max(HX ? HX.p : 0, HX ? HX.best | 0 
   const ang = [150, 210, 90, 30, 330, 250];
 @@ 4410 4410 3
 const REMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l4 2.5v5L12 17l-4-2.5v-5z"/></svg>';
-const MISI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>';
