@@ -88,7 +88,7 @@ $('#cdNo').addEventListener('click', () => { AU.tap(); $('#cdSheet').hidden = tr
 $('#cdSheet').addEventListener('click', e => { if (e.target.id === 'cdSheet') $('#cdSheet').hidden = true; });
 @@ 4319 4320 1
   col.inv = Object.assign({ est: 0, xpb: 0, chat: 0, ac1: 0, ac2: 0, re: { hola: 1, buena: 1 }, cr: { fuego: 1 } }, col.inv || {});
-@@ 4335 4335 169
+@@ 4335 4335 172
 // ===== V13: servidor (Supabase): cuenta e ID único, Pulso y ranking, Escudos (nivel 2) y progreso en línea (nivel 1) =====
 const SVC = { url: 'https://ktxwwrkyktjokyghbsjv.supabase.co', key: 'sb_publishable_PpFKn48sPdSDQ2FbOOTYLw_dcXjhxuG', on: true };   // Google: ver svGoogleOk (solo en el APK con el plugin)
 if (!NATIVE && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && !/[?&]sv=1/.test(location.search)) SVC.on = false;   // pruebas locales: sin servidor (dentro del APK Android también se llama localhost: ahí sí se conecta)
@@ -219,9 +219,12 @@ const GOOGLE_WEB_ID = '125718525555-2op6th296op4lkugakc3a8224705g19m.apps.google
 function svGoogleOk() { try { return SVC.on && NATIVE && !!(CAP.isPluginAvailable && CAP.isPluginAvailable('SocialLogin')); } catch (e) { return false; } }
 async function svGoogleToken() {
   const SL = plug('SocialLogin'); await SL.initialize({ google: { webClientId: GOOGLE_WEB_ID } });
-  const r = await SL.login({ provider: 'google', options: { scopes: ['email', 'profile'] } });
+  // V13: sin "scopes" (email y perfil ya vienen; en Android pedirlos truena) y con nonce: Google firma el hash y Supabase recibe el original
+  const raw = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
+  const r = await SL.login({ provider: 'google', options: { nonce: hash } });
   const x = (r && r.result) || {}; if (!x.idToken) throw new Error('Google no devolvió la cuenta');
-  return { id_token: x.idToken, access_token: x.accessToken && (x.accessToken.token || x.accessToken) || undefined };
+  return { id_token: x.idToken, nonce: raw };
 }
 let gPend = null;
 async function svGoogle() {
@@ -235,7 +238,7 @@ async function svGoogle() {
     } catch (e) { if (!/already|exist|linked/i.test(e.message + ' ' + (e.code || ''))) throw e; }
     // 2) esa cuenta de Google ya tiene progreso (otro teléfono): preguntar antes de reemplazar
     gPend = g; $('#gSheet').hidden = false; m('Esa cuenta de Google ya tiene progreso.');
-  } catch (e) { m('No se pudo con Google: ' + (e.message || 'error') + '. Intenta otra vez.'); }
+  } catch (e) { const d = String(e.message || e.code || 'error'); m(/cancel/i.test(d) ? 'Cancelaste el inicio con Google.' : 'No se pudo vincular con Google. Intenta otra vez. (' + d.slice(0, 70) + ')'); }
 }
 async function svGoogleLoad() {
   const g = gPend; gPend = null; $('#gSheet').hidden = true; if (!g) return;
@@ -268,8 +271,3 @@ function remSlots() { const k = ringOf(Math.max(HX ? HX.p : 0, HX ? HX.best | 0 
 @@ 4353 4354 1
   const n = remSlots(), i = HX.rem.findIndex((x, j) => !x && j < n); if (i < 0) return null;
 @@ 4363 4364 1
-  if (bot) d = res === 'win' ? 20 : res === 'lose' ? -12 : 7;   // V12: el Hexx justo da más Pulso
-@@ 4404 4405 1
-  const ang = [150, 210, 90, 30, 330, 250];
-@@ 4410 4410 3
-const REMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l4 2.5v5L12 17l-4-2.5v-5z"/></svg>';

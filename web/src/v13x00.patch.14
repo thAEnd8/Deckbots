@@ -1,3 +1,8 @@
+  if (bot) d = res === 'win' ? 20 : res === 'lose' ? -12 : 7;   // V12: el Hexx justo da más Pulso
+@@ 4404 4405 1
+  const ang = [150, 210, 90, 30, 330, 250];
+@@ 4410 4410 3
+const REMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l4 2.5v5L12 17l-4-2.5v-5z"/></svg>';
 const MISI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>';
 document.addEventListener('click', e => { const t = e.target.closest('#sumRem, #sumMis'); if (!t) return; AU.tap(); if (t.id === 'sumMis') { goPage('rec'); recTab = 'rul'; renderRwd(); setTimeout(() => { const m = $('#recMis'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); } else { const r = $('.rems'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 @@ 4413 4416 4
@@ -148,3 +153,5 @@ function guideHide() { $('#tut').hidden = true; guideArrow(null); $$('.gdim').fo
     const id = $('#comId'); id.hidden = false; id.innerHTML = '<span>' + esc(pname) + '<em>#' + ptag + '</em></span><button class="btn" id="comGo">Probar mi pulsera</button>';
 @@ 4838 4839 1
 { const _rp = renderProfile; renderProfile = function () { _rp(); renderInv(); const s = $('.phero > small.sub'); if (s) s.innerHTML = 'Tu ID: <b class="pid">' + esc(pname) + '#' + ptag + '</b>'; if (HX) $('#profHx').innerHTML = '<div><b>' + HX.p + '</b>Pulso</div><div><b>' + ROMAN[hxRing() - 1] + '</b>Anillo</div><div><b>' + HX.best + '</b>Mejor</div><div><b>' + HX.w + '-' + HX.d + '-' + HX.l + '</b>G-E-P</div>'; }; }
+@@ 4918 4918 1
+

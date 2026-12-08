@@ -17,6 +17,7 @@
 .setrow#delAcct b{color:#ff8a7a}.btn.danger{background:linear-gradient(180deg,#ff6b5a,#d8432f);color:#fff;border-color:#ff6b5a}.delbtns{display:grid;gap:8px;margin-top:8px}
 #profNameMsg.bad{color:#ff8a7a}.rkr{cursor:pointer}.rkr.ask{outline:2px solid #ff6b5a;outline-offset:-2px}.rkrep{margin-top:8px;font-size:12px}
 .lic{display:grid;gap:8px;margin:8px 0;padding-left:18px;font-size:14px;line-height:1.4}.lic b{color:var(--fg)}
+#acctRow{grid-template-columns:40px 1fr}#acctRow #acctG{grid-column:2;justify-self:start}
 @@ 1279 1279 2
     <div class="gsets" id="gSets" role="group" aria-label="Configuraciones guardadas"></div>
     <div class="gtabs segs" id="gTabs"></div>
