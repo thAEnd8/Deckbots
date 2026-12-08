@@ -1,0 +1,210 @@
+  s_petreo:{ part: 'spec', r: 'r', robot: 'petreo',  name: 'Piel viva',    costEn: 4,  pro: 'Recuperas 15 % de tu vida máxima.', con: 'Cuesta 4 de energía.' },
+@@ 1723 1724 4
+  s_cuarzo:{ part: 'spec', r: 'r', robot: 'cuarzo',  name: 'Prisma',       costHp: 10, pro: 'Robas 3 de energía al rival.', con: 'Pierdes 10 de vida.' },
+  s_opalo: { part: 'spec', r: 'r', robot: 'opalo',   name: 'Halo',         costEn: 3,  pro: 'Te curas 12 y te quitas quemadura, hielo y veneno.', con: 'Cuesta 3 de energía.' },
+  s_obsidiana:{ part: 'spec', r: 'r', robot: 'obsidiana', name: 'Corte profundo', costHp: 10, pro: 'El rival queda con 3 cortes de golpe.', con: 'Pierdes 10 de vida.' },
+  s_rodonita:{ part: 'spec', r: 'r', robot: 'rodonita', name: 'Raíz', costEn: 2, pro: 'El rival pierde 2 de energía y su siguiente carta cuesta 1 más.', con: 'Cuesta 2 de energía.' }
+@@ 1731 1732 1
+  if ((g.used && g.used[side] && g.used[side][id]) || (g.pend && g.pend[side] && g.pend[side].includes(id))) return 'Ya usada';
+@@ 1734 1735 1
+  if (cE) { const mc = Math.min(...f.hand.filter(c => c.type !== 'over' && !dLock(f, c) && !(f.locked && f.locked.includes(c.id))).map(c => cst(f, c))); if (f.en - cE < mc) return 'Poca energía'; }
+@@ 1738 1738 3
+// en línea, estos módulos afectan al rival y se aplican al revelar las cartas, en el mismo orden en los dos teléfonos
+const MOD_LATE = ['m_antena', 's_granito', 's_cuarzo', 's_obsidiana', 's_rodonita'];
+function modMark(g, side, id) { const t = g.mt && g.mt.turn === g.turn ? g.mt : (g.mt = { turn: g.turn, you: [], foe: [] }); t[side].push(id); }
+@@ 1742 1743 1
+  g.used = g.used || { you: {}, foe: {} }; g.used[side][id] = 1; modMark(g, side, id);
+@@ 1746 1747 1
+  if (id === 'm_nuc') f.sc = Math.min(CFG.scMax, f.sc + 3);
+@@ 1755 1756 1
+  else if (id === 'm_imp') f.sc = Math.min(CFG.scMax, f.sc + 2);
+@@ 1758 1759 1
+  else if (id === 's_petreo') f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * 0.15));
+@@ 1761 1761 3
+  else if (id === 's_opalo') { f.hp = Math.min(f.maxHp, f.hp + 12); f.burn = 0; f.pzn = 0; f.pzt = 0; f.chill = 0; }
+  else if (id === 's_obsidiana') o.cuts = 3;
+  else if (id === 's_rodonita') { o.en = Math.max(0, o.en - 2); o.mag = 1; }
+@@ 1777 1777 3
+    else if (id === 's_opalo') ok = hpPct < 0.6 || f.burn || f.pzn || f.chill;
+    else if (id === 's_obsidiana') ok = g.turn >= 3 && (p.cuts | 0) < 2;
+    else if (id === 's_rodonita') ok = p.en >= 5;
+@@ 1784 1787 6
+  petreo:  { name: 'Pétreo',  hp: 188, en: 5, color: '#3fd9d2', short: 'Equilibrado', trait: 'adapt', text: '188 de vida y 5 de energía. Adaptable: si juegas un tipo de carta distinto al del turno anterior, ganas 1 de energía.' },
+  granito: { name: 'Granito', hp: 205, en: 3, color: '#b79cff', short: 'Resistente',  trait: 'tough', text: '205 de vida y 3 de energía. Endurecer: cada golpe que recibe hace que el siguiente le haga 2 menos (hasta 4); se reinicia cuando él golpea.' },
+  cuarzo:  { name: 'Cuarzo',  hp: 186, en: 8, color: '#8ee26b', short: 'Veloz',       trait: 'light', text: '186 de vida y 8 de energía. Ligereza: sus cartas de coste 2 o menos que aciertan le devuelven 1 de energía.' },
+  opalo:    { name: 'Ópalo',     hp: 192, en: 4, color: '#e9e4ff', short: 'Cura',    lv: 12, trait: 'heal',  text: '192 de vida y 4 de energía. Cuando su Defensa o su Desvío aciertan, se cura 7.' },
+  obsidiana:{ name: 'Obsidiana', hp: 198, en: 5, color: '#ff3b3b', short: 'Filo',    lv: 16, trait: 'cut',   text: '198 de vida y 5 de energía. Cada golpe que acierta deja un corte (hasta 3): su Ataque quita +2 por corte y su Sobrecarga se los lleva todos (+6 por corte).' },
+  rodonita: { name: 'Rodonita',  hp: 191, en: 5, color: '#ff7fb0', short: 'Control', lv: 20, trait: 'steal', text: '191 de vida y 5 de energía. Cuando acierta, le roba 1 de energía al rival, y sus quemaduras, frío y veneno duran 1 turno más.' }
+@@ 1788 1788 1
+const robotOpen = id => !ROBOTS[id].lv || levelOf(xp).level >= ROBOTS[id].lv;   // los robots nuevos se abren por nivel
+@@ 1795 1796 1
+  if (c.dmg && (c.gain || c.drain || c.lockDodge || c.missLoss || c.leech || c.pierce || c.burnOn || c.purge || c.seal || c.interrupt || c.breakArm || c.slow || c.richBonus)) return '−' + c.dmg + ' +';
+@@ 1809 1810 1
+  else if (att.type === 'over') d = def.type === 'dodge' ? CFG.overMin : def.type === 'guard' ? (def.blockAll ? CFG.overMin : Math.max(CFG.overMin, Math.round(att.dmg * CFG.overGuard))) : att.dmg;   // desde la V12: la Sobrecarga siempre pega (mínimo 20)
+@@ 1811 1811 3
+  if (d > 0 && att.type === 'skill' && def.interrupt) d = Math.round(d / 2);   // Pulso interrumpe
+  if (d > 0 && att.richBonus && defF && defF.en >= 6) d += att.richBonus;   // Implosión
+  if (d > 0 && def.graze && att.type === 'attack') d = Math.max(1, d - def.graze);   // desde la V12: Giro, Cauce y Espejismo amortiguan un poco el Ataque
+@@ 1813 1813 2
+  if (d > 0 && atkF && atkF.nb && att.type !== 'over') d += atkF.nb;   // Reflejos
+  if (d > 0 && atkF && atkF.atkDmg && att.type === 'attack') d += atkF.atkDmg;   // Chispazo
+@@ 1814 1814 2
+  if (d > 0 && att.type === 'over' && atkF && atkF.chg) d += atkF.chg;   // carga con toques (con tope)
+  if (d > 0 && atkF && atkF.trait === 'cut' && defF) d += (att.type === 'attack' ? 2 : att.type === 'over' ? 6 + (atkF.overCut | 0) : 0) * (defF.cuts | 0);   // Obsidiana: cortes
+@@ 1818 1818 3
+  if (d > 0 && defF && defF.hard) d = Math.max(1, d - defF.hard);   // Granito: Endurecer
+  if (d > 0 && att.type === 'over' && defF && defF.overRed) d = Math.max(1, d - defF.overRed);   // Inamovible
+  if (d > 0 && atkF && atkF.lowEn && defF && defF.en <= 2 && att.type !== 'over') d += atkF.lowEn;   // Opresión
+@@ 1905 1906 4
+const cst = (f, c) => c.type === 'over' ? (c.cost || 0) : Math.max(0, c.cost - (f.wind ? 1 : 0) + (f.mag ? 1 : 0) - (c.type === 'skill' && f.skillDisc ? f.skillDisc : 0));   // Viento: la siguiente carta cuesta 1 menos · Magneto: 1 más
+// si no alcanza para ninguna carta, se puede jugar la más barata (la energía queda en 0) para no trabarse
+const rescue = f => { const h = f.hand.filter(c => !dLock(f, c) && !(f.locked && f.locked.includes(c.id))); if (!h.length || h.some(c => cst(f, c) <= f.en)) return []; const m = Math.min(...h.map(c => cst(f, c))); return h.filter(c => cst(f, c) === m); };
+const dLock = (f, c) => (f.lockDodge || 0) > 0 && c.id === f.gLock && f.hand.some(h => h.id !== f.gLock && cst(f, h) <= f.en);
+@@ 1907 1908 1
+function can(f, c) { if (dLock(f, c) || (f.locked && f.locked.includes(c.id))) return false; return c.type === 'over' ? f.sc >= overNeed(f) : cst(f, c) <= f.en || rescue(f).includes(c); }
+@@ 1909 1910 2
+  const l = f.hand.filter(c => cst(f, c) <= f.en && !dLock(f, c) && !(f.locked && f.locked.includes(c.id)));
+  if (!l.length) l.push(...rescue(f));
+@@ 1916 1922 8
+  easy:   { name: 'Fácil',   text: 'Se equivoca seguido y tiene 17 % menos de vida. Le ganas casi siempre (cerca de 65 %).',
+            over: 0.10, blunder: 0.70, foolish: 0.3, trust: 0,    explore: 0,    adapt: false, smart: false, econ: false, hp: 0.83 },
+  normal: { name: 'Normal',  text: 'Cambia de estilo y a veces te lee, tiene 10 % más de vida y golpea +1.',
+            over: 0.50, blunder: 0.10, foolish: 0,   trust: 0.5,  explore: 0,    adapt: false, smart: false, econ: false, hp: 1.10, edge: 1 },
+  hexx:   { name: 'Hexx',    text: 'Rival del Hexx cuando no hay nadie en línea: misma vida, tus mismas cartas, tantas pasivas, módulos y cristales como tú, y un robot de tu nivel.',
+            over: 0.50, blunder: 0.12, foolish: 0,   trust: 0.2,  explore: 0.03, adapt: false, smart: false, econ: false, hp: 1 },
+  hard:   { name: 'Difícil', text: 'Aprende cómo juegas, cambia de táctica, lee tus combos, no siempre juega igual, tiene 60 % más de vida y golpea +3. Ganarle es raro (cerca de 15 %).',
+            over: 1.00, blunder: 0,    foolish: 0,   trust: 0.95, explore: 0.06, adapt: true,  smart: true,  econ: true,  hp: 1.60, edge: 3 }
+@@ 1923 1924 1
+const DIFF_IDS = Object.keys(DIFFS).filter(k => k !== 'hexx');
+@@ 2032 2033 1
+function validBuild(b, soft) {
+@@ 2039 2039 1
+  if (!soft && !(cards.some(id => CARDS[id].type === 'guard') && cards.some(id => CARDS[id].type === 'dodge'))) return 'Incluye al menos una carta de Defensa y una de Desvío.';   // V13: mazos de puro golpe acababan en 6 turnos
+@@ 2050 2050 14
+const BOT_SYN = {'petreo':{'p':['core','reflex'],'m':['m_visor','m_blind','m_antena','m_reac','m_nuc','m_anc'],'e':{'attack':['fuego','veneno','acero'],'guard':['iman','fuego','energia'],'dodge':['hielo','luz','fuego'],'skill':['acero','fuego','veneno']}},'granito':{'p':['g_roca','g_carga'],'m':['m_blind','m_anc','m_antena','m_salto','m_imp','m_nuc'],'e':{'attack':['fuego','veneno','acero'],'guard':['fuego','veneno','acero'],'dodge':['fuego','agua','veneno'],'skill':['fuego','luz','agua']}},'cuarzo':{'p':['c_templa','c_destello'],'m':['m_antena','m_imp','m_visor'],'e':{'attack':['fuego','veneno','acero'],'guard':['fuego','veneno','iman'],'dodge':['fuego','veneno','acero'],'skill':['viento','iman','fuego']}},'opalo':{'p':['o_luz','o_eco'],'m':['m_visor','m_blind','m_nuc','m_salto','m_antena'],'e':{'attack':['fuego','veneno','acero'],'guard':['veneno','luz','fuego'],'dodge':['fuego','veneno','hielo'],'skill':['energia','fuego','rayo']}},'obsidiana':{'p':['x_filo','x_chispa'],'m':['m_blind','m_antena','m_salto'],'e':{'attack':['fuego','acero','energia'],'guard':['fuego','veneno','acero'],'dodge':['energia','luz','acero'],'skill':['acero','agua','energia']}},'rodonita':{'p':['r_veta','r_raiz'],'m':['m_blind','m_anc','m_visor','m_nuc','m_salto'],'e':{'attack':['fuego','hielo','viento'],'guard':['fuego','veneno','acero'],'dodge':['veneno','energia','acero'],'skill':['fuego','veneno','acero']}}};
+// V12: rival del Hexx en igualdad de condiciones: robot abierto para tu nivel, cartas de tu nivel, tantos módulos y cristales como tú
+function fairBuild(me) {
+  const rs = ROBOT_IDS.filter(robotOpen), b = randomBuild(); if (me.cards && me.cards.length === CFG.handSize) b.cards = me.cards.slice();   // mismas cartas que tú
+  b.robot = rs[Math.floor(Math.random() * rs.length)]; b.passives = shuffle(passivesOf(b.robot)).slice(0, Math.min(CFG.passiveSlots, (me.passives || []).length));   // tantas pasivas como tú
+  // V13: el bot arma su mazo con sinergia (pasivas, módulos y cristales que combinan con su robot, según simulación), no al azar
+  const sy = BOT_SYN[b.robot]; if (sy && b.passives.length === CFG.passiveSlots && sy.p.every(x => PASSIVES[x])) b.passives = sy.p.slice();
+  const nm = (me.mods || []).length, pri = (sy ? sy.m : []).concat(shuffle(MOD_IDS.filter(i => !MODS[i].robot && i !== 'm_banco'))), mods = [];
+  if (nm) { const sp = MOD_IDS.find(i => MODS[i].robot === b.robot); if (sp) mods.push(sp); for (const id of pri) { if (mods.length >= nm) break; if (MODS[id] && id !== 'm_banco' && !mods.includes(id) && !mods.some(x => MODS[x].part === MODS[id].part)) mods.push(id); } }
+  b.mods = mods.slice(0, nm);
+  const ne = Object.keys(cleanEl(me)).length, el = {}, per = {}, ord = b.cards.slice().sort((x, y) => (CARDS[y].type === 'attack' || CARDS[y].type === 'skill') - (CARDS[x].type === 'attack' || CARDS[x].type === 'skill'));
+  for (const id of ord.slice(0, ne)) { const want = ((sy && sy.e[CARDS[id].type]) || []).concat(shuffle(ELEM_IDS)); const e = want.find(x => ELEMS[x] && (per[x] | 0) < EL_EACH); per[e] = (per[e] | 0) + 1; el[id] = e; } b.el = el;
+  return b;
+}
+@@ 2052 2053 1
+  const per = {}; for (const id of (b.cards || [])) { const e = b.el && b.el[id]; if (e && ELEMS[e] && n < EL_MAX && (per[e] | 0) < EL_EACH) { out[id] = e; n++; per[e] = (per[e] | 0) + 1; } }
+@@ 2059 2060 1
+  return { trait: r.trait || '', cuts: 0, robot: b.robot, hp, maxHp: hp, en: Math.max(0, Math.min(CFG.maxEnergy, r.en + sum('start'))), sc: 0, hand: b.cards.map(id => CARDS[id]), passives: b.passives.slice(), mods: (b.mods || []).slice(), regen: Math.max(0, CFG.regen + sum('regen')), idle: sum('idle'), bonus: Math.max(CFG.bonus, ...P.map(p => p.def || 0)) + M.reduce((t, p) => t + (p.bonus || 0), 0), fury: sum('fury'), edge: sum('edge'), overAdd: sum('overAdd'), takeAtk: sum('takeAtk'), refAdd: sum('refAdd'), dr: sum('dr'), leak: sum('leak'), adaptAdd: sum('adaptAdd'), hardAdd: sum('hardAdd'), overRed: sum('overRed'), lightAdd: sum('lightAdd'), defBoost: sum('defBoost'), atkDmg: sum('atkDmg'), nb: 0, lightCost: sum('lightCost'), hardStep: sum('hardStep'), skillDisc: sum('skillDisc'), healHit: sum('healHit'), healEn: sum('healEn'), idleHeal: sum('idleHeal'), cutMax: sum('cutMax'), overCut: sum('overCut'), dodgeCut: sum('dodgeCut'), lowEn: sum('lowEn'), dotAdd: sum('dotAdd'), healAdd: sum('healAdd'), cut0: sum('cut0'), steal: sum('steal'), healSteal: sum('healSteal'), el: cleanEl(b), burn: 0, chill: 0, pzn: 0, pzt: 0, armor: 0, cmb: null, dot: 0 };
+@@ 2062 2063 3
+  const g = { turn: 1, you: makeFighter(buildYou), foe: makeFighter(buildFoe), hist: [], histFoe: [], over: false, result: null, dealt: 0, taken: 0 };
+  if (g.you.cut0) g.foe.cuts = Math.min(3, g.you.cut0); if (g.foe.cut0) g.you.cuts = Math.min(3, g.foe.cut0);
+  return g;
+@@ 2069 2074 6
+  if (r.toYou > 0 && y.armor && !bc.pierce && !bc.breakArm) { r.armYou = Math.min(y.armor, r.toYou); r.toYou -= r.armYou; y.armor = 0; y.fireproof = false; }
+  if (r.toFoe > 0 && f.armor && !pc.pierce && !pc.breakArm) { r.armFoe = Math.min(f.armor, r.toFoe); r.toFoe -= r.armFoe; f.armor = 0; f.fireproof = false; }
+  y.en = Math.max(0, y.en - cst(y, pc)); f.en = Math.max(0, f.en - cst(f, bc)); y.wind = 0; f.wind = 0; y.mag = 0; f.mag = 0;
+  const redu = c => c.type === 'dodge' || c.type === 'guard';   // si la reducen, te quedan 2 de racha
+  if (pc.type === 'over') y.sc = redu(bc) ? Math.min(CFG.overKeep, overNeed(y) - 1) : 0;
+  if (bc.type === 'over') f.sc = redu(pc) ? Math.min(CFG.overKeep, overNeed(f) - 1) : 0;
+@@ 2082 2082 3
+  if (pc.crack && r.toFoe > 0) f.crk = pc.crack; if (bc.crack && r.toYou > 0) y.crk = bc.crack;   // Derrumbe
+  if (pc.slow && sY(pc, true)) f.chill = Math.max(f.chill | 0, 1); if (bc.slow && sY(bc, false)) y.chill = Math.max(y.chill | 0, 1);   // Grieta
+  if (pc.nextDisc && sY(pc, true)) y.wind = 1; if (bc.nextDisc && sY(bc, false)) f.wind = 1;   // Giro
+@@ 2090 2090 1
+    else if (e === 'rayo') op.en = Math.max(0, op.en - 2); else if (e === 'agua') { if (me.hp > 0) me.hp = Math.min(me.maxHp, me.hp + 4); } else if (e === 'viento') me.wind = 1; else if (e === 'iman') op.mag = 1; else if (e === 'luz') { if (me.burn || me.pzn || me.chill) { me.burn = 0; me.pzn = 0; me.pzt = 0; me.chill = 0; } else if (me.hp > 0) me.hp = Math.min(me.maxHp, me.hp + 3); }
+@@ 2093 2093 12
+  // rasgos de los robots nuevos
+  const trait = (me, op, c, mine, dealt, el) => {
+    if (me.defBoost) { if (dealt > 0) me.nb = 0; if (isDef(c) && good(mine ? r.tagYou : r.tagFoe)) me.nb = me.defBoost; }   // Reflejos
+    if (me.trait === 'adapt' && c.type !== 'over') { const ok = me.lt && me.lt !== c.type; me.lt = c.type; if (ok) { me.en = Math.min(CFG.maxEnergy, me.en + 1 + (me.adaptAdd | 0)); return 'adapta'; } return null; }
+    if (me.trait === 'tough') { const took = mine ? r.toYou : r.toFoe; if (dealt > 0) me.hard = 0; if (took > 0) { me.hard = Math.min(4 + (me.hardAdd | 0), (me.hard | 0) + 2 + (me.hardStep | 0)); return 'duro'; } return null; }
+    if (me.trait === 'light' && c.type !== 'over' && (c.cost | 0) <= 2 + (me.lightCost | 0) && sY(c, mine)) { me.en = Math.min(CFG.maxEnergy, me.en + 1 + (me.lightAdd | 0)); return 'ligero'; }
+    if (me.trait === 'heal' && isDef(c) && good(mine ? r.tagYou : r.tagFoe) && me.hp > 0) { me.hp = Math.min(me.maxHp, me.hp + 7 + (me.healAdd | 0)); if (me.healHit && op.hp > 0) op.hp = Math.max(0, op.hp - me.healHit); if (me.healEn) me.en = Math.min(CFG.maxEnergy, me.en + me.healEn); return 'cura'; }
+    if (me.trait === 'cut') { const cm = 3 + (me.cutMax | 0); if (c.type === 'over' && dealt > 0) { op.cuts = 0; return 'cortes'; } if (dealt > 0 && c.type !== 'over') { op.cuts = Math.min(cm, (op.cuts | 0) + 1); return 'corte'; } if (me.dodgeCut && c.type === 'dodge' && sY(c, mine)) { op.cuts = Math.min(cm, (op.cuts | 0) + me.dodgeCut); return 'corte'; } }
+    if (me.trait === 'steal' && c.type !== 'over' && sY(c, mine)) { { const k = Math.min(op.en, 1 + (me.steal | 0)); if (k > 0) { op.en -= k; me.en = Math.min(CFG.maxEnergy, me.en + k); if (me.healSteal && me.hp > 0) me.hp = Math.min(me.maxHp, me.hp + me.healSteal); } } if (el === 'fuego' && op.burn > 0) op.burn++; else if (el === 'hielo' && op.chill > 0) op.chill++; else if (el === 'veneno' && op.pzt > 0) op.pzt++; return 'robo'; }
+    return null;
+  };
+  r.trYou = trait(y, f, pc, true, r.toFoe, r.elYou); r.trFoe = trait(f, y, bc, false, r.toYou, r.elFoe);
+@@ 2105 2105 3
+  if (r.toYou === 0 && r.toFoe === 0) { for (const x of [y, f]) if (x.idleHeal && x.hp > 0) x.hp = Math.min(x.maxHp, x.hp + x.idleHeal); }   // Sanación
+  // desde la V12: nunca empiezas un turno con menos de 2 de energía, y si llevas 3 turnos seguidos empezando con 2, el tercero empiezas con 3
+  for (const x of [y, f]) { if (CFG.enFloor) x.en = Math.max(CFG.enFloor, x.en); if (CFG.lowBoost) { x.low = x.en <= 2 ? (x.low || 0) + 1 : 0; if (x.low >= 3) { x.en = 3; x.low = 0; x.boost = 1; } else x.boost = 0; } }
+@@ 2135 2136 1
+    for (const x of [g.you, g.foe]) { const ox = x === g.you ? g.foe : g.you, da = ox.dotAdd | 0; let p = 0, b = 0; if (x.burn > 0) { b = 4 + da; x.burn--; } if (x.crk > 0) { b += 1; x.crk--; } if (x.pzt > 0) { p = (2 + da) * x.pzn; if (--x.pzt <= 0) x.pzn = 0; } x.dot = p + b; if (p) x.hp = Math.max(1, x.hp - p); if (b) x.hp = Math.max(0, x.hp - b); }
+@@ 2157 2159 5
+var FXLOW = false; try { FXLOW = localStorage.getItem('lito-fx') === 'low'; } catch (e) {}
+var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || FXLOW;   // efectos reducidos: por el teléfono o por Ajustes
+if (FXLOW) document.documentElement.classList.add('fxlow');
+var VIB = true, TIPS_ON = true; try { VIB = localStorage.getItem('lito-vib') !== '0'; TIPS_ON = localStorage.getItem('lito-tips') !== '0'; } catch (e) {}
+const sleep = ms => new Promise(r => setTimeout(r, ms * (window.__fast || (RM ? 0.4 : 1))));   // __fast: solo para pruebas automáticas
+@@ 2167 2168 1
+const EICO = { fuego: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 2 3 1-2 1-4 1-7z"/>', hielo: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9 4l3 2 3-2M9 20l3-2 3 2"/>', veneno: '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><circle cx="10" cy="14" r="1.2"/>', energia: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', acero: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 11h8"/>', rayo: '<path d="M7 15a4 4 0 1 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 0 6"/><path d="M12 13l-2 4h3l-2 4"/>', agua: '<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>', viento: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>', iman: '<path d="M6 4v8a6 6 0 0 0 12 0V4M6 8h4M14 8h4"/>', luz: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' };
+@@ 2170 2170 6
+function bigOf(c) {   // número grande de la carta (V12): daño, frena, evita, ½
+  if (c.dmg) return { n: String(c.dmg), x: statOf(c).endsWith('+') };
+  if (c.type === 'guard') return c.reflect ? { n: '↩' + c.reflect } : c.blockAll ? { n: 'TODO', w: 1 } : { n: 'FRENA', w: 1, x: !!(c.gain || c.drain || c.scUp || c.heal) };
+  return c.half ? { n: '½' } : { n: 'EVITA', w: 1, x: !!(c.gain || c.drain || c.scUp || c.heal) };
+}
+const cardFace2 = c => { const v = bigOf(c); return '<span class="cico" style="--tc:' + TCOL[c.type] + '">' + icon(c.type) + '</span><span class="cnum' + (v.w ? ' wd' : '') + '">' + v.n + (v.x ? '<sup>+</sup>' : '') + '</span><b>' + c.name + '</b><i class="ctp">' + TYPE_NAME[c.type] + '</i>'; };
+@@ 2229 2230 1
+  el(e)    { if (e === 'fuego') { this.noise(.45, .16, 900); this.tone(180, 90, .3, 'sawtooth', .06); } else if (e === 'hielo') { this.tone(1800, 2600, .25, 'sine', .07); this.tone(2400, 3200, .2, 'triangle', .05, .08); } else if (e === 'veneno') { [0, .07, .14].forEach(d => this.tone(300, 520, .08, 'sine', .08, d)); } else if (e === 'energia') { this.tone(120, 1600, .18, 'sawtooth', .07); this.noise(.1, .1, 5000, .05); } else if (e === 'rayo') { this.noise(.18, .14, 3000); this.tone(900, 140, .2, 'square', .06); } else if (e === 'agua') { [0, .09].forEach(d => this.tone(500, 900, .14, 'sine', .08, d)); } else if (e === 'viento') { this.noise(.4, .08, 1200); } else if (e === 'iman') { this.tone(220, 330, .3, 'triangle', .07); this.tone(330, 220, .3, 'triangle', .05, .1); } else if (e === 'luz') { [0, .06, .12].forEach((d, i) => this.tone(880 * (1 + i * .25), 1760, .2, 'sine', .05, d)); } else { this.tone(1300, 1200, .35, 'square', .05); this.tone(650, 600, .4, 'triangle', .07); } },
+@@ 2233 2234 4
+// ---- música de fondo V12 (generada, sin archivos) ----
+// Ya no es un solo ciclo de 4 acordes: cada tema tiene secciones (entrada, groove, melodía, respiro),
+// cambia de progresión cada 8 compases, inventa frases de melodía nuevas con variaciones,
+// y lleva batería (bombo, caja, platillos con redobles), bajo con ritmo y un pad con filtro que se abre y cierra.
+@@ 2235 2236 1
+  on: true, g: null, cur: null, want: 'menu', timer: 0, step: 0, next: 0, nb: null, heat: 0,
+@@ 2237 2239 6
+    menu: { bpm: 92, vol: .13, root: 45, swing: .08, kick: [0, 10], snare: [], clap: [12], hat: 'off', bass: 'long', lead: 'square', lp: 1400,
+      progs: [[0, 5, 3, 4], [0, 3, 5, 6], [5, 3, 0, 4], [0, 6, 5, 4]] },
+    duel: { bpm: 126, vol: .14, root: 38, swing: 0, kick: [0, 4, 8, 12], snare: [4, 12], clap: [], hat: '16', bass: 'drive', lead: 'saw', lp: 2600,
+      progs: [[0, 5, 6, 4], [0, 3, 6, 5], [0, 0, 5, 6], [5, 6, 0, 0]] },
+    boss: { bpm: 138, vol: .15, root: 36, swing: 0, kick: [0, 3, 8, 11, 14], snare: [4, 12], clap: [12], hat: '16', bass: 'drive', lead: 'saw', lp: 3200,
+      progs: [[0, 1, 0, 6], [0, 5, 1, 0], [0, 6, 5, 1]] }
+@@ 2240 2240 1
+  SC: [0, 2, 3, 5, 7, 8, 10],          // menor natural
+@@ 2246 2247 7
+    if (!this.g) {
+      this.g = c.createGain(); this.g.gain.value = 0;
+      const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+      this.g.connect(comp); comp.connect(c.destination);
+      this.fx = c.createDelay(1); this.fx.delayTime.value = .33; const fb = c.createGain(); fb.gain.value = .32; const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2200;
+      this.fx.connect(fl); fl.connect(fb); fb.connect(this.fx); fl.connect(this.g);
+    }
+@@ 2248 2249 2
+    this.cur = this.want; this.step = 0; this.next = c.currentTime + .15; this.newSong();
+    this.fx.delayTime.value = 60 / this.T[this.cur].bpm * .75;
+@@ 2253 2258 6
+  rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; },
+  newSong() {
+    this.seed = (Date.now() % 100000) + 7;
+    // forma: entrada 4, groove 8, melodía 8, respiro 4, melodía B 8, groove 4 … y vuelve a empezar con otra progresión
+    this.form = [['in', 4], ['A', 8], ['B', 8], ['br', 4], ['B2', 8], ['A', 4]];
+    this.sec = 0; this.secBar = 0; this.pickProg(); this.motif = null;
+@@ 2259 2265 9
+  pickProg() { const P = this.T[this.cur]; let i; do { i = Math.floor(this.rnd() * P.progs.length); } while (P.progs.length > 1 && i === this.progI); this.progI = i; this.prog = P.progs[i]; this.motif = null; },
+  deg(d, oct) { const s = this.SC, n = ((d % 7) + 7) % 7, o = Math.floor(d / 7); return this.T[this.cur].root + s[n] + 12 * (o + (oct || 0)); },
+  chord(bar) { const r = this.prog[bar % 4]; return [r, r + 2, r + 4]; },
+  mkMotif() {   // frase de 2 compases: ritmo + grados relativos al acorde
+    const R = [[0, 3, 6, 8, 10, 14], [0, 2, 4, 7, 10, 12], [0, 6, 8, 11, 12], [0, 3, 4, 8, 12, 14], [2, 4, 6, 10, 12]], r = R[Math.floor(this.rnd() * R.length)];
+    const notes = []; let d = [0, 2, 4][Math.floor(this.rnd() * 3)];
+    for (const st of r) { notes.push({ st, d, len: 1 + Math.floor(this.rnd() * 3) }); d += [-2, -1, 1, 2, 0, 1][Math.floor(this.rnd() * 6)]; d = Math.max(-2, Math.min(7, d)); }
+    if (this.rnd() < .5) notes.push({ st: 16 + r[0], d: notes[0].d + 2, len: 4 }); else notes.push({ st: 24, d: 4, len: 6 });
+    return notes;
+@@ 2266 2266 13
+  osc(type, f, t, d, v, opt) {
+    const c = AU.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; if (opt && opt.det) o.detune.value = opt.det;
+    let out = g;
+    if (opt && opt.lp) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = opt.q || 1; fl.frequency.setValueAtTime(opt.lp, t); if (opt.lp2) fl.frequency.exponentialRampToValueAtTime(opt.lp2, t + d); o.connect(fl); fl.connect(g); } else o.connect(g);
+    const a = opt && opt.a || .01;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + Math.max(a, d * .6)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    out.connect(this.g); if (opt && opt.fx) out.connect(this.fx);
+    o.start(t); o.stop(t + d + .05);
+  },
+  noiseBuf() { const c = AU.ctx; if (!this.nb) { const n = Math.floor(c.sampleRate * .3); this.nb = c.createBuffer(1, n, c.sampleRate); const d = this.nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return this.nb; },
+  nz(t, d, v, type, f) { const c = AU.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noiseBuf(); fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(fl); fl.connect(g); g.connect(this.g); s.start(t, Math.random() * .2); s.stop(t + d + .02); },

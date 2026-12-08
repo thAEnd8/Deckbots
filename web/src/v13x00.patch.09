@@ -1,0 +1,146 @@
+  hexx: '<g filter="url(#cz-glow)"><polygon points="' + CZ_HEX + '" transform="scale(.55)" fill="none" stroke="#3fd9d2" stroke-width="7"/><polygon points="0,-12 10,-6 10,6 0,12 -10,6 -10,-6" fill="#ff8a3d"/></g>'
+};
+const CZ_EMBG = { hexx: '#1a0f22' };
+// borde de la insignia sola (sin marco): según la rareza
+const CZ_RST = { g: ['#8d98a8', 4], b: ['url(#cz-blu)', 5], r: ['url(#cz-red)', 5], o: ['url(#cz-gold)', 6], s: ['url(#cz-silv)', 5], x: ['#ff8a3d', 5] };
+// marcos: solo el borde y sus adornos (encima del fondo de la insignia)
+const czPoly = (st, w, ex) => '<polygon points="' + CZ_HEX + '" fill="none" stroke="' + st + '" stroke-width="' + w + '"' + (ex || '') + '/>';
+const CZ_MAR = {
+  'f-simple': czPoly('#8d98a8', 4),
+  'f-punto': czPoly('#8d98a8', 4, ' stroke-dasharray="7 5"'),
+  'f-doble': czPoly('#8d98a8', 3) + czPoly('#8d98a8', 3, ' transform="scale(.84)"'),
+  'f-grueso': czPoly('#8d98a8', 9, ' stroke-linejoin="round"'),
+  'f-remache': czPoly('#8d98a8', 6) + '<g fill="#cfd6df"><circle cx="0" cy="-46" r="3.5"/><circle cx="40" cy="-23" r="3.5"/><circle cx="40" cy="23" r="3.5"/><circle cx="0" cy="46" r="3.5"/><circle cx="-40" cy="23" r="3.5"/><circle cx="-40" cy="-23" r="3.5"/></g>',
+  'f-neon': czPoly('#3fd9d2', 3, ' filter="url(#cz-glow)"') + czPoly('#3fd9d2', 2, ' transform="scale(.86)" opacity=".6"'),
+  'f-cris': czPoly('url(#cz-blu)', 5) + '<g fill="url(#cz-blu)" stroke="#cfe0ff" stroke-width="1"><polygon points="0,-50 6,-40 0,-34 -6,-40"/><polygon points="44,-25 46,-14 38,-16"/><polygon points="-44,25 -46,14 -38,16"/></g>',
+  'f-plata': czPoly('url(#cz-silv)', 8) + czPoly('#6b7888', 1.5, ' transform="scale(.82)"'),
+  'f-oro': czPoly('url(#cz-gold)', 8) + czPoly('#b9831a', 1.5, ' transform="scale(.82)"') + '<circle cx="0" cy="-46" r="6" fill="#ff5a5a" stroke="url(#cz-gold)" stroke-width="2.5"/>',
+  'f-magma': czPoly('url(#cz-red)', 6) + '<path d="M-30,-30 L-18,-18 M30,30 L20,18 M34,-10 L24,-6" stroke="#ffb36b" stroke-width="2.5" filter="url(#cz-glow)"/>',
+  'f-hexx': czPoly('#ff8a3d', 5, ' stroke-dasharray="14 6" filter="url(#cz-glow)"') + czPoly('#3fd9d2', 2, ' transform="scale(.86)"')
+};
+// banners: escenas 360 × 72
+const CZ_BAN = {
+  cantera: '<rect width="360" height="72" fill="#1a2027"/><path d="M0 50 L60 40 L120 52 L200 36 L280 48 L360 38 L360 72 L0 72Z" fill="#2b333d"/><path d="M0 58 L80 54 L160 62 L240 52 L360 60 L360 72 L0 72Z" fill="#3a434e"/>',
+  glaciar: '<rect width="360" height="72" fill="#0f2747"/><g fill="#a9d6ea" opacity=".9"><polygon points="40,72 60,20 80,72"/><polygon points="70,72 84,40 98,72"/><polygon points="260,72 284,10 306,72"/><polygon points="300,72 312,44 324,72"/></g><g fill="#fff" opacity=".6"><polygon points="60,20 66,36 54,36"/><polygon points="284,10 290,28 278,28"/></g>',
+  cuarzo: '<rect width="360" height="72" fill="url(#cz-qz)"/><g fill="#3fd9d2" opacity=".85"><polygon points="250,72 262,22 274,72"/><polygon points="268,72 284,6 300,72"/><polygon points="296,72 306,38 316,72"/><polygon points="20,72 30,44 40,72" opacity=".5"/></g><g fill="#bff8f3" opacity=".7"><polygon points="284,6 288,22 280,22"/></g><circle cx="330" cy="12" r="1.4" fill="#fff"/><circle cx="60" cy="12" r="1" fill="#fff"/><circle cx="150" cy="22" r="1.2" fill="#fff"/>',
+  circuito: '<rect width="360" height="72" fill="#0c1a1f"/><g stroke="#3fd9d2" stroke-width="2" fill="none" opacity=".7"><path d="M0 20 H80 V44 H160 V14 H240 V50 H360"/><path d="M0 58 H60 V30 H200 V62 H300 V26 H360"/></g><g fill="#3fd9d2"><circle cx="80" cy="20" r="3"/><circle cx="160" cy="44" r="3"/><circle cx="240" cy="14" r="3"/><circle cx="200" cy="62" r="3"/></g>',
+  volcan: '<rect width="360" height="72" fill="#1f0d0d"/><path d="M0 72 L120 30 L170 44 L210 14 L250 40 L360 26 L360 72Z" fill="#2c1514"/><g stroke="#ff7a3a" stroke-width="2.5" fill="none" filter="url(#cz-glow)"><path d="M150 72 L170 50 L162 40 L184 24"/><path d="M240 72 L232 56 L250 44"/></g><circle cx="210" cy="12" r="6" fill="#ff7a3a" opacity=".6"/>',
+  aurora: '<rect width="360" height="72" fill="#0a0f1d"/><path d="M0 40 C60 10 120 50 180 26 S300 6 360 30" stroke="url(#cz-au)" stroke-width="10" fill="none" opacity=".7" filter="url(#cz-glow)"/><path d="M0 54 C80 30 150 64 220 40 S320 30 360 44" stroke="url(#cz-au)" stroke-width="5" fill="none" opacity=".45"/>',
+  hexx: '<rect width="360" height="72" fill="#1a1406"/><g fill="none" stroke="url(#cz-gold)" stroke-width="1.5" opacity=".55"><path d="M20 10 l12 7 v14 l-12 7 l-12 -7 v-14z M44 24 l12 7 v14 l-12 7 l-12 -7 v-14z M300 10 l12 7 v14 l-12 7 l-12 -7 v-14z M324 24 l12 7 v14 l-12 7 l-12 -7 v-14z"/></g><g filter="url(#cz-glow)"><polygon points="180,8 206,22 206,50 180,64 154,50 154,22" fill="none" stroke="url(#cz-gold)" stroke-width="3"/><polygon points="180,24 192,31 192,45 180,52 168,45 168,31" fill="url(#cz-gold)"/></g>'
+};
+function banSVG(v, sq, full) { const a = CZ_BAN[v] || CZ_BAN.cantera; return '<svg class="czban' + (sq ? ' sq' : '') + '" viewBox="0 0 360 144" preserveAspectRatio="' + (full ? 'xMidYMid' : 'xMidYMax') + ' slice" aria-hidden="true">' + a + '</svg>'; }
+// insignia completa: fondo + marco (o borde de rareza) + emblema
+function czBadge(e, m, r) {
+  const art = CZ_EMB[e] || CZ_EMB.hex, bg = CZ_EMBG[e] || 'url(#cz-core)';
+  const rim = m ? (CZ_MAR[m] || CZ_MAR['f-simple']) : czPoly(CZ_RST[r || 'g'][0], CZ_RST[r || 'g'][1]);
+  return '<svg class="czb" viewBox="-54 -54 108 108" aria-hidden="true"><polygon points="' + CZ_HEX + '" fill="' + bg + '"/>' + art + rim + '</svg>';
+}
+
+// ===== V13: maquetas 2 y 3 aprobadas (audit/cos2, audit/cos3): emblemas, marcos, colores, skins, banners altos y placas de logros =====
+(function () {
+// Propuesta (maqueta 2): arte nuevo. Se inyecta en el juego solo para la maqueta.
+window.NEW_EMB = {
+  martillo: ['Martillo', 'g', '<rect x="-6" y="-4" width="12" height="30" rx="3" fill="#8d6b4a"/><rect x="-22" y="-24" width="44" height="18" rx="4" fill="#a9b4c2"/><rect x="-22" y="-24" width="44" height="6" rx="3" fill="#dfe6ee"/>'],
+  tuerca: ['Tuerca', 'g', '<polygon points="0,-24 21,-12 21,12 0,24 -21,12 -21,-12" fill="#a9b4c2"/><polygon points="0,-24 21,-12 0,0 -21,-12" fill="#dfe6ee" opacity=".6"/><circle r="9" fill="#16202b"/><circle r="9" fill="none" stroke="#6b7888" stroke-width="2"/>'],
+  pulsera: ['Pulsera', 'b', '<ellipse rx="24" ry="12" fill="none" stroke="url(#cz-blu)" stroke-width="7"/><rect x="-9" y="-16" width="18" height="12" rx="3" fill="#0f1a2e" stroke="#9cc0ff" stroke-width="2"/><circle cx="0" cy="-10" r="3.5" fill="#3fd9d2" filter="url(#cz-glow)"/>'],
+  nucleo: ['Núcleo', 'b', '<circle r="22" fill="none" stroke="url(#cz-blu)" stroke-width="4"/><circle r="14" fill="#0f1a2e" stroke="#9cc0ff" stroke-width="2"/><circle r="8" fill="#3fd9d2" filter="url(#cz-glow)"/><path d="M-22 0h-6M22 0h6M0 -22v-6M0 22v6" stroke="#9cc0ff" stroke-width="3"/>'],
+  garra: ['Garra', 'r', '<g fill="url(#cz-red)" filter="url(#cz-glow)"><path d="M-18,22 C-20,0 -16,-14 -8,-26 C-10,-10 -8,6 -4,22Z"/><path d="M-4,22 C-4,0 0,-16 8,-28 C4,-10 4,6 8,22Z"/><path d="M10,22 C12,4 16,-8 24,-18 C18,-2 18,10 22,22Z"/></g>'],
+  cometa: ['Cometa', 'r', '<path d="M16,-18 C2,-8 -16,10 -30,28 C-10,18 6,6 20,-6 Z" fill="url(#cz-red)" opacity=".75"/><path d="M14,-14 C4,-4 -8,8 -20,22 C-6,14 6,4 16,-6 Z" fill="#ffb36b" opacity=".7"/><circle cx="12" cy="-12" r="11" fill="url(#cz-red)" filter="url(#cz-glow)"/><circle cx="14" cy="-14" r="5" fill="#ffe2d6"/>']
+};
+const H = '0,-46 40,-23 40,23 0,46 -40,23 -40,-23';
+window.NEW_MAR = {
+  'f-engr': ['Engranaje', 'g', '<polygon points="' + H + '" fill="none" stroke="#8d98a8" stroke-width="5"/>' + [0,1,2,3,4,5].map(i => '<rect x="-5" y="-54" width="10" height="9" rx="1.5" fill="#8d98a8" transform="rotate(' + (i * 60 + 30) + ') scale(.95)"/>').join('')],
+  'f-circ': ['Circuito', 'b', '<polygon points="' + H + '" fill="none" stroke="#2a6f8a" stroke-width="5"/><g stroke="#3fd9d2" stroke-width="2" fill="none" filter="url(#cz-glow)"><path d="M-40,-10 h10 v-10 h8"/><path d="M40,10 h-10 v10 h-8"/><path d="M-10,46 v-8 h-10"/></g><g fill="#3fd9d2"><circle cx="-22" cy="-20" r="2.5"/><circle cx="22" cy="20" r="2.5"/><circle cx="-20" cy="38" r="2.5"/></g>'],
+  'f-escarcha': ['Escarcha', 'b', '<polygon points="' + H + '" fill="none" stroke="url(#cz-blu)" stroke-width="5"/><g fill="#cfe0ff"><polygon points="-20,-34 -16,-24 -12,-36"/><polygon points="8,-41 12,-30 16,-37"/><polygon points="-40,4 -34,8 -40,12"/><polygon points="40,-6 34,-2 40,2"/><polygon points="-6,46 -2,36 2,44"/></g>'],
+  'f-espinas': ['Espinas', 'r', '<polygon points="' + H + '" fill="none" stroke="url(#cz-red)" stroke-width="6"/><g fill="url(#cz-red)">' + [[0,-46],[40,-23],[40,23],[0,46],[-40,23],[-40,-23]].map(([x, y]) => { const a = Math.atan2(y, x) * 180 / Math.PI + 90; return '<polygon points="-5,0 5,0 0,-12" transform="translate(' + x + ',' + y + ') rotate(' + a + ')"/>'; }).join('') + '</g>']
+};
+window.NEW_BAN = {
+  mina: ['Mina', 'g', '<rect width="360" height="72" fill="#17140f"/><path d="M0 72 V30 Q60 8 120 30 V72Z" fill="#26201a"/><path d="M44 72 V44 Q60 30 76 44 V72Z" fill="#0b0907"/><g stroke="#6b5a44" stroke-width="3"><path d="M40 72 V42 M80 72 V42 M38 42 H82"/></g><path d="M150 66 H360" stroke="#4a4036" stroke-width="3"/><path d="M150 70 H360" stroke="#4a4036" stroke-width="2"/><rect x="230" y="46" width="34" height="18" rx="3" fill="#5a4a38"/><circle cx="238" cy="66" r="4" fill="#2b241c"/><circle cx="256" cy="66" r="4" fill="#2b241c"/><circle cx="100" cy="20" r="3" fill="#ffd08a" opacity=".8"/>'],
+  bosque: ['Bosque de cristal', 'b', '<rect width="360" height="72" fill="#0d1d2a"/><g fill="#5fb4ff" opacity=".55"><polygon points="20,72 32,30 44,72"/><polygon points="90,72 98,44 106,72"/><polygon points="170,72 186,20 202,72"/><polygon points="250,72 260,40 270,72"/><polygon points="320,72 334,26 348,72"/></g><g fill="#c08bff" opacity=".6"><polygon points="50,72 60,38 70,72"/><polygon points="130,72 140,32 150,72"/><polygon points="214,72 222,48 230,72"/><polygon points="286,72 298,34 310,72"/></g><g fill="#fff" opacity=".5"><polygon points="186,20 190,34 182,34"/><polygon points="334,26 338,38 330,38"/></g>'],
+  ciudad: ['Ciudad del Hexx', 'b', '<rect width="360" height="72" fill="#0c1220"/><g fill="#1b2740"><rect x="10" y="36" width="30" height="36"/><rect x="46" y="22" width="22" height="50"/><rect x="74" y="44" width="34" height="28"/><rect x="240" y="30" width="26" height="42"/><rect x="272" y="16" width="20" height="56"/><rect x="298" y="40" width="40" height="32"/></g><g fill="#3fd9d2" opacity=".8"><rect x="52" y="30" width="4" height="4"/><rect x="60" y="40" width="4" height="4"/><rect x="278" y="24" width="4" height="4"/><rect x="246" y="40" width="4" height="4"/><rect x="306" y="48" width="4" height="4"/><rect x="20" y="46" width="4" height="4"/></g><polygon points="180,10 206,24 206,52 180,66 154,52 154,24" fill="none" stroke="#3fd9d2" stroke-width="2" opacity=".7" filter="url(#cz-glow)"/>'],
+  tormenta: ['Tormenta', 'r', '<rect width="360" height="72" fill="#120d1c"/><g fill="#231a33"><ellipse cx="70" cy="14" rx="80" ry="18"/><ellipse cx="220" cy="10" rx="90" ry="16"/><ellipse cx="330" cy="16" rx="60" ry="14"/></g><g stroke="#ffd34a" stroke-width="3" fill="none" filter="url(#cz-glow)"><path d="M120 22 L108 42 L122 42 L110 66"/><path d="M262 20 L254 34 L264 34 L256 50"/></g><path d="M0 64 H360" stroke="#e2394f" stroke-width="2" opacity=".4"/>'],
+  galaxia: ['Galaxia', 'r', '<rect width="360" height="72" fill="#08061a"/><ellipse cx="200" cy="36" rx="120" ry="20" fill="#3b1f6e" opacity=".55" filter="url(#cz-glow)" transform="rotate(-8 200 36)"/><ellipse cx="200" cy="36" rx="60" ry="8" fill="#ff8ad8" opacity=".35" transform="rotate(-8 200 36)"/><circle cx="200" cy="36" r="5" fill="#fff" filter="url(#cz-glow)"/>' + [[20,12],[52,50],[90,20],[130,60],[280,14],[320,52],[340,22],[250,62],[160,10]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1.3" fill="#fff"/>').join('')]
+};
+window.NEW_COL = [['Cobre', 'g', '#b87348'], ['Hueso', 'g', '#e6dcc8'], ['Jade', 'b', '#3fae7a'], ['Coral', 'b', '#ff7f6a'], ['Zafiro', 'r', '#2f4fd8'], ['Neón', 'r', '#7dff4a']];
+// skins nuevas: v = piedra1|piedra2|piedra3|grietas|núcleo|efecto ; acc = accesorio
+window.NEW_SKN = [
+  ['petreo', 'templo', 'Templo', 90, '#2f5a4a|#1f3d32|#4a7d66|#ffd34a|#ffd34a|b', a => '<rect class="ska" style="fill:#ffd34a" x="38" y="' + (a.h - 6) + '" width="44" height="5" rx="2"/><circle class="ska" style="fill:#3fd9a0" cx="60" cy="' + (a.h - 4) + '" r="4"/>'],
+  ['granito', 'vikingo', 'Vikingo', 70, '#5a4a3e|#3e3229|#7a6656|#c9d3df|#ffb84a|', a => '<path class="ska" style="fill:#e6dcc8" d="M38 ' + (a.h - 4) + ' q-14 -6 -12 -24 q6 12 16 16z M82 ' + (a.h - 4) + ' q14 -6 12 -24 q-6 12 -16 16z"/>'],
+  ['cuarzo', 'tormenta', 'Tormenta', 110, '#2a2f45|#1a1d2c|#3e4668|#ffd34a|#9ae8ff|a', a => '<path class="ska skfl" style="fill:#ffd34a" d="M64 ' + (a.h - 34) + ' l-8 14 h6 l-4 12 l10 -16 h-6z"/>'],
+  ['opalo', 'marea', 'Marea', 70, '#2f6b8a|#1f4a60|#5aa7c8|#c8f4ff|#6effe8|', a => [[34, a.h - 8, 4], [44, a.h - 20, 3], [86, a.h - 14, 3.5]].map(([x, y, r]) => '<circle class="ska" style="fill:none;stroke:#c8f4ff;stroke-width:1.6" cx="' + x + '" cy="' + y + '" r="' + r + '"/>').join('')],
+  ['obsidiana', 'eclipse', 'Eclipse', 110, '#121018|#08070c|#24202e|#ff8a3d|#ffd34a|a', a => '<circle class="ska sktw" style="fill:none;stroke:#ff8a3d;stroke-width:3" cx="60" cy="' + (a.h - 22) + '" r="10"/><circle class="ska" style="fill:#08070c" cx="63" cy="' + (a.h - 24) + '" r="8"/>'],
+  ['rodonita', 'otono', 'Otoño', 90, '#8a4a2a|#5e301a|#b8683a|#ffb84a|#ff7a3a|b', a => [[34, a.h - 10, '#ff7a3a'], [84, a.h - 18, '#ffb84a'], [52, a.h - 28, '#e2394f'], [92, a.h + 2, '#ff7a3a']].map(([x, y, c]) => '<path class="ska skpt" style="fill:' + c + '" d="M' + x + ' ' + y + ' q4 -6 8 0 q-4 6 -8 0z"/>').join('')]
+];
+
+// Maqueta 3: banners altos (360 × 144). En la tarjeta se ve la mitad de abajo; al entrar a la batalla, completo.
+window.BAN3_DEFS =
+  '<linearGradient id="b3-can" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3442"/><stop offset=".6" stop-color="#4a4f58"/><stop offset="1" stop-color="#6a6258"/></linearGradient>' +
+  '<linearGradient id="b3-gla" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061633"/><stop offset=".55" stop-color="#14407a"/><stop offset="1" stop-color="#6fb7e0"/></linearGradient>' +
+  '<linearGradient id="b3-ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe6f7"/><stop offset="1" stop-color="#5d9fc8"/></linearGradient>' +
+  '<linearGradient id="b3-qz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#041018"/><stop offset=".7" stop-color="#0c3a44"/><stop offset="1" stop-color="#1b6a6a"/></linearGradient>' +
+  '<linearGradient id="b3-qzc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1fa39c"/><stop offset=".5" stop-color="#7ff7ef"/><stop offset="1" stop-color="#2bc4bb"/></linearGradient>' +
+  '<radialGradient id="b3-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+  '<linearGradient id="b3-cir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03080c"/><stop offset="1" stop-color="#0b2a33"/></linearGradient>' +
+  '<linearGradient id="b3-vol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14060a"/><stop offset=".55" stop-color="#5a1410"/><stop offset="1" stop-color="#e0541c"/></linearGradient>' +
+  '<linearGradient id="b3-lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#ff7a2a"/><stop offset="1" stop-color="#c0200f"/></linearGradient>' +
+  '<linearGradient id="b3-aur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03040e"/><stop offset="1" stop-color="#101a36"/></linearGradient>' +
+  '<linearGradient id="b3-aur1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fd9d2" stop-opacity="0"/><stop offset=".25" stop-color="#3fd9d2"/><stop offset=".6" stop-color="#9d8cff"/><stop offset="1" stop-color="#ff7fb0" stop-opacity="0"/></linearGradient>' +
+  '<linearGradient id="b3-aurv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>' +
+  '<mask id="b3-aurm"><rect width="360" height="144" fill="url(#b3-aurv)"/></mask>' +
+  '<radialGradient id="b3-hx" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#6a4a0a"/><stop offset=".5" stop-color="#2a1c04"/><stop offset="1" stop-color="#0e0a02"/></radialGradient>' +
+  '<linearGradient id="b3-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd34a"/><stop offset="1" stop-color="#b9831a"/></linearGradient>' +
+  '<linearGradient id="b3-min" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0806"/><stop offset="1" stop-color="#2a2016"/></linearGradient>' +
+  '<radialGradient id="b3-lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>' +
+  '<linearGradient id="b3-bos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0a24"/><stop offset=".6" stop-color="#1c1a4a"/><stop offset="1" stop-color="#2c2a6a"/></linearGradient>' +
+  '<linearGradient id="b3-cb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f7ff0"/><stop offset=".5" stop-color="#a8c4ff"/><stop offset="1" stop-color="#3a5fd0"/></linearGradient>' +
+  '<linearGradient id="b3-cp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5ad8"/><stop offset=".5" stop-color="#e2c8ff"/><stop offset="1" stop-color="#6a3ab8"/></linearGradient>' +
+  '<linearGradient id="b3-ciu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050912"/><stop offset=".7" stop-color="#0f2236"/><stop offset="1" stop-color="#1a4a5a"/></linearGradient>' +
+  '<linearGradient id="b3-fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd9d2" stop-opacity="0"/><stop offset="1" stop-color="#3fd9d2" stop-opacity=".25"/></linearGradient>' +
+  '<linearGradient id="b3-tor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07050c"/><stop offset="1" stop-color="#2a1a3a"/></linearGradient>' +
+  '<radialGradient id="b3-flash" cx=".5" cy=".4" r=".5"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>' +
+  '<linearGradient id="b3-gal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05030f"/><stop offset=".5" stop-color="#0c0624"/><stop offset="1" stop-color="#1a0730"/></linearGradient>' +
+  '<radialGradient id="b3-neb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8ad8" stop-opacity=".6"/><stop offset=".5" stop-color="#7a3ad8" stop-opacity=".3"/><stop offset="1" stop-color="#7a3ad8" stop-opacity="0"/></radialGradient>' +
+  '<radialGradient id="b3-core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe2f4"/><stop offset="1" stop-color="#ff8ad8" stop-opacity="0"/></radialGradient>' +
+  '<filter id="b3-blur"><feGaussianBlur stdDeviation="3"/></filter><filter id="b3-blur2"><feGaussianBlur stdDeviation="1.2"/></filter>';
+const stars = (n, seed, y0, y1, big) => { let s = seed, o = ''; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < n; i++) { const x = r() * 360, y = y0 + r() * (y1 - y0), z = (big ? .6 : .4) + r() * (big ? 1.4 : .9); o += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + z.toFixed(2) + '" fill="#fff" opacity="' + (.35 + r() * .6).toFixed(2) + '"/>'; } return o; };
+const dots = (n, seed, x0, x1, y0, y1, c, rr) => { let s = seed, o = ''; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < n; i++) o += '<circle cx="' + (x0 + r() * (x1 - x0)).toFixed(1) + '" cy="' + (y0 + r() * (y1 - y0)).toFixed(1) + '" r="' + (rr * (.5 + r())).toFixed(2) + '" fill="' + c + '" opacity="' + (.3 + r() * .6).toFixed(2) + '"/>'; return o; };
+const crys = (x, base, h, w, fill, hl) => '<polygon points="' + (x - w) + ',' + base + ' ' + (x - w * .7) + ',' + (base - h * .78) + ' ' + x + ',' + (base - h) + ' ' + (x + w * .7) + ',' + (base - h * .78) + ' ' + (x + w) + ',' + base + '" fill="' + fill + '"/><polygon points="' + x + ',' + (base - h) + ' ' + (x + w * .7) + ',' + (base - h * .78) + ' ' + (x + w * .25) + ',' + base + ' ' + x + ',' + base + '" fill="' + hl + '" opacity=".45"/>';
+window.BAN3 = {
+  cantera: ['Cantera', 'g',
+    '<rect width="360" height="144" fill="url(#b3-can)"/><circle cx="290" cy="40" r="16" fill="#e8dcc8" opacity=".35"/><circle cx="290" cy="40" r="30" fill="url(#b3-glow)" opacity=".15"/>' +
+    '<path d="M0 86 L50 80 L110 88 L170 74 L240 84 L300 72 L360 80 V144 H0Z" fill="#3a3f48"/>' +
+    '<path d="M0 100 H70 V92 H150 V84 H230 V94 H300 V88 H360 V144 H0Z" fill="#545860"/><path d="M0 100 H70 V92 H150 V84 H230 V94 H300 V88 H360" fill="none" stroke="#7a7d84" stroke-width="2"/>' +
+    '<path d="M0 116 H90 V108 H200 V114 H290 V106 H360 V144 H0Z" fill="#6a6a6e"/><path d="M0 116 H90 V108 H200 V114 H290 V106 H360" fill="none" stroke="#8e8e92" stroke-width="2"/>' +
+    '<path d="M0 132 H360 V144 H0Z" fill="#7a746c"/>' +
+    '<g stroke="#2a2e36" stroke-width="3" fill="none"><path d="M52 108 V56 H96"/><path d="M52 64 L80 56"/><path d="M92 56 V70"/></g><rect x="86" y="70" width="12" height="8" fill="#ffd34a" opacity=".8"/>' +
+    '<g fill="#9a9590"><rect x="250" y="98" width="16" height="10" rx="1"/><rect x="268" y="100" width="12" height="8" rx="1"/><rect x="258" y="90" width="12" height="8" rx="1"/></g>' + dots(26, 7, 0, 360, 60, 130, '#d8cfc0', .8)],
+  glaciar: ['Glaciar', 'b',
+    '<rect width="360" height="144" fill="url(#b3-gla)"/>' + stars(30, 11, 4, 60) + '<path d="M0 44 C80 30 160 54 240 36 S340 30 360 40" stroke="#6effc8" stroke-width="8" fill="none" opacity=".18" filter="url(#b3-blur)"/>' +
+    '<g opacity=".55"><polygon points="0,110 40,70 70,96 110,58 150,100 190,74 230,104 270,62 310,96 360,72 360,144 0,144" fill="#7fb5d6"/></g>' +
+    '<polygon points="20,144 70,60 120,144" fill="url(#b3-ice)"/><polygon points="70,60 82,90 70,84 60,96" fill="#fff" opacity=".9"/>' +
+    '<polygon points="100,144 132,92 164,144" fill="#a9d6ea"/><polygon points="132,92 140,110 128,106" fill="#fff" opacity=".8"/>' +
+    '<polygon points="220,144 276,48 334,144" fill="url(#b3-ice)"/><polygon points="276,48 290,80 276,74 264,90" fill="#fff" opacity=".9"/>' +
+    '<polygon points="306,144 330,104 360,144" fill="#a9d6ea"/>' +
+    '<path d="M0 130 Q90 124 180 132 T360 128 V144 H0Z" fill="#e9fbff"/>' + dots(30, 3, 0, 360, 10, 130, '#ffffff', .9)],
+  cuarzo: ['Llanura de cuarzo', 'b',
+    '<rect width="360" height="144" fill="url(#b3-qz)"/>' + stars(40, 5, 4, 90, true) + '<ellipse cx="180" cy="132" rx="220" ry="26" fill="#3fd9d2" opacity=".18" filter="url(#b3-blur)"/>' +
+    '<path d="M0 124 Q120 116 240 124 T360 120 V144 H0Z" fill="#0a2a30"/>' +
+    crys(36, 130, 40, 9, 'url(#b3-qzc)', '#e6fffd') + crys(58, 132, 22, 6, '#2bc4bb', '#e6fffd') +
+    crys(250, 132, 58, 12, 'url(#b3-qzc)', '#e6fffd') + crys(284, 134, 84, 15, 'url(#b3-qzc)', '#ffffff') + crys(316, 132, 44, 10, 'url(#b3-qzc)', '#e6fffd') + crys(338, 134, 26, 7, '#2bc4bb', '#e6fffd') +
+    '<circle cx="284" cy="56" r="26" fill="url(#b3-glow)" opacity=".35"/>' + dots(14, 9, 200, 360, 50, 130, '#7ff7ef', 1)],
+  circuito: ['Circuito', 'b',
+    '<rect width="360" height="144" fill="url(#b3-cir)"/>' +
+    '<g stroke="#3fd9d2" stroke-opacity=".12" stroke-width="1">' + [...Array(13)].map((_, i) => '<path d="M' + (180 + (i - 6) * 14) + ' 70 L' + (180 + (i - 6) * 70) + ' 144"/>').join('') + [74, 84, 98, 118, 144].map(y => '<path d="M0 ' + y + ' H360"/>').join('') + '</g>' +
+    '<g stroke="#3fd9d2" stroke-width="2.2" fill="none" filter="url(#cz-glow)"><path d="M0 40 H70 V64 H140 V30 H200"/><path d="M360 50 H290 V82 H220 V36 H200"/><path d="M0 104 H50 V88 H120"/><path d="M360 112 H300 V96 H240"/></g>' +
+    '<rect x="160" y="18" width="40" height="34" rx="4" fill="#0c1a1f" stroke="#3fd9d2" stroke-width="2"/><g stroke="#3fd9d2" stroke-width="1.6">' + [0, 1, 2, 3].map(i => '<path d="M' + (166 + i * 9) + ' 18 V12 M' + (166 + i * 9) + ' 52 V58"/>').join('') + '</g><polygon points="180,26 188,30 188,40 180,44 172,40 172,30" fill="#3fd9d2" filter="url(#cz-glow)"/>' +
+    '<g fill="#3fd9d2"><circle cx="70" cy="40" r="3"/><circle cx="140" cy="64" r="3"/><circle cx="290" cy="50" r="3"/><circle cx="220" cy="82" r="3"/><circle cx="120" cy="88" r="3"/><circle cx="240" cy="96" r="3"/></g>' + dots(20, 4, 0, 360, 0, 144, '#3fd9d2', .7)],
+  volcan: ['Volcán', 'r',
+    '<rect width="360" height="144" fill="url(#b3-vol)"/>' + dots(10, 2, 0, 360, 0, 50, '#ffb36b', .7) +
+    '<g fill="#3a1410" opacity=".6"><ellipse cx="200" cy="24" rx="70" ry="14"/><ellipse cx="240" cy="14" rx="50" ry="10"/></g>' +
+    '<path d="M0 120 L90 96 L140 104 L200 60 L230 58 L260 64 L300 100 L360 92 V144 H0Z" fill="#2a0e0c"/>' +
+    '<ellipse cx="230" cy="60" rx="22" ry="5" fill="url(#b3-lava)" filter="url(#cz-glow)"/><circle cx="230" cy="54" r="30" fill="#ff7a2a" opacity=".25" filter="url(#b3-blur)"/>' +
+    '<path d="M226 62 Q214 86 222 104 Q228 122 214 144 H236 Q244 120 236 100 Q230 84 238 62Z" fill="url(#b3-lava)" filter="url(#cz-glow)"/>' +
+    '<path d="M0 132 L60 124 L130 134 L200 126 L280 136 L360 128 V144 H0Z" fill="#160606"/>' +
+    '<path d="M60 144 Q80 136 100 140 T150 138" stroke="#ff7a2a" stroke-width="2" fill="none" opacity=".7" filter="url(#cz-glow)"/>' + dots(24, 13, 180, 300, 10, 70, '#ffd08a', .9)],
+  aurora: ['Aurora', 'r',
+    '<rect width="360" height="144" fill="url(#b3-aur)"/>' + stars(50, 17, 2, 110, true) +

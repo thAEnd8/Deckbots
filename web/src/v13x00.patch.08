@@ -1,0 +1,209 @@
+function accGain(h) { if (!h) return ''; invInit(); const k = h === 2 ? 'ac2' : 'ac1'; if ((col.inv[k] | 0) >= ACC_MAX) return ''; col.inv[k] = (col.inv[k] | 0) + 1; saveCol(); return ' · +1 Acelerador de ' + h + ' h para tus remanentes'; }
+function accOpen(i) {
+  const x = HX.rem[i]; if (!x) return; invInit(); const a1 = col.inv.ac1 | 0, a2 = col.inv.ac2 | 0;
+  $('#accT').textContent = 'Remanente ' + REM[x.t].n.toLowerCase();
+  $('#accS').innerHTML = 'Se estabiliza en <b>' + remLeft(x) + '</b>.' + (a1 || a2 ? ' Usa un Acelerador para que esté listo antes.' : ' No tienes Aceleradores: gana duelos en el Hexx (2 h) o en Entrenar, Normal o Difícil (1 h).');
+  $('#accB').innerHTML = (a2 ? '<button class="btn gold" data-acc="2" data-i="' + i + '"><svg class="aci" viewBox="0 0 24 24" aria-hidden="true">' + RICO.ac + '</svg> Usar −2 h <small>(tienes ' + a2 + ')</small></button>' : '') + (a1 ? '<button class="btn" data-acc="1" data-i="' + i + '"><svg class="aci" viewBox="0 0 24 24" aria-hidden="true">' + RICO.ac + '</svg> Usar −1 h <small>(tienes ' + a1 + ')</small></button>' : '');
+  $('#accSheet').hidden = false;
+}
+function accUse(i, h) {
+  const x = HX.rem[i], k = h === 2 ? 'ac2' : 'ac1'; invInit(); if (!x || !(col.inv[k] > 0) || Date.now() >= x.at) return;
+  col.inv[k]--; x.at = Math.max(Date.now(), x.at - h * 3600000); saveCol(); hxSave(); try { notifSync(false); } catch (e) {} AU.gain(); buzz(20);
+  if (Date.now() >= x.at) { $('#accSheet').hidden = true; hxRender(); remOpen(i); return; }
+  hxRender(); accOpen(i);
+@@ 3031 3031 4
+  const s0 = econSnap();
+  try { localStorage.setItem('lito-tap-n', String(tapCount() + 1)); } catch (e) {}
+  if (!GUIDE.on) { try { MISNOTE = misDuel(PVP.on ? 'pvp' : HXBOT ? 'hexx' : diff, G.result, G); } catch (e) { MISNOTE = ''; } }
+  if (!GUIDE.on && G.result === 'win') { try { MISNOTE += accGain(HXBOT || (PVP.on && PVP.ranked) ? 2 : (!PVP.on && diff !== 'easy') ? 1 : 0); } catch (e) {} }
+@@ 3033 3034 1
+  $('.xpbox .xpbar').hidden = false; $('#endGarage').hidden = false; $('#endShare').hidden = false; $('#again').disabled = false; $('#again').textContent = HXBOT ? 'Buscar otro rival' : 'Revancha'; $('#endHome').textContent = HXBOT ? 'Hexx' : 'Inicio';
+@@ 3036 3036 1
+  statWin(G.result);
+@@ 3044 3045 1
+  note += (HXBOT ? hxNote(hxGain(G.result, 0, true)) : colProgress(diff, G.result, build.robot, G.you.hp)) + MISNOTE;
+@@ 3058 3058 1
+  endPrizes(s0);
+@@ 3103 3104 3
+  const covers = '<div class="chcov" role="list">' + CHAPS.map((x, i) => { const k = i + 1, st = bs >= k ? 'done' : k === cur ? 'now' : 'lk';   // portadas de capítulo: terminado, actual o en sombra
+    return '<button role="listitem" class="cov ' + st + '" data-cov="' + k + '"' + (st === 'lk' ? ' aria-disabled="true"' : '') + '><span class="cvart">' + CM.svg(i, 0, cmCore()) + '</span><span class="cvt"><small>Cap. ' + k + (st === 'done' ? ' ✓' : '') + '</small><b>' + x.n + '</b>' + (st === 'lk' ? '<em>Vence ' + CHAPS[i - 1].b.toLowerCase().replace(/^el /, 'al ').replace(/^la /, 'a la ') + '</em>' : '') + '</span></button>'; }).join('') + '</div>';
+  let h = covers + '<div class="chap now"><div class="chh"><b>Capítulo ' + cur + ' · ' + c.n + '</b><small>' + Math.min(bs, 5) + ' de 5 jefes</small></div>';
+@@ 3106 3107 1
+  h += '<small>' + (s >= 5 ? c.b + ' te espera.' : 'Gana ' + (5 - s) + ' duelo' + (5 - s === 1 ? '' : 's') + ' en Normal o Difícil para llegar ' + c.b.toLowerCase().replace(/^el /, 'al ').replace(/^la /, 'a la ') + '.') + ' Premio: ' + (done ? '20 fragmentos' : 'pieza roja exclusiva' + (cur === 5 ? ' y 3 tickets' : '') + ' y la arena ' + Math.min(5, cur + 1)) + '.</small>';
+@@ 3110 3110 2
+  { const n = document.querySelector('.cov.now'); if (n) n.parentNode.scrollLeft = Math.max(0, n.offsetLeft - n.parentNode.offsetLeft - 24); }
+  try { entGoUi(); } catch (e) {}
+@@ 3114 3115 1
+  if (!PVP.on && !GUIDE.on && (validBuild(build) || PEND)) { garFix(); return; }
+@@ 3118 3119 1
+  foeBuild = PVP.on ? PVP.opp.b : GUIDE.on ? GUIDE_FOE() : HXBOT ? fairBuild(build) : randomBuild();
+@@ 3125 3126 2
+  G = PVP.on ? newGame(PVP.myB, foeBuild) : GUIDE.on ? newGame(GUIDE_YOU(), foeBuild) : applyDifficulty(newGame(build, foeBuild), HXBOT ? 'hexx' : diff);
+  if (!PVP.on && !GUIDE.on) { const sks = CAT.filter(c => c.k === 'skn' && c.robot === G.foe.robot); if (sks.length && (isBoss || Math.random() < (HXBOT ? .7 : .45))) G.foe.sk = sks[Math.floor(Math.random() * sks.length)].id; }   // V12: los rivales también traen skins
+@@ 3140 3141 1
+  const foeAv = PVP.on ? PVP.opp.av || cleanAv(null) : { e: Object.keys(SVGE)[Math.floor(Math.random() * Object.keys(SVGE).length)], m: isBoss ? 'f-neon' : 'f-simple', b: isBoss ? 'hexx' : GUIDE.on || Math.random() < .4 ? '' : ['cantera', 'glaciar', 'cuarzo', 'circuito', 'volcan', 'aurora'][Math.floor(Math.random() * 6)] };
+@@ 3144 3145 1
+  $('#stageFoe').innerHTML = fighterRob('foe', G.foe); $('#stageYou').innerHTML = fighterRob('you', G.you); rigIn($('#stageFoe')); rigIn($('#stageYou'));
+@@ 3153 3156 4
+  const introSet = (el, av, name, f, sub) => { const sk = f === G.you ? fighterSkin('you', f) : fighterSkin('foe', f); el.style.setProperty('--rc', f === G.you ? ROBOTS[f.robot].color : '#ff7d47');
+    el.classList.toggle('hasban', !!av.b); el.innerHTML = (av.b ? '<span class="iban">' + banSVG(av.b, false, true) + '</span>' : '') + lgRow(av.l || [], 'ilg') + '<span class="irob mini" data-rid="' + f.robot + '" style="--c:' + ROBOTS[f.robot].color + ';' + (f === G.you ? '' : '--side:#ff7d47;') + (sk ? skinVars(sk) : '') + '">' + robotSVG(f.robot, (f.mods || []).filter(i => MODS[i]), sk) + '</span>' + avOf(av, 52); const t = document.createElement('span'); t.className = 'bnn'; t.innerHTML = '<b></b><small></small>'; t.firstChild.textContent = name; t.lastChild.textContent = sub; el.appendChild(t); rigIn(el); };
+  introSet($('#introYou'), myAv(), pname, G.you, ROBOTS[G.you.robot].name + (HXBOT || PVP.ranked ? ' · Anillo ' + ROMAN[Math.max(1, hxRing()) - 1] : ' · Nivel ' + levelOf(xp).level));
+  introSet($('#introFoe'), foeAv, PVP.on ? PVP.opp.name : isBoss ? 'Jefe ' + ch : GUIDE.on ? 'Bot de práctica' : HXBOT ? 'Bot del anillo' : 'Rival ' + DIFFS[diff].name, G.foe, ROBOTS[G.foe.robot].name + (PVP.on && PVP.oppRing ? ' · Anillo ' + ROMAN[PVP.oppRing - 1] : ''));
+@@ 3158 3159 1
+  if (!(await waitSkip(1500, tok))) return;
+@@ 3160 3161 1
+  if (!(await wait(750, tok))) return;
+@@ 3172 3173 2
+  const ei = e => e && ELEMS[e] ? ' ' + eIco(e) : '', mi = m => (m || []).filter(i => MODS[i]).map(i => '<u>🔧 ' + MODS[i].name + '</u>').join('');
+  $('#logList').innerHTML = l.length ? l.slice().reverse().map(x => '<li><b>T' + x.t + '</b><span>Tú <em>' + x.y + '</em>' + ei(x.ye) + (x.dy ? ' · hiciste ' + x.dy : '') + mi(x.ym) + '</span><span>Rival <em>' + x.f + '</em>' + ei(x.fe) + (x.df ? ' · te hizo ' + x.df : '') + mi(x.fm) + '</span>' + (x.ev ? '<i>⚡ ' + x.ev + '</i>' : '') + '</li>').join('') : '<li>Aún no hay movimientos.</li>';
+@@ 3178 3179 62
+// ---- jugar con dos toques: el primero la marca, el segundo la juega; mantener presionada = información ----
+let armed = -1;
+function tapCount() { try { return +localStorage.getItem('lito-tap-n') || 0; } catch (e) { return 0; } }
+function clearArm() { armed = -1; $$('#hand .card.armed').forEach(x => x.classList.remove('armed')); $('#armHint').hidden = true; }
+const hold = { t: 0, skip: false };
+$('#hand').addEventListener('pointerdown', e => {
+  const c = e.target.closest('.card'); if (!c || !G) return;
+  clearTimeout(hold.t);
+  hold.t = setTimeout(() => { hold.skip = true; buzz(12); AU.tap(); cardInfoDuel(G.you.hand[+c.dataset.i]); }, 420);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('#hand').addEventListener(ev, () => clearTimeout(hold.t)));
+$('#hand').addEventListener('contextmenu', e => e.preventDefault());
+$('#hand').addEventListener('click', e => {
+  if (hold.skip) { hold.skip = false; return; }
+  const c = e.target.closest('.card'); if (!c || !G) return;
+  const i = +c.dataset.i, card = G.you.hand[i];
+  if (GUIDE.on || busy || G.over) { play(card); return; }   // en el tutorial se juega con un toque
+  if (!can(G.you, card)) { clearArm(); c.classList.remove('nope'); void c.offsetWidth; c.classList.add('nope'); $('#msg').textContent = 'No te alcanza la energía para ' + card.name + '.'; return; }
+  clearArm(); play(card);   // V12: un toque juega la carta (mantener presionada sigue mostrando la información)
+});
+function duelPreview(card) {   // simula este turno en una copia del duelo, contra cada tipo de jugada del rival
+  const clone = () => { const g = JSON.parse(JSON.stringify(G, (k, v) => typeof v === 'function' ? undefined : v)); const z = () => 0.5; g.rng = z; g.you.rng = z; g.foe.rng = z; g.you.chg = 0; g.foe.chg = 0; return g; };
+  const pool = CARD_IDS.map(i => CARDS[i]).filter(c => !c.ex), fe = G.foe.en | 0;
+  return ['attack', 'guard', 'dodge', 'skill'].map(t => {
+    const base = { attack: CARDS.atk, guard: CARDS.guard, dodge: CARDS.dodge, skill: CARDS.skill }[t];
+    const can = pool.filter(c => c.type === t && cst(G.foe, c) <= fe).sort((a, b) => b.cost - a.cost);
+    const bc = can.find(c => c.id === base.id) || can[0] || base;
+    let out = { t, bc, can: can.length > 0, dmgFoe: 0, dmgYou: 0, sc: 0 };
+    try { const g = clone(), you = g.you.hand.find(c => c.id === card.id) || card, f0 = g.foe.hp, y0 = g.you.hp; applyTurn(g, you, bc); out.dmgFoe = Math.max(0, f0 - g.foe.hp); out.dmgYou = Math.max(0, y0 - g.you.hp); out.sc = g.you.sc; } catch (e) { out.err = 1; }
+    return out;
+  });
+}
+function cardInfoDuel(card) {   // V12: al mantener presionada: qué pasaría con esta carta en ESTE turno de ESTA partida; al soltar se cierra
+  if (!card || card.type === 'over') return;
+  const v = bigOf(card), c0 = cst(G.you, card), en = G.you.en | 0, el = G.you.el && G.you.el[card.id];
+  const rows = duelPreview(card), need = overNeed(G.you);
+  const li = rows.map(r => { const net = r.dmgFoe - r.dmgYou, cls = !r.can ? 'm' : net > 0 ? 'w' : net < 0 ? 'l' : 'm';
+    return '<li class="' + cls + '"><i>' + icon(r.t) + '</i><span>Si juega <b>' + TYPE_NAME[r.t] + '</b>' + (r.can ? '' : ' <small>(no le alcanza)</small>') + '</span><em><span class="g">−' + r.dmgFoe + '</span> / <span class="r">−' + r.dmgYou + '</span></em></li>'; }).join('');
+  const act = [];
+  if (G.you.cmb && comboFor(G.you.cmb, card.type)) act.push('<b>' + COMBOS[G.you.cmb].n + '</b> activo: ' + (COMBO_DMG[G.you.cmb] ? '+' + COMBO_DMG[G.you.cmb] + ' de daño' : '+2 de energía') + ' con esta carta');
+  if (el) act.push('Cristal de <b>' + ELEMS[el].n + '</b>: ' + esc(ELEMS[el].t || ''));
+  if (G.ev) act.push('Evento <b>' + EVENTS[G.ev.id].name + '</b> (' + G.ev.left + ' turno' + (G.ev.left > 1 ? 's' : '') + '): ' + esc(EVENTS[G.ev.id].text));
+  if (G.foe.cuts > 0) act.push('El rival tiene <b>' + G.foe.cuts + ' corte' + (G.foe.cuts > 1 ? 's' : '') + '</b>');
+  if (G.foe.armor > 0) act.push('El rival tiene <b>coraza ' + G.foe.armor + '</b>');
+  if (G.foe.burn > 0 || G.foe.pzt > 0 || G.foe.chill > 0) act.push('El rival está ' + [G.foe.burn > 0 ? 'quemado' : '', G.foe.pzt > 0 ? 'envenenado' : '', G.foe.chill > 0 ? 'congelado' : ''].filter(Boolean).join(' y '));
+  const seen = { attack: 0, guard: 0, dodge: 0, skill: 0, over: 0 }, byName = {}; CARD_IDS.forEach(i => byName[CARDS[i].name] = CARDS[i].type); byName[OVER.name] = 'over';
+  (G.log || []).forEach(x => { const t = byName[x.f]; if (t) seen[t]++; });
+  const tot = (G.log || []).length, last = tot ? G.log[tot - 1].f : '';
+  const hist = tot ? '<p class="hrv">El rival lleva <b>' + tot + '</b> turno' + (tot > 1 ? 's' : '') + ': ' + ['attack', 'guard', 'dodge', 'skill'].filter(t => seen[t]).map(t => seen[t] + ' ' + TYPE_NAME[t]).join(' · ') + (seen.over ? ' · ' + seen.over + ' Sobrecarga' : '') + '. Último: <b>' + esc(last) + '</b>.</p>' : '<p class="hrv">Primer turno: todavía no sabes qué juega el rival.</p>';
+  const best = rows.filter(r => r.can).sort((a, b) => (b.dmgFoe - b.dmgYou) - (a.dmgFoe - a.dmgYou)), worst = best[best.length - 1];
+  const h = $('#holdCard');
+  h.innerHTML = '<div class="hcard sm" style="--t:' + TCOL[card.type] + '"><span class="cost">' + c0 + '</span>' + (el ? eIco(el, 'onc') : '') + '<span class="hi">' + icon(card.type) + '</span><span class="hn' + (v.w ? ' wd' : '') + '">' + v.n + '</span><b>' + card.name + '</b></div>' +
+    '<div class="hinfo" style="--t:' + TCOL[card.type] + '"><b>En este turno</b>' +
+    '<p class="hcost">' + (can(G.you, card) ? 'Cuesta <b>' + c0 + '</b>' + (c0 !== card.cost ? ' (normal ' + card.cost + ')' : '') + ' · tienes ' + en + ' · te quedan <b>' + Math.max(0, en - c0) + '</b>' : '<b class="nope2">No te alcanza:</b> cuesta ' + c0 + ' y tienes ' + en) + '. Rival: <b>' + (G.foe.en | 0) + '</b> de energía, ' + G.foe.hp + ' de vida.</p>' +
+    '<div class="hcol"><span>Si el rival juega…</span><span><span class="g">le quitas</span> / <span class="r">te quita</span></span></div><ul>' + li + '</ul>' +
+    (best.length && worst !== best[0] ? '<p class="hsum">Te conviene si espera <b>' + TYPE_NAME[best[0].t] + '</b>; te arriesgas si juega <b>' + TYPE_NAME[worst.t] + '</b>.</p>' : '') +
+    (act.length ? '<p class="hact">' + act.join('<br>') + '</p>' : '') + hist + '</div><small class="hclose">Suelta para cerrar</small>';
+  h.hidden = false;
+  const close = () => { h.hidden = true; ['pointerup', 'pointercancel'].forEach(ev => document.removeEventListener(ev, close, true)); };
+  ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, close, true));
+  h.onclick = close;
+}
+@@ 3189 3189 7
+function entGoUi() {   // botón fijo de Entrenar: siempre a la vista, hace lo que toca en la Historia
+  const b = $('#entGo'); if (!b || !col) return; const st = col.st | 0, c = CHAPS[chapNow() - 1], boss = st >= 5 && (col.bs | 0) < 5;
+  b.querySelector('b').textContent = boss ? 'PELEAR CONTRA EL JEFE' : 'PELEAR · ' + DIFFS[diff].name.toUpperCase();
+  b.querySelector('small').textContent = boss ? c.b : diff === 'easy' ? 'Fácil no cuenta para la Historia' : 'Historia: peldaño ' + Math.min(5, st + 1) + ' de 5 · ' + c.n;
+  b.classList.toggle('boss', boss);
+}
+$('#entGo').addEventListener('click', () => { AU.tap(); if ((col.st | 0) >= 5 && (col.bs | 0) < 5) forceBoss = true; startDuel(); });
+@@ 3194 3195 1
+  saveBuild(); setColor(build.robot);
+@@ 3202 3203 1
+  resetArmed = false; xp = 0; saveXp(); applyProgress(); bsets = { a: 0, s: Array(SETS_N).fill(null) }; build = defaultBuild(); saveBuild(); setColor(build.robot);
+@@ 3212 3213 1
+  $('#themeName').textContent = ACCENTS.find(a => a[0] === accent)[1] + (armorHex(build.robot) ? ' · ahora manda el color equipado en Cosméticos; quítalo en la Tienda para ver este.' : '');
+@@ 3223 3223 24
+// V13: logros (placas del Hexx). Se eligen hasta 3 y se ven en la tarjeta y al entrar a la batalla.
+const LOGROS = [['w1', 'Primera victoria', '#ffd34a', '1', 'trofeo'], ['w10', '10 victorias', '#ffd34a', '10', 'trofeo'], ['w50', '50 victorias', '#ffd34a', '50', 'trofeo'], ['r2', 'Llegaste al II', '#5aa7ff', 'II', 'anillo'], ['r3', 'Llegaste al III', '#5aa7ff', 'III', 'anillo'], ['r5', 'Llegaste al V', '#5aa7ff', 'V', 'anillo'],
+  ['o10', '10 Sobrecargas', '#ff5a5a', '10', 'rayo'], ['h50', 'Golpe de 50', '#ff5a5a', '50', 'puno'], ['s5', 'Racha de 5', '#3fd9d2', '5', 'llama'], ['b1', 'Primer jefe', '#3fd9d2', '', 'jefe'], ['b5', 'Historia completa', '#c08bff', '', 'libro'], ['c10', '10 cosméticos', '#c08bff', '10', 'gema']];
+const LGBY = {}; LOGROS.forEach(l => { LGBY[l[0]] = l; });
+const LG_MAX = 3;
+function logroOk() {
+  const st = col.stats || {}, hw = (HX && HX.w) | 0, wins = rec.w + hw, best = Math.max((HX && HX.best) | 0, (HX && HX.p) | 0), bk = ringOf(best).k, own = col.own || {}, nCos = Object.keys(own).filter(k => CBY[k]).length;
+  return { w1: wins >= 1, w10: wins >= 10, w50: wins >= 50, r2: bk >= 2, r3: bk >= 3, r5: bk >= 5, o10: (st.over | 0) >= 10, h50: (st.maxHit | 0) >= 50, s5: (st.bws | 0) >= 5, b1: (col.bs | 0) >= 1, b5: (col.bs | 0) >= 5, c10: nCos >= 10 };
+}
+function myLg() { const ok = logroOk(); return (Array.isArray(col.eq.lg) ? col.eq.lg : []).filter(id => LGBY[id] && ok[id]).slice(0, LG_MAX); }
+function lgFace(id, off) { const l = LGBY[id]; return l ? lgPlc([l[1], l[2], l[3], l[4]], off) : ''; }
+function lgRow(ids, cls) { return ids.length ? '<span class="lgrow ' + (cls || '') + '">' + ids.map(id => lgFace(id)).join('') + '</span>' : ''; }
+function renderProfExtra() {   // V12: récords, logros y colección
+  const st = col.stats || {}, hw = (HX && HX.w) | 0, pw = (typeof pvpRec !== 'undefined' && pvpRec.w) | 0, wins = rec.w + hw, best = Math.max((HX && HX.best) | 0, (HX && HX.p) | 0), bk = ringOf(best).k, own = col.own || {};
+  const dly = (typeof dlyGet === 'function' ? dlyGet().s : 0) + 1;
+  $('#profRecs').innerHTML = [['Pulso más alto', best], ['Sobrecargas', st.over | 0], ['Golpe más fuerte', st.maxHit | 0], ['Racha de victorias', st.bws | 0]].map(([n, v]) => '<div class="prc"><span>' + n + '</span><b>' + v + '</b></div>').join('');
+  const nCos = Object.keys(own).filter(k => CBY[k]).length;
+  const L = [['Primera victoria', wins >= 1, '#ffd34a'], ['10 victorias', wins >= 10, '#ffd34a'], ['50 victorias', wins >= 50, '#ffd34a'], ['Llegaste al II', bk >= 2, '#5aa7ff'], ['Llegaste al III', bk >= 3, '#5aa7ff'], ['Llegaste al V', bk >= 5, '#5aa7ff'],
+    ['10 Sobrecargas', (st.over | 0) >= 10, '#ff5a5a'], ['Golpe de 50', (st.maxHit | 0) >= 50, '#ff5a5a'], ['Racha de 5', (st.bws | 0) >= 5, '#3fd9d2'], ['Primer jefe', (col.bs | 0) >= 1, '#3fd9d2'], ['Historia completa', (col.bs | 0) >= 5, '#c08bff'], ['10 cosméticos', nCos >= 10, '#c08bff']];
+  $('#profLogT').textContent = 'Logros · ' + L.filter(x => x[1]).length + ' de ' + L.length;
+  { const ok = logroOk(), on = myLg(); $('#profLog').innerHTML = LOGROS.map(l => '<button class="lgt' + (ok[l[0]] ? ' ok' : '') + (on.includes(l[0]) ? ' on' : '') + '" data-lg="' + l[0] + '">' + lgFace(l[0], !ok[l[0]]) + '<small>' + l[1] + '</small></button>').join(''); }
+  const bar = (n, k) => { const all = CAT.filter(c => c.k === k && (inSeason(c) || own[c.id])), h = all.filter(c => own[c.id]).length; return '<div class="pcr"><span>' + n + '</span><i><s style="width:' + (all.length ? h / all.length * 100 : 0) + '%"></s></i><b>' + h + '/' + all.length + '</b></div>'; };
+  $('#profCol').innerHTML = bar('Skins', 'skn') + bar('Colores', 'col') + bar('Emblemas', 'emb') + bar('Marcos', 'mar') + bar('Banners', 'ban');
+}
+@@ 3224 3224 1
+  try { renderProfExtra(); } catch (e) {}
+@@ 3225 3226 1
+  $('#profName').value = pname; $('#profAv').innerHTML = avatarHTML(76);
+@@ 3227 3227 6
+  { const rk = hxRing(), r = ROBOTS[build.robot] || ROBOTS.petreo, ph = $('#pgProf .phero');   // tarjeta de jugador: banner del color del robot, anillo y robot con su skin
+    ph.classList.add('pcard2'); ph.style.setProperty('--c', r.color);
+    { let lg = ph.querySelector('#profLg'); if (!lg) { lg = document.createElement('div'); lg.id = 'profLg'; lg.className = 'plg'; ph.querySelector('#profTag').after(lg); } const ids = myLg(); lg.innerHTML = ids.map(id => '<button data-lg="' + id + '" aria-label="' + LGBY[id][1] + '">' + lgFace(id) + '</button>').join('') + (ids.length < LG_MAX ? '<button class="lgadd" aria-label="Elegir logros">+</button>' : ''); }
+    const bn = myBan(); ph.classList.toggle('hasban', !!bn); let pb = ph.querySelector('.pban'); if (!pb) { pb = document.createElement('div'); pb.className = 'pban'; pb.setAttribute('aria-hidden', 'true'); ph.prepend(pb); } pb.innerHTML = bn ? banSVG(bn) : '';
+    $('#profTag').innerHTML = '<span class="ring">Anillo ' + ROMAN[Math.max(1, rk) - 1] + '</span><span>' + r.name + '</span>' + ((HX && HX.best) > (HX && HX.p) ? '<span>Mejor: ' + ROMAN[ringOf(HX.best).k - 1] + '</span>' : '');
+    const pr = $('#profRob'); pr.style.cssText = '--c:' + r.color + ';' + skinVars(mySkin(build.robot)); pr.innerHTML = robotSVG(build.robot, (build.mods || []).filter(i => MODS[i]), mySkin(build.robot)); }
+@@ 3228 3230 4
+  $('#profRec').innerHTML = '<div class="prhd"><span></span><span></span><span>G</span><span>E</span><span>P</span></div>' + ['easy', 'normal', 'hard'].map(d => { const r = recD[d] || { w: 0, d: 0, l: 0 }, t = Math.max(1, r.w + r.d + r.l); return '<div class="prow ' + d + '"><b><i></i>' + DIFFS[d].name + '</b><u><s class="w" style="width:' + (100 * r.w / t) + '%"></s><s class="d" style="width:' + (100 * r.d / t) + '%"></s><s class="l" style="width:' + (100 * r.l / t) + '%"></s></u><span>' + r.w + '</span><span>' + r.d + '</span><span>' + r.l + '</span></div>'; }).join('') +
+    '<h3 class="rh">Historia · capítulo ' + Math.min(5, (col.bs | 0) + 1) + ' de 5</h3><div class="phist">' + ['I', 'II', 'III', 'IV', 'V'].map((n, k) => '<span class="' + (k < (col.bs | 0) ? 'ok' : k === (col.bs | 0) ? 'cur' : '') + '">' + n + (k < (col.bs | 0) ? ' ✓' : '') + '</span>').join('') + '</div>';
+  const hw = (HX && HX.w) | 0, ht = hw + ((HX && HX.l) | 0) + ((HX && HX.d) | 0), tt = t + ht;
+  $('#profStats').innerHTML = '<div><b>' + L + '</b>Nivel</div><div><b class="star">' + st + ' ★</b>Estrellas</div><div><b>' + tt + '</b>Duelos</div><div><b>' + (tt ? Math.round((rec.w + hw) / tt * 100) : 0) + '%</b>Victorias</div>';
+@@ 3231 3232 1
+const saveName = () => { const v = $('#profName').value.trim().slice(0, 14); if (v === pname) return; if (v && !nameOk(v)) { $('#profName').value = pname; $('#profNameMsg').textContent = NAME_NO; $('#profNameMsg').classList.add('bad'); return; } $('#profNameMsg').textContent = 'Toca el nombre para cambiarlo'; $('#profNameMsg').classList.remove('bad'); if (v) pname = v; try { localStorage.setItem('duelo-name', pname); } catch (e) {} if (SVC.on) { SV.regOk = false; svReady().then(() => { try { renderProfile(); svAcct(); } catch (e) {} }); } };
+@@ 3270 3271 2
+  estr: '<polygon points="12,2 15,9 22,9.5 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9.5 9,9.5"/>',
+  hexx: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/>'
+@@ 3272 3272 242
+
+// ===== V12: arte de cosméticos (maqueta aprobada): insignias hexagonales, marcos y banners =====
+const CZ_HEX = '0,-46 40,-23 40,23 0,46 -40,23 -40,-23';
+(function czDefs() { if (document.getElementById('czDefs')) return; const d = document.createElement('div'); d.id = 'czDefs'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML = '<svg width="0" height="0"><defs>' +
+    '<linearGradient id="cz-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd34a"/><stop offset="1" stop-color="#b9831a"/></linearGradient>' +
+    '<linearGradient id="cz-silv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b9c4d2"/><stop offset="1" stop-color="#6b7888"/></linearGradient>' +
+    '<linearGradient id="cz-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a8a"/><stop offset="1" stop-color="#b3162e"/></linearGradient>' +
+    '<linearGradient id="cz-blu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc0ff"/><stop offset="1" stop-color="#2a4fc0"/></linearGradient>' +
+    '<radialGradient id="cz-core" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#25344a"/><stop offset="1" stop-color="#0b121b"/></radialGradient>' +
+    '<linearGradient id="cz-au" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fd9d2"/><stop offset=".5" stop-color="#9d8cff"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient>' +
+    '<linearGradient id="cz-qz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3b47"/><stop offset="1" stop-color="#0a1a24"/></linearGradient>' +
+    '<filter id="cz-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    '</defs></svg>';
+  (document.body || document.documentElement).appendChild(d); })();
+// dibujo de cada emblema (centro 0,0) y su fondo si lo trae
+const CZ_EMB = {
+  hex: '<polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="#a9b4c2"/><polygon points="0,-20 17,-10 0,0 -17,-10" fill="#dfe6ee"/>',
+  roca: '<path d="M-16,14 L-6,-18 L6,-10 L16,14Z" fill="#a9b4c2"/><path d="M-6,-18 L6,-10 L0,4Z" fill="#dfe6ee"/>',
+  rayo: '<path d="M4,-26 L-14,4 L-1,4 L-6,26 L14,-6 L1,-6Z" fill="#ffd34a" filter="url(#cz-glow)"/>',
+  engr: '<circle r="18" fill="none" stroke="#a9b4c2" stroke-width="8" stroke-dasharray="7 4.31"/><circle r="13" fill="#a9b4c2"/><circle r="5" fill="#16202b"/>',
+  cris: '<g filter="url(#cz-glow)"><polygon points="0,-26 14,-6 8,24 -8,24 -14,-6" fill="url(#cz-blu)"/><polygon points="0,-26 6,-6 0,24 -6,-6" fill="#cfe0ff" opacity=".7"/></g>',
+  escu: '<path d="M0,-24 C10,-14 20,-14 22,-12 C22,8 14,20 0,26 C-14,20 -22,8 -22,-12 C-20,-14 -10,-14 0,-24Z" fill="url(#cz-blu)" filter="url(#cz-glow)"/><path d="M0,-14 L0,16" stroke="#cfe0ff" stroke-width="3"/>',
+  llama: '<path d="M0,-28 C14,-10 20,0 16,12 C12,24 -12,24 -16,12 C-19,2 -10,-6 -6,-14 C-4,-6 -2,-4 2,-2 C4,-12 2,-20 0,-28Z" fill="url(#cz-red)" filter="url(#cz-glow)"/><path d="M0,4 C6,10 6,18 0,20 C-6,18 -6,10 0,4Z" fill="#ffd34a"/>',
+  ojo: '<path d="M-26,0 C-14,-16 14,-16 26,0 C14,16 -14,16 -26,0Z" fill="#2a0b12" stroke="url(#cz-red)" stroke-width="3"/><circle r="9" fill="url(#cz-red)" filter="url(#cz-glow)"/><circle r="3.5" fill="#fff"/>',
+  corona: '<path d="M-22,12 L-24,-12 L-11,0 L0,-20 L11,0 L24,-12 L22,12Z" fill="url(#cz-gold)" filter="url(#cz-glow)"/><circle cx="0" cy="-20" r="3" fill="#ff5a5a"/><rect x="-22" y="14" width="44" height="6" rx="2" fill="url(#cz-gold)"/>',
+  estr: '<g filter="url(#cz-glow)"><path d="M0,-24 L8,-6 L26,-4 L12,8 L16,26 L0,16 L-16,26 L-12,8 L-26,-4 L-8,-6Z" fill="url(#cz-gold)"/></g>',

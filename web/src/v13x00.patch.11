@@ -1,0 +1,228 @@
+  if (dif === 'normal') col.mn++;
+@@ 3335 3336 0
+@@ 3349 3350 1
+  const got = checkAuto(); if (got.length) msg += ' · Cosmético por reclamar: ' + got.join(', ');
+@@ 3355 3371 0
+@@ 3372 3373 1
+const TABN = { col: 'Colores', emb: 'Emblemas', mar: 'Marcos', ban: 'Banners', skn: 'Skins' };
+@@ 3376 3379 4
+  const face = cosFace(c, c.k === 'ban');
+  const pr = !own && !c.hint && costF(c) ? '<b class="cprice' + (col.fr >= costF(c) ? ' ok' : '') + '">' + FRI + costF(c) + '</b>' : '';
+  const tg = c.k === 'skn' && c.p ? '<i class="sktg">' + (c.season ? 'Temporada' : { 70: 'Sencilla', 90: 'Brillo', 110: 'Animada' }[c.p] || '') + '</i>' : '';
+  return '<button class="ct k-' + c.k + ' r-' + c.r + (own ? '' : ' lock') + (on ? ' on' : '') + '" data-id="' + c.id + '">' + tg + face + '<small>' + (c.k === 'skn' ? ROBOTS[c.robot].name + ' · ' : '') + c.n + '</small>' + pr + '</button>';
+@@ 3380 3380 135
+// ===== V12: ruleta tipo "caja" (tira que corre y se frena) con 4 secciones por calidad =====
+// Primero sale la sección (Gris, Azul, Rojo, Dorado); dentro de cada sección, lo más raro sale menos.
+const RSEC = {
+  g: { p: 55, n: 'Gris',   c: '#9aa3ad', it: [['f1', 40, '1 fragmento'], ['f3', 30, '3 fragmentos'], ['cg', 20, 'Cosmético gris'], ['xp', 10, 'Cristal de XP']] },
+  b: { p: 32, n: 'Azul',   c: '#4f7ff0', it: [['cb', 30, 'Cosmético azul'], ['cr', 20, 'Cristal de elemento'], ['x', 20, 'Giro extra'], ['f10', 30, '10 fragmentos']] },   // V13: menos cosméticos, más fragmentos
+  r: { p: 10, n: 'Rojo',   c: '#e2394f', it: [['crr', 40, 'Cosmético rojo'], ['mb', 25, 'Módulo azul'], ['sk1', 20, 'Skin sencilla'], ['es', 15, 'Escudo']] },   // V13: el Escudo sale en Rojo
+  o: { p: 3,  n: 'Dorado', c: '#ffd34a', it: [['sk2', 50, 'Skin con brillo o animada'], ['mr', 35, 'Módulo rojo'], ['ex', 15, 'Cosmético exclusivo']] }
+};
+const RS_ORD = ['g', 'b', 'r', 'o'], R_PITY = 20, O_PITY = 40;
+const RSICO = { f1: 'f1', f3: 'f3', f10: 'f3', cg: 'g', xp: 'xp', cb: 'b', cr: 'cr', x: 'x', crr: 'r', mb: 'm', sk1: 'sk', sk2: 'sk', mr: 'm', ex: 'x', es: 'es' };
+function rsPickSec() { let x = Math.random() * 100; for (const k of RS_ORD) { if ((x -= RSEC[k].p) < 0) return k; } return 'g'; }
+function rsPickIt(sec) { const it = RSEC[sec].it; let x = Math.random() * 100; for (const [k, p] of it) { if ((x -= p) < 0) return k; } return it[0][0]; }
+function rsSkins(fancy) { return CAT.filter(c => c.k === 'skn' && !col.own[c.id] && inSeason(c) && (fancy ? (c.p | 0) >= 90 : (c.p | 0) < 90)); }
+function rsMod(r) { const pool = MOD_IDS.filter(i => i !== 'm_blind' && MODS[i].r === r && !MODS[i].robot); return pool[Math.floor(Math.random() * pool.length)]; }
+function spinOnce() {
+  col.tk--; col.sinceR = (col.sinceR | 0) + 1; col.sinceO = (col.sinceO | 0) + 1;
+  let sec = rsPickSec(), forced = '';
+  if (col.sinceO >= O_PITY) { sec = 'o'; forced = 'o'; } else if (col.sinceR >= R_PITY && (sec === 'g' || sec === 'b')) { sec = 'r'; forced = 'r'; }
+  if (sec === 'r' || sec === 'o') col.sinceR = 0; if (sec === 'o') col.sinceO = 0;
+  const code = rsPickIt(sec); let item = null, mod = null, el = '', dupf = 0, nw = false, txt = '', dupu = 0;
+  const cos = r => { const miss = CAT.filter(c => c.r === r && !col.own[c.id]); if (miss.length) { item = miss[Math.floor(Math.random() * miss.length)]; grant(item.id); nw = true; txt = 'Nuevo: ' + item.n; } else { item = newOf(r); dupf = DUPF[r] * 2; col.fr += dupf; txt = item.n + ' repetido: +' + dupf + ' fragmentos'; } };
+  if (code === 'f1' || code === 'f3' || code === 'f10') { dupf = code === 'f1' ? 1 : code === 'f3' ? 3 : 10; col.fr += dupf; txt = dupf === 1 ? 'Junta 10 para un giro' : '+' + dupf + ' fragmentos · junta 10 para un giro'; dupf = 0; }
+  else if (code === 'xp') { invInit(); col.inv.xpb++; txt = 'Cristal de XP'; }
+  else if (code === 'cr') { invInit(); el = ELEM_IDS[Math.floor(Math.random() * ELEM_IDS.length)]; col.inv.cr[el] = (col.inv.cr[el] | 0) + 1; txt = 'Cristal de ' + ELEMS[el].n; }
+  else if (code === 'x') { col.tk++; txt = '¡Giro extra!'; }
+  else if (code === 'es') { invInit(); col.inv.est = (col.inv.est | 0) + 1; svShield('ruleta', 1); txt = 'Escudo: protege tu Pulso si pierdes en el Hexx'; }
+  else if (code === 'cg') cos('g'); else if (code === 'cb') cos('b'); else if (code === 'crr') cos('r');
+  else if (code === 'sk1' || code === 'sk2') { const l = rsSkins(code === 'sk2'); if (l.length) { item = l[Math.floor(Math.random() * l.length)]; grant(item.id); nw = true; txt = 'Skin nueva: ' + item.n; } else { dupf = code === 'sk2' ? 40 : 20; col.fr += dupf; txt = 'Ya tienes esas skins: +' + dupf + ' fragmentos'; } }
+  else if (code === 'mb' || code === 'mr') { mod = rsMod(code === 'mr' ? 'r' : 'b'); col.mod = col.mod || {}; if (!col.mod[mod]) { col.mod[mod] = 1; nw = true; txt = 'Módulo nuevo: ' + MODS[mod].name; } else { dupu = (code === 'mr' ? 8 : 5) * NU_CHAT * 2; nuAdd(dupu); txt = MODS[mod].name + ' repetido: +' + dupu + ' Núcleos'; } }
+  else if (code === 'ex') { const miss = CAT.filter(c => c.r === 'x' && !col.own[c.id]); if (miss.length) { item = miss[Math.floor(Math.random() * miss.length)]; grant(item.id); nw = true; txt = 'Exclusivo: ' + item.n; } else { dupf = 40; col.fr += dupf; txt = '+40 fragmentos'; } }
+  saveCol(); updateBadge();
+  return { sec, code, item, mod, el, dupf, dupu, nw, txt, forced, o: code };
+}
+function rsIcon(code, el) {
+  if (code === 'f10') return '<text y="6" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">10</text>';
+  if (code === 'ex') return '<path d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2.5 L7.5 11 L0 6.5 L-7.5 11 L-5.5 2.5 L-12 -3.5 L-3.5 -4Z" fill="#2c1c00"/>';
+  if (code === 'cr' && el) return '<polygon points="0,-11 7,-3 4,10 -4,10 -7,-3" fill="' + ELEMS[el].c + '"/>';
+  if (code === 'es') return '<path d="M0 -12 L10 -8 V-1 C10 6 5 10 0 12 C-5 10 -10 6 -10 -1 V-8Z" fill="#ff5a5a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 -6 V6 M-5 0 H5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>';
+  return sliceIco(RSICO[code]);
+}
+function rsLabel(code) { for (const k of RS_ORD) for (const [c, , n] of RSEC[k].it) if (c === code) return n; return ''; }
+function rsTile(sec, code, el, win) { return '<div class="cstile' + (win ? ' win' : '') + '" style="--tc:' + RSEC[sec].c + '"><svg viewBox="-14 -14 28 30" aria-hidden="true">' + rsIcon(code, el) + '</svg><small>' + rsLabel(code) + '</small></div>'; }
+function rsPrize(r) {
+  const s = RSEC[r.sec], big = r.sec === 'r' || r.sec === 'o';
+  let face = '<svg viewBox="-14 -14 28 30" class="rsbig">' + rsIcon(r.code, r.el) + '</svg>', name = rsLabel(r.code), sub = r.txt;
+  if (r.item) { face = '<div class="ptile">' + cosFace(r.item) + '</div>'; name = r.item.n; sub = r.dupf ? 'Repetido: +' + r.dupf + ' fragmentos' : r.item.k === 'skn' ? 'Skin de ' + ROBOTS[r.item.robot].name + ' · póntela en Personalizar' : '¡Nuevo! Póntelo en Personalizar'; }
+  if (r.mod) { name = MODS[r.mod].name; sub = r.dupu ? 'Repetido: +' + r.dupu + ' Núcleos' : '¡Módulo nuevo! Ponlo en el Garaje'; }
+  if (r.code === 'cr') { if (r.el && ELEMS[r.el]) name = 'Cristal de ' + ELEMS[r.el].n; sub = 'Ponlo en una carta en el Garaje'; }
+  if (r.code === 'es') sub = 'Protege tu Pulso si pierdes en el Hexx';
+  if (r.code === 'xp') sub = 'Tu siguiente duelo da doble XP';
+  return '<div class="prize rsp sec-' + r.sec + (big ? ' rare' : '') + ' pop" style="--tc:' + s.c + '"><span class="rstag">' + s.n.toUpperCase() + (r.forced ? ' · SEGURO' : '') + '</span>' + face + '<div><b>' + name + '</b><br><small>' + sub + '</small></div></div>';
+}
+const RS_TW = 92;   // ancho de cada casilla + separación
+function rsFill() { const sec = rsPickSec(), code = rsPickIt(sec); return [sec, code, code === 'cr' ? ELEM_IDS[Math.floor(Math.random() * ELEM_IDS.length)] : '']; }
+function rsIdle() { const t = $('#csTrack'); if (!t || t.dataset.ready || t.children.length) return; t.dataset.ready = 1; t.innerHTML = [...Array(12)].map(() => rsSecTile(rsPickSec())).join(''); t.style.transition = 'none'; t.style.transform = 'translateX(' + (-RS_TW * 2) + 'px)'; }
+// V12: la ruleta va en dos tiradas: primero la sección (Gris, Azul, Rojo o Dorado) y luego el premio real de esa sección
+function rsSecTile(sec, win) { const s = RSEC[sec]; return '<div class="cstile sect' + (win ? ' win' : '') + '" style="--tc:' + s.c + '"><b>' + s.n.toUpperCase() + '</b><small>' + s.p + ' %</small></div>'; }
+function rsItemTile(sec, code, el, item, mod, win) {
+  let face, name;
+  if (item) { face = '<div class="tface">' + cosFace(item) + '</div>'; name = item.n; }
+  else if (mod) { face = '<svg viewBox="-14 -14 28 30" aria-hidden="true">' + sliceIco('m') + '</svg>'; name = MODS[mod].name; }
+  else { face = '<svg viewBox="-14 -14 28 30" aria-hidden="true">' + rsIcon(code, el) + '</svg>'; name = code === 'cr' && el ? 'Cristal de ' + ELEMS[el].n : rsLabel(code); }
+  return '<div class="cstile' + (win ? ' win' : '') + '" style="--tc:' + RSEC[sec].c + '">' + face + '<small>' + name + '</small></div>';
+}
+function rsFakeItem(sec) {   // casillas de relleno con premios de verdad de esa sección
+  const code = rsPickIt(sec), rnd = a => a[Math.floor(Math.random() * a.length)];
+  const cosR = { cg: 'g', cb: 'b', crr: 'r', ex: 'x' }[code];
+  if (cosR) return rsItemTile(sec, code, '', rnd(CAT.filter(c => c.r === cosR)) || null, null);
+  if (code === 'sk1' || code === 'sk2') { const l = CAT.filter(c => c.k === 'skn' && inSeason(c) && (code === 'sk2' ? (c.p | 0) >= 90 : (c.p | 0) < 90)); return rsItemTile(sec, code, '', l.length ? rnd(l) : null, null); }
+  if (code === 'mb' || code === 'mr') return rsItemTile(sec, code, '', null, rsMod(code === 'mr' ? 'r' : 'b'));
+  return rsItemTile(sec, code, code === 'cr' ? rnd(ELEM_IDS) : '', null, null);
+}
+let rsSkip = false;
+function rsRoll(tiles, win, dur) {   // corre la tira y se detiene con la casilla "win" bajo la marca
+  const box = $('#csBox'), t = $('#csTrack');
+  t.innerHTML = tiles.join(''); t.style.transition = 'none'; t.style.transform = 'translateX(0)'; void t.offsetWidth;
+  const TW = t.children[1].offsetLeft - t.children[0].offsetLeft, tw = t.children[0].offsetWidth;   // se mide, no se supone
+  const end = -(t.children[win].offsetLeft + tw / 2 - box.clientWidth / 2) - (Math.random() - .5) * tw * .55;
+  if (rsSkip || RM) dur = Math.min(dur, rsSkip ? 0 : 500);
+  return new Promise(res => {
+    t.style.transition = dur ? 'transform ' + dur + 'ms cubic-bezier(.08,.72,.12,1)' : 'none'; t.style.transform = 'translateX(' + end + 'px)';
+    let last = -1; const t0 = performance.now(); const tick = () => { if (performance.now() - t0 > dur + 30 || rsSkip) return; const x = new DOMMatrix(getComputedStyle(t).transform).m41, i = Math.floor((-x + box.clientWidth / 2) / TW); if (i !== last) { last = i; if (!RM) AU.tap(); } requestAnimationFrame(tick); }; if (dur) requestAnimationFrame(tick);
+    setTimeout(() => { const el = t.children[win]; el && el.classList.add('land'); res(); }, dur + 40);
+  });
+}
+const rsWait = ms => new Promise(r => setTimeout(r, rsSkip ? 0 : ms));
+async function csSpin(n) {
+  if (spinning || col.tk < n) return; spinning = true; pend = ''; rsSkip = false;
+  colShow = JSON.parse(JSON.stringify(col)); colShow.tk -= n;
+  const rs = []; for (let k = 0; k < n; k++) rs.push(spinOnce());
+  renderCol(); $('#colMsg').textContent = '';
+  const box = $('#csBox'), lab = $('#csLab'); box.classList.add('rolling');
+  for (let k = 0; k < n; k++) {
+    const r = rs[k], d1 = n > 1 ? 1300 : 2600, d2 = n > 1 ? 1700 : 3400, W1 = 34, W2 = 38;
+    box.classList.remove('hitR', 'hitO'); lab.textContent = (n > 1 ? 'Giro ' + (k + 1) + ' de ' + n + ' · ' : '') + 'Sección';
+    const t1 = []; for (let i = 0; i < W1 + 6; i++) t1.push(i === W1 ? rsSecTile(r.sec, true) : rsSecTile(rsPickSec()));
+    await rsRoll(t1, W1, d1);
+    lab.innerHTML = '<b style="color:' + RSEC[r.sec].c + '">' + RSEC[r.sec].n + (r.forced ? ' seguro' : '') + '</b> · ahora el premio';
+    if (r.sec === 'o') { box.classList.add('hitO'); rsBurst('#ffd34a', 22); AU.ready(); buzz([30, 40, 30]); } else if (r.sec === 'r') { box.classList.add('hitR'); rsBurst('#e2394f', 14); AU.ready(); buzz([20, 30]); } else AU.gain();
+    await rsWait(r.sec === 'o' || r.sec === 'r' ? 900 : 450);
+    const t2 = []; for (let i = 0; i < W2 + 6; i++) t2.push(i === W2 ? rsItemTile(r.sec, r.code, r.el, r.item, r.mod, true) : rsFakeItem(r.sec));
+    await rsRoll(t2, W2, d2);
+    lab.innerHTML = '<b style="color:' + RSEC[r.sec].c + '">' + (r.item ? r.item.n : r.mod ? MODS[r.mod].name : rsLabel(r.code)) + '</b>' + (r.nw ? ' · ¡nuevo!' : '');
+    if (r.sec === 'o') { rsBurst('#ffd34a', 30); AU.chest(); buzz([30, 40, 30, 40, 80]); } else if (r.sec === 'r') { rsBurst('#e2394f', 18); AU.win(); } else r.nw ? AU.ready() : AU.gain();
+    await rsWait(n > 1 ? 600 : 300);
+  }
+  spinning = false; box.classList.remove('rolling'); colShow = null; updateBadge(); renderCol();
+  const best = rs.slice().sort((a, b) => RS_ORD.indexOf(b.sec) - RS_ORD.indexOf(a.sec))[0];
+  setTimeout(() => { showPrize(n > 1 ? '<div class="pr5">' + rs.map(rsPrize).join('') + '</div>' : rsPrize(best)); lab.textContent = 'Toca una sección para ver qué trae'; }, rsSkip ? 0 : 350);
+}
+function rsBurst(c, k) { const el = $('#csFx'); if (!el || RM) return; el.style.setProperty('--wg', c); el.innerHTML = [...Array(k)].map(() => '<i style="--a:' + (Math.random() * 360).toFixed(0) + 'deg;--d:' + (60 + Math.random() * 90).toFixed(0) + 'px;--t:' + (.6 + Math.random() * .5).toFixed(2) + 's"></i>').join(''); setTimeout(() => { el.innerHTML = ''; }, 1400); }
+function rsSecOpen(k) {
+  const s = RSEC[k];
+  $('#secT').innerHTML = '<span style="color:' + s.c + '">' + s.n + '</span> · sale ' + s.p + ' % de las veces';
+  $('#secL').innerHTML = s.it.map(([c, p, n]) => '<div class="secrow" style="--tc:' + s.c + '"><svg viewBox="-14 -14 28 30" aria-hidden="true">' + rsIcon(c, c === 'cr' ? 'agua' : '') + '</svg><span>' + n + '</span><b>' + p + ' %</b><small>' + (s.p * p / 100).toFixed(s.p * p < 100 ? 1 : 0) + ' % del total</small></div>').join('');
+  $('#secN').textContent = k === 'g' || k === 'b' ? 'Si ya tienes todos los cosméticos de esta calidad, te dan fragmentos.' : k === 'r' ? 'Rojo seguro: si pasan ' + R_PITY + ' giros sin Rojo ni Dorado, el siguiente es Rojo. Lo repetido se cambia por fragmentos o Núcleos.' : 'Dorado seguro: si pasan ' + O_PITY + ' giros sin Dorado, el siguiente es Dorado. Lo repetido se cambia por fragmentos o Núcleos.';
+  $('#secSheet').hidden = false;
+}
+
+// ===== V12: Personalizar (desde el Perfil y desde el Garaje) =====
+let persTab = 'skn';
+function persOpen(tab) { persTab = tab || persTab; $('#persMsg').textContent = ''; persRender(); $('#persSheet').hidden = false; }
+function persRender() {
+  const rb = build.robot, sk = mySkin(rb);
+  const bn = myBan(); $('#persPrev').classList.toggle('hasban', !!bn);
+  $('#persPrev').innerHTML = (bn ? '<span class="pv-ban">' + banSVG(bn) + '</span>' : '') + '<span class="pv-av">' + avatarHTML(58) + '</span><span class="pv-rob" style="--c:' + ROBOTS[rb].color + ';' + skinVars(sk) + '">' + robotSVG(rb, null, sk) + '</span><span class="pv-n"><b>' + esc(pname || 'Jugador') + '</b><small>' + ROBOTS[rb].name + (sk ? ' · ' + CBY[sk].n : '') + '</small></span>';
+  $('#persTabs').innerHTML = [['skn', 'Skin de ' + ROBOTS[rb].name], ['col', 'Colores'], ['emb', 'Emblemas'], ['mar', 'Marcos'], ['ban', 'Banners'], ['lg', 'Logros']].map(([k, n]) => '<button class="chip' + (k === persTab ? ' sel' : '') + '" data-pt="' + k + '">' + n + '</button>').join('');
+  if (persTab === 'lg') { const ok = logroOk(), on = myLg(); $('#persGrid').innerHTML = LOGROS.map(l => '<button class="ct k-lg' + (ok[l[0]] ? '' : ' lock') + (on.includes(l[0]) ? ' on' : '') + '" data-lg="' + l[0] + '">' + lgFace(l[0], !ok[l[0]]) + '<small>' + l[1] + '</small></button>').join(''); $('#persCnt').textContent = 'Elige hasta ' + LG_MAX + ' · ' + LOGROS.filter(l => ok[l[0]]).length + ' de ' + LOGROS.length + ' ganados · se ven en tu tarjeta y al entrar a la batalla'; return; }
+  let l = CAT.filter(c => c.k === persTab && (inSeason(c) || col.own[c.id]) && (persTab !== 'skn' || c.robot === rb));
+  l.sort((a, b) => (col.own[b.id] ? 1 : 0) - (col.own[a.id] ? 1 : 0));
+  const none = persTab === 'skn' ? '<button class="ct' + (!sk ? ' on' : '') + '" data-none="1"><span class="pv-orig" style="--c:' + ROBOTS[rb].color + '">' + robotSVG(rb) + '</span><small>Original</small></button>' : '';
+  $('#persGrid').innerHTML = none + l.map(tileHTML).join('');
+  const own = l.filter(c => col.own[c.id]).length; $('#persCnt').textContent = own + ' de ' + l.length + ' tuyos' + (own < l.length ? ' · lo que no tienes se compra con fragmentos o sale en la ruleta' : '');
+}
+
+@@ 3387 3388 2
+  { const mc = (cls, id, v) => { const src = document.getElementById(id), sv = src && src.querySelector('svg'); return '<span class="mc ' + cls + '">' + (sv ? sv.outerHTML : '') + '<b>' + v + '</b></span>'; };
+    $('#colHead').innerHTML = '<div class="money tmoney">' + mc('tk', 'hxTk', col.tk) + mc('fr', 'hxFr', col.fr | 0) + mc('nu', 'hxNu', col.nu | 0) + '<span class="tcos">' + Object.keys(col.own).length + '/' + CAT.length + ' cosméticos</span></div>'; }
+@@ 3390 3391 2
+  { const nr = Math.max(1, R_PITY - (col.sinceR | 0)), no = Math.max(1, O_PITY - (col.sinceO | 0)); $('#pity').innerHTML = '<div class="pyr" style="--tc:#e2394f"><span>Rojo seguro en <b>' + nr + '</b> giro' + (nr > 1 ? 's' : '') + '</span><u><s style="width:' + Math.round(100 * Math.min(R_PITY, col.sinceR | 0) / R_PITY) + '%"></s></u></div><div class="pyr" style="--tc:#ffd34a"><span>Dorado seguro en <b>' + no + '</b> giro' + (no > 1 ? 's' : '') + '</span><u><s style="width:' + Math.round(100 * Math.min(O_PITY, col.sinceO | 0) / O_PITY) + '%"></s></u></div>'; }
+  $('#tierChips').innerHTML = RS_ORD.map(k => '<button data-sec="' + k + '" style="--tc:' + RSEC[k].c + '"><b>' + RSEC[k].n + '</b><small>' + RSEC[k].p + ' %</small></button>').join(''); rsIdle();
+@@ 3393 3397 2
+  $('#colGrid').innerHTML = CAT.filter(c => c.k === colTab && (inSeason(c) || col.own[c.id])).map(tileHTML).join('');
+  /* la lista de premios ahora está en cada sección (rsSecOpen) */
+@@ 3405 3407 2
+  else if (col.fr >= costF(c)) { pend = c.id; msg.textContent = ''; buyOpen(c); }
+  else { pend = ''; msg.textContent = c.n + ' cuesta ' + costF(c) + ' fragmentos y tienes ' + col.fr + ': te faltan ' + (costF(c) - col.fr) + '.' + (c.r === 'o' ? '' : ' También puede salirte en la ruleta.'); }
+@@ 3412 3414 2
+  $('#buyC').textContent = costF(c) + ' fragmentos';
+  $('#buyS').textContent = (c.k === 'skn' ? 'Skin de ' + ROBOTS[c.robot].name : 'Cosmético ' + RN[c.r].toLowerCase()) + '. Tienes ' + col.fr + ' fragmentos; te quedarán ' + (col.fr - costF(c)) + '.';
+@@ 3420 3423 3
+  const c = CBY[pend]; buyClose(); if (!c || col.own[c.id] || col.fr < costF(c)) return;
+  col.fr -= costF(c); grant(c.id); saveCol(); updateBadge(); AU.ready();
+  $('#colMsg').textContent = '¡' + c.n + ' ya es tuyo! Tócalo para ponértelo.'; renderCol(); if (!$('#persSheet').hidden) { $('#persMsg').textContent = '¡' + c.n + ' ya es tuyo! Tócalo para ponértelo.'; persRender(); }
+@@ 3425 3427 2
+  AU.tap(); recTab = 'cos'; renderRwd();
+  $('#colMsg').textContent = 'Toca un cosmético que no tengas para comprarlo. Tienes ' + col.fr + ' fragmentos.';
+@@ 3433 3434 2
+const TIER = { f1: 'g', g: 'g', xp: 'g', f3: 'b', b: 'b', cr: 'b', m: 'b', r: 'r', sk: 'r', x: 'o' }, TIERC = { g: '#9aa3ad', b: '#4f7ff0', r: '#e2394f', o: '#ffd34a' }, TIERN = { g: 'Gris', b: 'Azul', r: 'Rojo', o: 'Dorado' };   // V12: la ruleta se pinta por rareza
+const SLC = { f1: '#9aa3ad', g: '#b4bdca', xp: '#8a949f', f3: '#4f7ff0', b: '#5a74ff', cr: '#3f6ee0', m: '#4a86ff', r: '#e2394f', sk: '#f0475a', x: '#ffd34a' }, SLT = { f1: '◆ 1', f3: '◆ 3', g: 'GRIS', b: 'AZUL', r: 'ROJO', x: '+1', m: 'PIEZA', xp: 'XP', cr: 'CRISTAL', sk: 'SKIN' };
+@@ 3473 3474 1
+  if (r.mod) { const m = MODS[r.mod]; return '<div class="prize r-' + m.r + ' pop"><div class="big">⬢</div><div><b>' + (r.dupf ? 'Repetida' : '¡Pieza nueva!') + '</b><br>' + m.name + '<br><small>' + (r.dupf ? '+' + r.dupf + ' Núcleos para mejorar módulos' : 'Equípala en el Garaje') + '</small></div></div>'; }
+@@ 3500 3505 21
+$('#spinBtn').addEventListener('click', () => csSpin(1));
+$('#spin5Btn').addEventListener('click', () => csSpin(5));
+$('#csBox').addEventListener('click', () => { if (spinning) rsSkip = true; });
+$('#tierChips').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; AU.tap(); rsSecOpen(b.dataset.sec); });
+$('#secOk').addEventListener('click', () => { AU.tap(); $('#secSheet').hidden = true; });
+$('#secSheet').addEventListener('click', e => { if (e.target.id === 'secSheet') $('#secSheet').hidden = true; });
+$('#persProf').addEventListener('click', () => { AU.tap(); persOpen('col'); });
+$('#rkBtn').addEventListener('click', rkOpen);
+$('#licBtn').addEventListener('click', () => { AU.tap(); $('#licSheet').hidden = false; }); $('#licX').addEventListener('click', () => { $('#licSheet').hidden = true; });
+$('#delAcct').addEventListener('click', () => { AU.tap(); $('#delGo').dataset.n = '0'; $('#delGo').textContent = 'Borrar mi cuenta'; $('#delMsg').textContent = SVC.on ? '' : 'Esta versión no está conectada al servidor.'; $('#delSheet').hidden = false; });
+$('#delX').addEventListener('click', () => { $('#delSheet').hidden = true; });
+$('#delGo').addEventListener('click', async () => {   // V13: borrar la cuenta del servidor (doble confirmación)
+  const b = $('#delGo'), m = $('#delMsg'); AU.tap();
+  if (!SVC.on) { m.textContent = 'Esta versión no está conectada al servidor: no hay cuenta que borrar.'; return; }
+  if (b.dataset.n !== '1') { b.dataset.n = '1'; b.textContent = 'Sí, borrar para siempre'; m.textContent = 'No se puede deshacer. Toca otra vez para confirmar.'; return; }
+  b.disabled = true; m.textContent = 'Borrando…';
+  try { if (!SV.s) await svSession(); await svRpc('dk_delete_me', {}); }
+  catch (e) { b.disabled = false; b.dataset.n = '0'; b.textContent = 'Borrar mi cuenta'; m.textContent = 'No se pudo borrar: revisa tu internet e intenta otra vez.'; return; }
+  try { localStorage.removeItem('dk_sv'); } catch (e) {} SV.s = null; SV.regOk = false; SV.reg = ''; SV.saved = 0;
+  b.disabled = false; b.dataset.n = '0'; b.textContent = 'Listo'; m.textContent = 'Tu cuenta se borró del servidor.';
+  setTimeout(() => { $('#delSheet').hidden = true; try { svAcct(); } catch (e) {} }, 1600);
+@@ 3506 3513 29
+$('#acctG').addEventListener('click', () => { AU.tap(); svGoogle(); });
+$('#gYes').addEventListener('click', () => { AU.tap(); svGoogleLoad(); }); $('#gNo').addEventListener('click', () => { AU.tap(); gPend = null; $('#gSheet').hidden = true; svAcct(); }); $('#rkX').addEventListener('click', () => { AU.tap(); $('#rkSheet').hidden = true; });
+$('#rkSheet').addEventListener('click', e => { if (e.target.id === 'rkSheet') $('#rkSheet').hidden = true; });
+$('#rkTabs').addEventListener('click', e => { const b = e.target.closest('[data-rk]'); if (!b) return; AU.tap(); rkTab = b.dataset.rk; rkRender(); });
+$('#profAv').addEventListener('click', () => { AU.tap(); persOpen('emb'); });
+function lgToggle(id, m) {   // pone o quita un logro de tus 3
+  const l = LGBY[id]; if (!l) return; const ok = logroOk(); col.eq.lg = myLg();
+  if (!ok[id]) { m.textContent = l[1] + ': todavía no lo tienes. Se gana jugando.'; return; }
+  if (col.eq.lg.includes(id)) { col.eq.lg = col.eq.lg.filter(x => x !== id); m.textContent = l[1] + ' quitado.'; }
+  else if (col.eq.lg.length >= LG_MAX) { m.textContent = 'Ya tienes ' + LG_MAX + '. Quita uno para poner ' + l[1] + '.'; return; }
+  else { col.eq.lg.push(id); m.textContent = l[1] + ' puesto. Se ve en tu tarjeta y al entrar a la batalla.'; }
+  saveCol();
+}
+$('#pgProf').addEventListener('click', e => { if (e.target.closest('#profLg button, #profLog [data-lg]')) { AU.tap(); persOpen('lg'); } });
+$('#profRob').addEventListener('click', () => { AU.tap(); persOpen('skn'); });
+$('#persGar').addEventListener('click', () => { AU.tap(); persOpen('skn'); });
+$('#gRobotInfo').addEventListener('click', e => { infoClick(e); });
+$('#persX').addEventListener('click', () => { AU.tap(); $('#persSheet').hidden = true; try { renderProfile(); } catch (e) {} try { renderGarage(); } catch (e) {} });
+$('#persSheet').addEventListener('click', e => { if (e.target.id === 'persSheet') $('#persX').click(); });
+$('#persTabs').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; AU.tap(); persTab = b.dataset.pt; $('#persMsg').textContent = ''; persRender(); });
+$('#persGrid').addEventListener('click', e => {
+  const g = e.target.closest('[data-lg]'); if (g) { AU.tap(); lgToggle(g.dataset.lg, $('#persMsg')); persRender(); return; }
+  const b = e.target.closest('[data-id],[data-none]'); if (!b) return; AU.tap(); const m = $('#persMsg');
+  if (b.dataset.none) { col.eq.sk = col.eq.sk || {}; col.eq.sk[build.robot] = ''; saveCol(); m.textContent = 'Vuelves al aspecto original.'; persRender(); return; }
+  const c = CBY[b.dataset.id];
+  if (col.own[c.id]) { if (c.k === 'skn') { col.eq.sk = col.eq.sk || {}; col.eq.sk[c.robot] = col.eq.sk[c.robot] === c.id ? '' : c.id; m.textContent = col.eq.sk[c.robot] ? 'Skin ' + c.n + ' puesta. En línea tu rival también la ve.' : 'Skin quitada.'; } else { col.eq[c.k] = col.eq[c.k] === c.id ? '' : c.id; m.textContent = col.eq[c.k] ? c.n + ' puesto.' : c.n + ' quitado.'; } saveCol(); setColor(build.robot); persRender(); return; }
+  if (c.hint) { m.textContent = c.n + ': ' + c.hint; return; }
+  if (col.fr >= costF(c)) { pend = c.id; buyOpen(c); return; }
+  m.textContent = c.n + ' cuesta ' + costF(c) + ' fragmentos y tienes ' + col.fr + '.' + (c.r === 'o' ? '' : ' También puede salirte en la ruleta.');
+@@ 3514 3514 10

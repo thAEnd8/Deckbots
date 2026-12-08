@@ -1,0 +1,231 @@
+$('#merList').addEventListener('click', e => { if (infoClick(e)) return; const b = e.target.closest('.mkb'); if (!b || b.disabled) return; const id = b.dataset.id; const np = nuPrice(id); if ((col.nu | 0) < np) return; col.nu -= np; saveCol(); mkt.b.push(id); (mkt.p = mkt.p || {})[id] = priceOf(id); try { localStorage.setItem('duelo-mkt', JSON.stringify(mkt)); } catch (x) {} AU.tap(); applyProgress(); renderMer(); });
+@@ 2546 2547 1
+function defaultBuild() { const u = unlockedIds(levelOf(xp).level), c = u.slice(0, CFG.handSize); let k = c.length - 1; for (const t of ['guard', 'dodge']) if (!c.some(id => CARDS[id].type === t)) { const d = u.find(id => CARDS[id].type === t && !c.includes(id)); if (d) { while (k > 0 && (CARDS[c[k]].type === 'guard' || CARDS[c[k]].type === 'dodge')) k--; c[k--] = d; } } return { robot: 'petreo', cards: c, passives: ['core', 'reflex'] }; }
+@@ 2548 2550 17
+try { const b = JSON.parse(localStorage.getItem('duelo-build')); if (b && !validBuild(b, true)) build = b; } catch (e) {}   // V13: un mazo sin Defensa ni Desvío se conserva; el Garaje pide arreglarlo
+try { if (build.el) build.el = cleanEl(build); } catch (e) {}
+// desde la V12: hasta 5 configuraciones guardadas; la activa es siempre 'build'
+const SETS_N = 5;
+let bsets = { a: 0, s: [] };
+try { const x = JSON.parse(localStorage.getItem('duelo-builds')); if (x && Array.isArray(x.s) && x.a >= 0 && x.a < SETS_N) bsets = x; } catch (e) {}
+while (bsets.s.length < SETS_N) bsets.s.push(null); bsets.s.length = SETS_N;
+try { (bsets.s || []).forEach(b => { if (b && b.el) b.el = cleanEl(b); }); } catch (e) {}   // V12: máximo 2 del mismo elemento en configuraciones viejas
+function saveBuild() { bsets.s[bsets.a] = clone(build); try { localStorage.setItem('duelo-build', JSON.stringify(build)); localStorage.setItem('duelo-builds', JSON.stringify(bsets)); } catch (e) {} }
+function useSet(i) {
+  if (i === bsets.a || i < 0 || i >= SETS_N) return;
+  saveBuild(); bsets.a = i;
+  const b = bsets.s[i]; let note;
+  if (b && !validBuild(b, true)) { build = clone(b); note = 'Configuración ' + (i + 1) + ' cargada.'; }
+  else { note = b ? 'La configuración ' + (i + 1) + ' ya no era válida: empieza como copia de la que tenías.' : 'Configuración ' + (i + 1) + ' nueva: empieza como copia de la que tenías. Lo que cambies se guarda aquí.'; }
+  saveBuild(); return note;
+}
+@@ 2583 2584 1
+  MU.play(v === 'duel' ? (typeof isBoss !== 'undefined' && isBoss && !PVP.on ? 'boss' : 'duel') : 'menu');
+@@ 2604 2605 1
+var gTab = 'mods', gOwn = false;
+@@ 2607 2607 11
+// V13: mazo que el jugador dejó a medias (no cumple la regla) para no perderlo en silencio al salir del Garaje
+var PEND = null;
+const hasT = (b, t) => (b.cards || []).some(id => CARDS[id] && CARDS[id].type === t);
+function garFix() { gTab = 'cards'; goPage('gar'); setTimeout(() => { try { const pg = $('#pgGar'); pg.scrollTop = 0; const q = $('#pgGar .pgin'); if (q) q.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {} }, 350); }
+function renderReq() {
+  const el = $('#gReq'); if (!el || !draft) return; const err = validBuild(draft), d = hasT(draft, 'guard'), v = hasT(draft, 'dodge');
+  const miss = [!d && '1 Defensa', !v && '1 Desvío'].filter(Boolean);
+  el.className = 'greq' + (err ? ' bad' : '');
+  el.innerHTML = '<span class="' + (d ? 'y' : 'n') + '">' + (d ? '✓' : '✗') + ' Defensa</span><span class="' + (v ? 'y' : 'n') + '">' + (v ? '✓' : '✗') + ' Desvío</span>' +
+    (err ? '<b>' + (miss.length && draft.cards.length === CFG.handSize ? 'Te falta ' + miss.join(' y ') + '. Hasta que lo pongas, este mazo no se guarda.' : esc(err)) + '</b>' + (PEND ? '<button class="btn-link" id="gReqBack">Volver a mi mazo guardado</button>' : '') : '');
+}
+@@ 2610 2611 1
+  build = clone(draft); saveBuild();   // desde la V12 se respeta el orden que eligió el jugador
+@@ 2614 2614 1
+  $('#gSets').innerHTML = '<small>Config.</small>' + bsets.s.map((b, i) => '<button class="' + (i === bsets.a ? 'on' : b ? '' : 'empty') + '" data-set="' + i + '" aria-pressed="' + (i === bsets.a) + '" aria-label="Configuración ' + (i + 1) + (b && ROBOTS[b.robot] ? ', ' + ROBOTS[b.robot].name : ', vacía') + '">' + (i + 1) + '<i style="--c:' + (b && ROBOTS[b.robot] ? ROBOTS[b.robot].color : 'transparent') + '"></i></button>').join('');
+@@ 2615 2619 4
+  $('#gRobots').innerHTML = '<div class="gbr">' + infoTile('robot', draft.robot) + '<span class="mini" data-rid="' + draft.robot + '" style="--c:' + ROBOTS[draft.robot].color + ';' + skinVars(mySkin(draft.robot)) + '">' + robotSVG(draft.robot, draft.mods, mySkin(draft.robot)) + '</span></div>'; rigIn($('#gRobots'));
+  $('#gPick').innerHTML = '<div class="gpl">Elige tu robot · ' + ROBOT_IDS.filter(robotOpen).length + ' de ' + ROBOT_IDS.length + ' disponibles</div><div class="gsw" role="radiogroup" aria-label="Robot">' + ROBOT_IDS.map(id => {
+    const r = ROBOTS[id], on = draft.robot === id, open = robotOpen(id);
+    return '<button class="pk' + (on ? ' on' : '') + (open ? '' : ' lk') + '" role="radio" data-robot="' + id + '" aria-checked="' + on + '" aria-label="' + r.name + (open ? '' : ', se abre en el nivel ' + r.lv) + '" style="--c:' + r.color + '"><span class="mini" style="--c:' + r.color + '">' + robotSVG(id) + '</span><b>' + r.name + '</b><small>' + (open ? r.short : '🔒 Nivel ' + r.lv) + '</small></button>';
+@@ 2621 2622 2
+    const tr = String(r.text).replace(/^\d+ de vida y \d+ de energía\.\s*/, '').replace(/^[A-ZÁÉÍÓÚ][a-záéíóú]+:\s*/, ''), trn = { adapt: 'Adaptable', tough: 'Endurecer', light: 'Ligereza', heal: 'Curación', cut: 'Cortes', steal: 'Robo de energía' }[r.trait] || r.short;
+    $('#gRobotInfo').innerHTML = '<div class="rbn"><b>' + r.name + '</b><small>' + r.short + '</small>' + infoTile('robot', draft.robot) + '</div><div class="lbl"><span>Vida</span><b>' + r.hp + '</b></div><div class="hbar"><i style="width:' + Math.round(r.hp / 1.8) + '%"></i></div><div class="lbl"><span>Energía inicial</span><b>' + r.en + ' / ' + CFG.maxEnergy + '</b></div><div class="eslots">' + Array.from({ length: CFG.maxEnergy }, (_, i) => '<u class="' + (i < r.en ? 'f' : '') + '">' + (i + 1) + '</u>').join('') + '</div>'; $('#gTrait').innerHTML = '<b>Rasgo · ' + trn + '</b>' + esc(tr.charAt(0).toUpperCase() + tr.slice(1)); }
+@@ 2623 2624 5
+    return '<button class="hs r-' + c.r + '" style="--t:' + TCOL[c.type] + '" data-card="' + id + '" aria-label="Quitar ' + c.name + '"><span class="cost">' + c.cost + '</span>' + (draft.el && draft.el[id] ? eIco(draft.el[id], 'onc') : '') + cardFace2(c) + '</button>'; }).join('');
+  { const cs = draft.cards.filter(Boolean).map(id => CARDS[id]), avg = cs.length ? cs.reduce((a, c) => a + c.cost, 0) / cs.length : 0;   // barra de tipos y costo promedio
+    const seg = ['attack', 'guard', 'dodge', 'skill'].map(t => { const n = cs.filter(c => c.type === t).length; return n ? '<i style="flex:' + n + ';background:' + TCOL[t] + '"></i>' : ''; }).join('');
+    let el = $('#gAvg'); if (!el) { el = document.createElement('div'); el.id = 'gAvg'; el.className = 'gavg'; $('#gHand').after(el); }
+    el.innerHTML = '<span class="tb">' + seg + '</span><b>' + avg.toFixed(1) + '</b><small>costo promedio</small>'; }
+@@ 2632 2634 2
+    return '<button style="--t:' + TCOL[c.type] + '" class="ctile r-' + c.r + (on ? ' on' : '') + (full ? ' full' : '') + (lock ? ' locked' : '') + '" data-card="' + id + '" aria-pressed="' + on + '" aria-label="' + c.name + ', ' + TYPE_NAME[c.type] + '">' +
+      '<span class="cost">' + c.cost + '</span>' + infoTile('card', id) + cardFace2(c) + (lock ? '<em class="tagl">Nivel ' + cardLevel(id) + '</em>' : on ? '<em class="tagl in">En mano</em>' : '') + '</button>';
+@@ 2640 2641 1
+    const slot = (id, lab, lock) => '<div data-ms="' + (lab === 'Especial' ? 'spec' : 'uni') + '" role="button" class="mslot' + (id ? ' f' : '') + (lock ? ' lk' : '') + '"><small>' + lab + '</small><b>' + (lock ? 'Nivel 20' : id ? MODS[id].name : 'Libre') + '</b></div>';
+@@ 2642 2643 1
+    $('#gMods').innerHTML = MOD_IDS.filter(id => (!MODS[id].robot || MODS[id].robot === draft.robot) && (!gOwn || ow[id]) && (gMslot !== 'spec' || MODS[id].part === 'spec') && (gMslot !== 'uni' || MODS[id].part !== 'spec')).map(id => {
+@@ 2645 2646 1
+      return '<button class="ptile mt r-' + m.r + (on ? ' on' : '') + (have ? '' : ' lock') + '" data-mod="' + id + '" aria-pressed="' + on + '"><b>' + m.name + '</b><em>' + PN[m.part] + (have && lv > 1 ? ' · Nv ' + lv : '') + '</em><small>+ ' + m.pro + '</small><small class="con">' + (m.costHp ? '−' + m.costHp + ' vida' : (m.costEn | 0) + ' energía') + '</small>' + (have ? '' : '<span class="lkt">Ruleta</span>') + '</button>';
+@@ 2652 2653 2
+    if (gTab === 'pass') gTab = 'el';   // V12: Elementos y pasivas van juntos
+    const T = [['mods', 'Robot'], ['cards', 'Cartas'], ['el', 'Elementos y pasivas']];
+@@ 2654 2655 5
+    $('#sCards').hidden = gTab !== 'cards'; $('#sMods').hidden = gTab !== 'mods'; $('#pgGar .ghero').hidden = gTab !== 'mods'; $('#gOwnBar').hidden = gTab === 'mods'; $('#gHandSec').hidden = gTab !== 'cards'; $('#sPass').hidden = gTab !== 'el'; $('#sEl').hidden = gTab !== 'el';
+    if (gTab === 'mods') { const ms = (draft.mods || []).filter(i => MODS[i]), PN = { head: 'Cabeza', body: 'Cuerpo', legs: 'Piernas', spec: 'Especial' }, POS = { head: 'p-head', body: 'p-body', legs: 'p-legs', spec: 'p-spec' };   // robot grande con los módulos señalados
+      $('#gRobFig').innerHTML = '<span class="mini grf" data-rid="' + draft.robot + '" style="--c:' + ROBOTS[draft.robot].color + ';' + skinVars(mySkin(draft.robot)) + '">' + robotSVG(draft.robot, ms, mySkin(draft.robot)) + '</span>' +
+        ['head', 'body', 'legs', 'spec'].map(pt => { const id = ms.find(i => MODS[i].part === pt); return '<span class="callout ' + POS[pt] + (id ? ' on' : '') + '"><i>' + MGLY[pt] + '</i><span><small>' + PN[pt] + '</small><b>' + (id ? MODS[id].name : 'Libre') + '</b></span></span>'; }).join('');
+      rigIn($('#gRobFig')); }
+@@ 2668 2669 1
+  $('#gPlay').disabled = !!err; if (!err) PEND = null; renderReq();
+@@ 2671 2671 1
+$('#gSets').addEventListener('click', e => { const t = e.target.closest('[data-set]'); if (!t) return; if (draft) commitDraft(); const n = useSet(+t.dataset.set); if (!n) return; AU.tap(); draft = clone(build); focusCard = null; garageNote = n; renderGarage(); });
+@@ 2674 2674 1
+  if (!robotOpen(t.dataset.robot)) { AU.tap(); const r = ROBOTS[t.dataset.robot]; garageNote = r.name + ' se abre en el nivel ' + r.lv + '. ' + r.text; renderGarage(); return; }
+@@ 2680 2681 2
+document.addEventListener('click', e => { if (e.target.closest('#gReqBack')) { AU.tap(); PEND = null; draft = clone(build); renderGarage(); } });
+$('#gTabs').addEventListener('click', e => { const t = e.target.closest('[data-gt]'); if (!t) return; AU.tap(); gTab = t.dataset.gt; if (gTab !== 'el' && tutKey === TUT_KEYS.tip_el && !$('#tut').hidden) { tutKey = null; tipPage = null; tutEnd(); } renderGarage(); if (gTab === 'mods') setTimeout(() => runTut(TUT_MODS, 'mods'), 200); if (gTab === 'el') tipFor('el'); });
+@@ 2695 2696 34
+$('#gCards').addEventListener('click', onCardTap); $('#gHand').addEventListener('click', e => { if (hdDrag.skip) { hdDrag.skip = false; e.preventDefault(); return; } onCardTap(e); });
+// ---- ordenar la mano: mantener presionada una carta y arrastrarla a otro lugar ----
+const hdDrag = { t: 0, on: false, from: -1, el: null, x0: 0, y0: 0, skip: false };
+$('#gHand').addEventListener('pointerdown', e => {
+  const t = e.target.closest('.hs[data-card]'); if (!t || e.target.closest('.info')) return;
+  hdDrag.from = draft.cards.indexOf(t.dataset.card); hdDrag.el = t; hdDrag.x0 = e.clientX; hdDrag.y0 = e.clientY;
+  clearTimeout(hdDrag.t);
+  hdDrag.t = setTimeout(() => { hdDrag.rects = [...$('#gHand').children].map(x => x.getBoundingClientRect()); hdDrag.on = true; t.classList.add('drag'); $('#gHand').classList.add('dragging'); buzz(15); try { t.setPointerCapture(e.pointerId); } catch (x) {} }, 320);
+});
+$('#gHand').addEventListener('pointermove', e => {
+  if (!hdDrag.on) { if (hdDrag.el && Math.hypot(e.clientX - hdDrag.x0, e.clientY - hdDrag.y0) > 10) { clearTimeout(hdDrag.t); hdDrag.el = null; } return; }
+  e.preventDefault();
+  hdDrag.el.style.transform = 'translate(' + (e.clientX - hdDrag.x0) + 'px,' + Math.min(0, e.clientY - hdDrag.y0) / 3 + 'px) scale(1.08) rotate(-3deg)';
+  const slots = [...$('#gHand').children]; let to = slots.length - 1;
+  for (let i = 0; i < slots.length; i++) { const r = hdDrag.rects[i]; if (e.clientX < r.right + 3) { to = i; break; } }   // la carta toma el lugar de la que está bajo el dedo
+  slots.forEach((s2, i) => s2.classList.toggle('dropto', i === to && i !== hdDrag.from));
+  hdDrag.to = Math.min(to, draft.cards.length - 1);
+});
+const hdEnd = () => {
+  clearTimeout(hdDrag.t);
+  if (hdDrag.on) {
+    hdDrag.on = false; hdDrag.skip = true; $('#gHand').classList.remove('dragging');
+    const from = hdDrag.from, to = hdDrag.to;
+    if (from >= 0 && to != null && to >= 0 && to !== from) { const [id] = draft.cards.splice(from, 1); draft.cards.splice(to, 0, id); AU.tap(); commitDraft(); garageNote = 'Orden guardado: así salen tus cartas en el duelo.'; renderGarage(); }
+    else renderGarage();
+    setTimeout(() => { hdDrag.skip = false; }, 400);
+  }
+  hdDrag.el = null; hdDrag.to = null;
+};
+$('#gHand').addEventListener('pointerup', hdEnd); $('#gHand').addEventListener('pointercancel', hdEnd);
+var gMslot = null;
+$('#gModSlots').addEventListener('click', e => { const b = e.target.closest('[data-ms]'); if (!b || b.classList.contains('lk')) return; AU.tap(); gMslot = b.dataset.ms; $('#modT').textContent = gMslot === 'spec' ? 'Módulo especial de ' + ROBOTS[draft.robot].name : 'Módulos universales'; $('#modS').textContent = gMslot === 'spec' ? 'Solo lo puede usar este robot.' : 'Toca uno para ponerlo o quitarlo. Un solo módulo por parte (cabeza, cuerpo o piernas).'; renderGarage(); $('#modSheet').hidden = false; });
+$('#modX').addEventListener('click', () => { AU.tap(); $('#modSheet').hidden = true; gMslot = null; renderGarage(); });
+$('#modSheet').addEventListener('click', e => { if (e.target.id === 'modSheet') $('#modX').click(); });
+@@ 2733 2733 1
+function fighterSkin(side, f) { return side === 'you' ? (PVP.on || !GUIDE.on ? mySkin(f.robot) : '') : (PVP.on && PVP.opp && PVP.opp.av && PVP.opp.av.s && CBY[PVP.opp.av.s] && CBY[PVP.opp.av.s].robot === f.robot ? PVP.opp.av.s : !PVP.on && f.sk && CBY[f.sk] && CBY[f.sk].robot === f.robot ? f.sk : ''); }
+@@ 2734 2736 2
+  const sk = fighterSkin(side, f);
+  return '<div class="rob" data-rid="' + f.robot + '" id="' + side + '-rob"' + (sk ? ' style="' + skinVars(sk) + '"' : '') + '>' + robotSVG(f.robot, (f.mods || []).filter(i => MODS[i]), sk) + '<div class="shield"></div><div class="burst"></div></div>';
+@@ 2743 2744 1
+  $('#modRow').innerHTML = ms.map(id => { const why = modWhy(G, 'you', id); return '<button class="modb' + (why ? ' off' : ' rdy') + '" data-md="' + id + '" ' + (why && why !== 'Poca vida' && why !== 'Poca energía' ? 'disabled' : '') + '><i class="mgl">' + MGLY[MODS[id].part] + '</i><b>' + MODS[id].name + '</b><small>' + (why === 'Ya usada' ? 'Usada' : MODS[id].pro) + '</small></button>'; }).join('');
+@@ 2750 2752 0
+@@ 2753 2754 10
+  if (PVP.on) {
+    const k = PVP.round + ':' + G.turn;
+    if (PVP.h0k !== k) { PVP.h0k = k; PVP.h0 = pvpDigest(); }   // estado antes de los módulos: es el que compara el rival
+    if (MOD_LATE.includes(id)) { G.pend = G.pend || { you: [], foe: [] }; G.pend.you.push(id); m = MODS[id].name + ': se activa al revelar las cartas.'; }
+    else useMod(G, 'you', id, G.you.rng);
+    if (id === 'm_visor') { PVP.visor = G.turn; m = pvpVisorMsg() || 'Visor: verás la carta del rival en cuanto la elija.'; }
+  } else {
+    useMod(G, 'you', id);
+    if (id === 'm_visor') { G.foePre = botPick(G.foe, G.hist, Math.random, diff, G.you); m = 'Visor: el rival jugará ' + G.foePre.name + '.'; }
+  }
+@@ 2758 2759 2
+  clearArm();
+  handSig = G.you.hand.map(c => c.id).join() + (G.you.wind ? '|w' : '') + (G.you.mag ? '|m' : '');
+@@ 2760 2761 1
+    '<button class="card r-' + (c.r || 'g') + (G.you.el && G.you.el[c.id] ? ' hasel' : '') + '" data-i="' + i + '" data-t="' + c.type + '" style="--t:' + TCOL[c.type] + ';--i:' + i + (G.you.el && G.you.el[c.id] ? ';--ec:' + ELEMS[G.you.el[c.id]].c : '') + '" aria-label="' + c.name + ', ' + TYPE_NAME[c.type] + ', cuesta ' + cst(G.you, c) + (G.you.el && G.you.el[c.id] ? ', ' + ELEMS[G.you.el[c.id]].n : '') + '"><span class="cost' + (cst(G.you, c) < c.cost ? ' cheap' : cst(G.you, c) > c.cost ? ' dear' : '') + '">' + cst(G.you, c) + '</span>' + (G.you.el && G.you.el[c.id] ? eIco(G.you.el[c.id], 'onc') : '') + cardFace2(c) + '<em class="cbt" hidden></em></button>').join('');
+@@ 2769 2769 3
+    if (f.wind) t.push(eIco('viento') + '<b>−1</b>');
+    if (f.mag) t.push(eIco('iman') + '<b>+1</b>');
+    if (f.cuts > 0) t.push('<span class="cutx">✕</span><b>' + f.cuts + '</b>');
+@@ 2776 2777 1
+  if (G.you.hand.map(c => c.id).join() + (G.you.wind ? '|w' : '') + (G.you.mag ? '|m' : '') !== handSig) drawHand();
+@@ 2796 2797 1
+  $$('.card').forEach((c, i) => c.classList.toggle('poor', !can(G.you, G.you.hand[i])));
+@@ 2801 2802 1
+      eb.innerHTML = evIco(id) + '<b>' + (up ? '!' : G.ev.left) + '</b>';
+@@ 2809 2810 1
+  ob.textContent = ready ? 'Sobrecarga lista: −' + CFG.overDmg + ' + carga' : 'Sobrecarga: ' + G.you.sc + '/' + overNeed(G.you) + ' de racha';
+@@ 2818 2819 1
+const face = c => { if (c.type === 'over') return icon(c.type) + '<b>' + c.name + '</b>'; const v = bigOf(c); return '<span class="fi" style="--t:' + TCOL[c.type] + '">' + icon(c.type) + '</span><span class="fnum' + (v.w ? ' wd' : '') + '" style="color:' + TCOL[c.type] + '">' + v.n + '</span><b>' + c.name + '</b>'; };
+@@ 2888 2890 2
+  if (pc.type === 'over' && bc.type === 'dodge') return 'El rival desvía tu Sobrecarga: aun así le quitas ' + CFG.overMin + ' y te quedan ' + CFG.overKeep + ' de racha.';
+  if (bc.type === 'over' && pc.type === 'dodge') return 'Desvías su Sobrecarga: solo te quita ' + CFG.overMin + '.';
+@@ 2898 2899 1
+  'over|dodge': ['dodge', 'reduce a 20'], 'over|guard': ['guard', 'frena parte de']
+@@ 2928 2928 9
+function chargeTaps(full) {   // Sobrecarga: toca rápido para cargar; el número tiene tope, la animación sigue creciendo
+  return new Promise(res => {
+    const ov = $('#chgOv'), n = $('#chgN'), ring = $('#chgRing'), per = PVP.on ? CFG.chgNetTap : CFG.chgTap, max = PVP.on ? CFG.chgNetMax : CFG.chgMax;
+    let k = 0; n.textContent = '+0'; ring.style.setProperty('--k', 0); ov.hidden = false; ov.classList.remove('done'); void ov.offsetWidth; ov.classList.add('run');
+    const tap = e => { e.preventDefault(); k++; n.textContent = '+' + Math.min(max, k * per); ring.style.setProperty('--k', Math.min(1.6, k / full)); ring.classList.remove('hit'); void ring.offsetWidth; ring.classList.add('hit'); if (k <= full) buzz(8); AU.tap(); if (k === full) ov.classList.add('done'); };
+    ov.addEventListener('pointerdown', tap);
+    setTimeout(() => { ov.removeEventListener('pointerdown', tap); ov.classList.remove('run'); ov.hidden = true; res(k); }, 1700);
+  });
+}
+@@ 2929 2929 2
+let skipNow = null;   // V12: tocar la pantalla después del choque salta la pausa y pasa al siguiente turno
+async function waitSkip(ms, tok) { await new Promise(res => { const t = setTimeout(res, ms * (window.__fast || 1)); skipNow = () => { clearTimeout(t); res(); }; setTimeout(() => { if (skipNow) document.getElementById('duelView').addEventListener('pointerdown', () => skipNow && skipNow(), { once: true }); }, 250); }); skipNow = null; return tok === duelToken; }
+@@ 2939 2946 15
+  const bu = (isBoss || HXBOT) && !PVP.on && !GUIDE.on ? bossUse(G) : [];
+  if (bu.length) { $('#msg').textContent = '¡El jefe usó ' + bu.map(i => MODS[i].name).join(' y ') + '!'; render(); }
+  let bc, taps = 0;
+  if (card.type === 'over' && !GUIDE.on) { taps = await chargeTaps(PVP.on ? CFG.chgNetMax / CFG.chgNetTap : CFG.chgMax / CFG.chgTap); if (tok !== duelToken) return; }
+  if (PVP.on) { bc = await pvpExchange(card, taps); if (!bc || tok !== duelToken) return; }
+  else { bc = GUIDE.on ? guideFoe() : G.foePre || botPick(G.foe, G.hist, Math.random, HXBOT ? 'hexx' : diff, G.you); G.foePre = null; }
+  const tn = G.turn, mt = G.mt && G.mt.turn === tn ? G.mt : { you: [], foe: [] };
+  const yE = card.type !== 'over' && G.you.el && G.you.el[card.id] || '', fE = bc.type !== 'over' && G.foe.el && G.foe.el[bc.id] || '';
+  G.you.chg = card.type === 'over' ? (PVP.on ? Math.min(CFG.chgNetMax, taps * CFG.chgNetTap) : Math.min(CFG.chgMax, taps * CFG.chgTap)) : 0;
+  G.foe.chg = bc.type === 'over' ? (PVP.on ? Math.min(CFG.chgNetMax, (PVP.picks[tn] && PVP.picks[tn].q | 0) * CFG.chgNetTap) : GUIDE.on ? 0 : CFG.chgBot[HXBOT || isBoss ? 'normal' : diff] || 0) : 0;
+  const r = applyTurn(G, card, bc);
+  { const ms = G.ms = G.ms || {}; if (card.type === 'dodge' && r.tagYou === 'dodged') ms.dod = (ms.dod | 0) + 1; if (card.type === 'guard' && r.tagYou === 'blocked') ms.blk = (ms.blk | 0) + 1; if (card.type === 'over') ms.ov = (ms.ov | 0) + 1; if (r.cbYou) ms.cmb = (ms.cmb | 0) + 1; if (r.elYou && r.elYou !== 'fuegox') ms.el = (ms.el | 0) + 1; if (r.toFoe >= 30) ms.big = 1; ms.mod = (ms.mod | 0) + (mt.you ? mt.you.length : 0); }   // para las misiones
+  try { const st = col.stats = col.stats || {}; if (card.type === 'over' && r.toFoe > 0) st.over = (st.over | 0) + 1; if (r.toFoe > (st.maxHit | 0)) st.maxHit = r.toFoe; } catch (e) {}   // récords del perfil
+  G.you.chg = G.foe.chg = 0;
+  (G.log = G.log || []).push({ t: tn, y: card.name, f: bc.name, dy: r.toFoe, df: r.toYou, ye: yE, fe: fE, ym: mt.you.slice(), fm: mt.foe.slice(), ev: G.ev && G.ev.id !== G.evNew ? EVENTS[G.ev.id].name : '' });
+@@ 2949 2950 2
+  setSlot($('#slotYou'), 'back mine', '?');   // las dos cartas boca abajo, luego se voltean y chocan
+  if (!(await wait(200, tok))) return;
+@@ 2953 2954 3
+  if (!(await wait(290, tok))) return;
+  for (const el of [$('#slotYou'), $('#slotFoe')]) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  if (!(await wait(130, tok))) return;
+@@ 2959 2960 1
+  if (!(await wait(380, tok))) return;
+@@ 2971 2974 3
+  { const EN = { fuegox: '¡No se quema!', fuego: '¡Quemado!', hielo: '¡Congelado!', veneno: '¡Envenenado!', energia: '+1 racha', acero: '¡Coraza!', rayo: '−2 energía', agua: '+4 vida', viento: 'Siguiente −1', iman: 'Siguiente +1', luz: '¡Limpio!' }, SELF = ['energia', 'acero', 'agua', 'viento', 'luz'];
+    if (r.elYou) floatTxt(SELF.includes(r.elYou) ? 'you' : 'foe', EN[r.elYou], 'el', 0, 250);
+    if (r.elFoe) floatTxt(SELF.includes(r.elFoe) ? 'foe' : 'you', EN[r.elFoe], 'el', 0, 250);
+@@ 2975 2975 3
+    { const TR = { adapta: ['+1 energía', 0], duro: ['¡Endurece!', 0], ligero: ['+1 energía', 0], cura: ['+7 vida', 0], corte: ['¡Corte!', 1], cortes: ['¡Cortes liberados!', 1], robo: ['−1 energía', 1] };   // rasgos de Ópalo, Obsidiana y Rodonita
+      if (r.trYou && TR[r.trYou]) floatTxt(TR[r.trYou][1] ? 'foe' : 'you', TR[r.trYou][0], 'el', 0, 420);
+      if (r.trFoe && TR[r.trFoe]) floatTxt(TR[r.trFoe][1] ? 'you' : 'foe', TR[r.trFoe][0], 'el', 0, 420); }
+@@ 2981 2981 1
+  if (G.you.boost) floatTxt('you', '¡Empuje: 3 de energía!', 'nrg', 0, 700);
+@@ 3008 3009 1
+  if (!(await waitSkip(fatal ? 2000 : 1050, tok))) return;
+@@ 3020 3021 1
+  xp += gain; saveXp(); try { nuSync(); } catch (e) {}
+@@ 3026 3027 1
+  saveBuild();
+@@ 3028 3029 29
+  return '<b>¡Nivel ' + after.level + '!</b>' + (news.length ? '<div class="lvc">' + news.map(n => '<span>' + n + '</span>').join('') + '</div><small>Carta' + (news.length > 1 ? 's' : '') + ' nueva' + (news.length > 1 ? 's' : '') + '</small>' : '') + '<small>+20 Núcleos para mejoras · ' + (after.level >= MAX_LEVEL ? 'tu núcleo ahora es plateado' : 'tu núcleo se oscurece un tono') + '</small>';
+}
+const econSnap = () => ({ xp: xp, tk: col.tk | 0, fr: col.fr | 0, nu: col.nu | 0, p: HX.p | 0, rem: (HX.rem || []).filter(Boolean).length, ac: ((col.inv || {}).ac1 | 0) + 2 * ((col.inv || {}).ac2 | 0) });
+function endPrizes(s0) {   // premios del duelo como fichas con dibujo
+  const s1 = econSnap(), m = $('#hxMoney'), ico = id => (m.querySelector('#' + id + ' svg') || {}).outerHTML || '';
+  const XPI = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8l3 4-3 4h2l2-2.6 2 2.6h2l-3-4 3-4h-2l-2 2.6L10 8z"/></svg>';
+  const RMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path class="t" d="M12 6l4 3v6l-4 3-4-3V9z"/></svg>';
+  const ACI = '<svg viewBox="0 0 24 24" aria-hidden="true">' + RICO.ac + '</svg>';   // V13: Acelerador (boost de horas para remanentes)
+  const T = [['xp', s1.xp - s0.xp, 'XP', XPI], ['pu', s1.p - s0.p, 'Pulso', ico('hxPulse')], ['nu', s1.nu - s0.nu, 'Núcleos', ico('hxNu')], ['tk', s1.tk - s0.tk, 'Tickets', ico('hxTk')], ['fr', s1.fr - s0.fr, 'Fragmentos', ico('hxFr')], ['rm', s1.rem - s0.rem, 'Remanente', RMI], ['ac', (s1.ac | 0) - (s0.ac | 0), 'Acelerador', ACI]];
+  const h = T.filter(t => t[1]).map((t, i) => '<span class="mc ' + t[0] + (t[1] < 0 ? ' neg' : '') + '" style="animation-delay:' + (i * 0.12 + 0.2) + 's">' + t[3] + '<b>' + (t[1] > 0 ? '+' : '−') + Math.abs(t[1]) + (t[0] === 'ac' ? ' h' : '') + '</b><small>' + t[2] + '</small></span>').join('');
+  const el = $('#endPrz'); el.innerHTML = h; el.hidden = !h;
+}
+function statWin(res) { try { const st = col.stats = col.stats || {}; st.ws = res === 'win' ? (st.ws | 0) + 1 : 0; st.bws = Math.max(st.bws | 0, st.ws); saveCol(); } catch (e) {} }
+var MISNOTE = '';
+// V12: Aceleradores de remanente. Ganar en el Hexx da uno de 2 h; ganar en Entrenar (Normal o Difícil) da uno de 1 h.
+const ACC_MAX = 10;

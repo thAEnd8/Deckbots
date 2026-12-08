@@ -1,0 +1,276 @@
+$('#profInv').addEventListener('click', e => { if (e.target.closest('#toolOpen')) { AU.tap(); toolsOpen(); } });
+$('#toolX').addEventListener('click', () => { AU.tap(); $('#toolSheet').hidden = true; });
+$('#toolSheet').addEventListener('click', e => {
+  if (e.target.id === 'toolSheet') { $('#toolSheet').hidden = true; return; }
+  const el = e.target.closest('[data-el]'); if (el) { AU.tap(); const k = el.dataset.el, has = (col.inv.cr || {})[k] > 0; $('#toolElTxt').innerHTML = '<b style="color:' + ELEMS[k].c + '">' + ELEMS[k].n + '</b>: ' + ELEMS[k].t + (has ? '' : ' <i>Aún no lo tienes: sale en la ruleta (sección Azul).</i>'); return; }
+  const g = e.target.closest('[data-go2]'); if (!g) return; AU.tap(); $('#toolSheet').hidden = true; $('#persSheet').hidden = true;
+  if (g.dataset.go2 === 'gar-el') { gTab = 'el'; goPage('gar'); try { renderGarage(); } catch (x) {} } else goPage('home');
+});
+$('#claimBtn').addEventListener('click', () => { AU.tap(); claimAll(); });
+$('#misList').addEventListener('click', e => { const b = e.target.closest('[data-rr]'); if (!b) return; AU.tap(); misReroll(+b.dataset.rr); });
+@@ 3523 3524 1
+  return '<div class="mis ' + cls + (done ? ' done' : '') + '"><div class="mhx mck">' + (done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>' : '') + '</div><div class="mbd"><div class="mhd"><b>' + name + '</b>' + (done ? '<span class="lista">★ LISTA</span>' : '') + '</div><small>' + extra + '</small><div class="mtrack"><i style="width:' + p + '%"></i>' + (marks || '') + '</div><div class="mrw"><span>' + txt + '</span><em>' + rw + '</em></div></div></div>';
+@@ 3525 3525 40
+// ===== V12: misiones diarias (3 al día), semanal y fijas =====
+const DMIS = {
+  win2:  { n: 'Gana 2 duelos', need: 2 },            play4: { n: 'Juega 4 duelos', need: 4 },
+  dod5:  { n: 'Acierta 5 Desvíos', need: 5 },        blk5:  { n: 'Frena 5 Ataques con Defensa', need: 5 },
+  ov2:   { n: 'Lanza 2 Sobrecargas', need: 2 },       cmb3:  { n: 'Haz 3 combos', need: 3 },
+  hexx2: { n: 'Juega 2 duelos en el Hexx', need: 2 }, hard1: { n: 'Gana 1 duelo en Difícil', need: 1 },
+  mods3: { n: 'Usa 3 módulos', need: 3 },             dmg200:{ n: 'Haz 200 de daño', need: 200 },
+  big30: { n: 'Pega un golpe de 30 o más', need: 1 }, el6:   { n: 'Activa 6 cristales', need: 6 },
+  rob2:  { n: 'Gana con 2 robots distintos', need: 2 }, nov: { n: 'Gana sin usar la Sobrecarga', need: 1 },
+  hp50:  { n: 'Gana con más de 50 de vida', need: 1 }
+};
+const WMIS = { win15: { n: 'Gana 15 duelos esta semana', need: 15 }, play25: { n: 'Juega 25 duelos esta semana', need: 25 }, ov12: { n: 'Lanza 12 Sobrecargas esta semana', need: 12 }, dod30: { n: 'Acierta 30 Desvíos esta semana', need: 30 } };
+function weekKey() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toLocaleDateString('en-CA'); }
+function seedR(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function misState() {
+  const t = today(), wk = weekKey();
+  if (!col.dm || col.dm.d !== t) { const r = seedR('dm' + t), ids = Object.keys(DMIS), pick = []; while (pick.length < 3) { const id = ids[Math.floor(r() * ids.length)]; if (!pick.includes(id)) pick.push(id); } col.dm = { d: t, l: pick.map(id => ({ id, v: 0 })), rr: 0, bo: 0, rw: [] }; }
+  if (!col.wm || col.wm.w !== wk) { const ids = Object.keys(WMIS), id = ids[Math.floor(seedR('wm' + wk)() * ids.length)]; col.wm = { w: wk, id, v: 0, ok: 0 }; }
+  return { dm: col.dm, wm: col.wm };
+}
+function misDuel(mode, res, g) {   // se llama al terminar cada duelo (bots, Hexx y en línea)
+  if (!col || !g) return '';
+  const { dm, wm } = misState(), ms = g.ms || {}, win = res === 'win', you = g.you || {};
+  const inc = { win2: win ? 1 : 0, play4: 1, dod5: ms.dod | 0, blk5: ms.blk | 0, ov2: ms.ov | 0, cmb3: ms.cmb | 0, hexx2: mode === 'hexx' ? 1 : 0, hard1: mode === 'hard' && win ? 1 : 0, mods3: ms.mod | 0, dmg200: g.dealt | 0, big30: ms.big ? 1 : 0, el6: ms.el | 0, rob2: 0, nov: win && !ms.ov ? 1 : 0, hp50: win && you.hp > 50 ? 1 : 0 };
+  if (win && you.robot && !dm.rw.includes(you.robot)) { dm.rw.push(you.robot); inc.rob2 = 1; }
+  const done = []; const p = pendOf();
+  dm.l.forEach(m => { const D = DMIS[m.id]; if (m.v >= D.need) return; m.v = Math.min(D.need, m.v + (inc[m.id] | 0)); if (m.v >= D.need) { p.tk = (p.tk | 0) + 1; done.push(D.n); } });
+  if (!dm.bo && dm.l.every(m => m.v >= DMIS[m.id].need)) { dm.bo = 1; p.tk++; done.push('las 3 del día'); }
+  const W = WMIS[wm.id], winc = { win15: win ? 1 : 0, play25: 1, ov12: ms.ov | 0, dod30: ms.dod | 0 }[wm.id] | 0;
+  if (!wm.ok) { wm.v = Math.min(W.need, wm.v + winc); if (wm.v >= W.need) { wm.ok = 1; p.tk += 3; p.fr = (p.fr | 0) + 20; done.push('la semanal'); } }
+  saveCol(); updateBadge();
+  return done.length ? ' · Misión cumplida: ' + done.join(', ') + ' (reclama en la Tienda)' : '';
+}
+function misReroll(i) { const { dm } = misState(); if (dm.rr || !dm.l[i] || dm.l[i].v >= DMIS[dm.l[i].id].need) return; const ids = Object.keys(DMIS).filter(id => !dm.l.some(m => m.id === id)); dm.l[i] = { id: ids[Math.floor(Math.random() * ids.length)], v: 0 }; dm.rr = 1; saveCol(); renderMis(); }
+const TKI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V4H3z" fill="#ffd34a"/></svg>';
+function misRow(name, v, need, rw, done, extra, cls) {
+  const p = Math.min(100, Math.round(v / need * 100));
+  return '<div class="mrow' + (done ? ' ok' : '') + (cls ? ' ' + cls : '') + '"><i class="mchk">' + (done ? '<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>' : '') + '</i><div class="mmid"><b>' + name + (need > 1 ? ' · <span>' + Math.min(v, need) + '/' + need + '</span>' : '') + '</b><u><s style="width:' + p + '%"></s></u>' + (extra || '') + '</div><em>' + rw + '</em></div>';
+}
+function hoursLeft() { const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); return Math.max(1, Math.round((m - n) / 36e5)); }
+@@ 3526 3531 5
+  checkAuto(); const { dm, wm } = misState(); saveCol();
+  { const n = pendN(), b = $('#claimBtn'); if (b) { b.hidden = !n; b.innerHTML = '<b>RECLAMAR TODO</b><small>' + n + ' recompensa' + (n > 1 ? 's' : '') + ' esperando</small>'; } }
+  $('#misTop').innerHTML = ''; $('#misTop').hidden = true;
+  const st = starsOf(xp), W = WMIS[wm.id], dleft = 7 - ((new Date().getDay() + 6) % 7);
+  const g = (id, name, v, m) => misRow(name, v, m, col.own[id] || pendOf().cos.includes(id) ? 'Conseguido' : 'Cosmético dorado', v >= m, '', 'gold');
+@@ 3532 3538 12
+    '<div class="mhead"><span>Misiones de hoy</span><small>se renuevan en ' + hoursLeft() + ' h</small></div>' +
+    dm.l.map((m, i) => { const D = DMIS[m.id], ok = m.v >= D.need; return misRow(D.n, m.v, D.need, TKI + ' 1', ok, !ok && !dm.rr ? '<button class="mrr" data-rr="' + i + '">Cambiar esta misión</button>' : ''); }).join('') +
+    misRow('Completa las 3 de hoy', dm.l.filter(m => m.v >= DMIS[m.id].need).length, 3, TKI + ' +1', !!dm.bo, '', 'bonus') +
+    '<div class="mhead"><span>Misión de la semana</span><small>termina en ' + dleft + ' día' + (dleft > 1 ? 's' : '') + '</small></div>' +
+    misRow(W.n, wm.v, W.need, TKI + ' 3 · ◆ 20', !!wm.ok, '', 'week') +
+    '<div class="mhead"><span>Misiones fijas</span><small>no se reinician</small></div>' +
+    g('au_petreo', 'Gana 25 en Difícil con Pétreo', col.w.petreo | 0, 25) +
+    g('au_granito', 'Gana 15 en Difícil con Granito', col.w.granito | 0, 15) +
+    g('au_cuarzo', 'Gana 10 en Difícil con Cuarzo y menos de 20 de vida', col.cq | 0, 10) +
+    g('au_emb', 'Gana 5 seguidos en el Hexx', Math.min(5, HX && HX.bst | 0), 5) +
+    g('au_mar', 'Gana 10 seguidos en el Hexx', Math.min(10, HX && HX.bst | 0), 10) +
+    misRow('Plateados por estrellas (2, 4 y 6 ★)', Math.min(6, st), 6, 'Cosmético plateado', st >= 6, '', 'silver');
+@@ 3539 3540 0
+@@ 3552 3553 2
+  tipLeave(n);
+  if (curPage === 'gar' && draft) { commitDraft(); PEND = (validBuild(draft) && JSON.stringify(draft.cards) !== JSON.stringify(build.cards)) ? clone(draft) : null; draft = null; }
+@@ 3555 3556 2
+  else if (n === 'gar') { draft = PEND ? clone(PEND) : clone(build); focusCard = null; garageNote = ''; renderGarage(); }
+  else if (n === 'aj') { try { ajUi(); } catch (e) {} }
+@@ 3568 3569 1
+show = function (v) { if (v !== 'home') tipLeave(''); _show(v); if (v === 'home') { const n = PGID[curPage] ? curPage : 'home'; const p = pagerEl(), hp = document.getElementById(PGID[n]); if (p && hp) p.scrollLeft = hp.offsetLeft; updateNav(); } };
+@@ 3580 3582 2
+  $('#recRul').hidden = recTab !== 'rul'; $('#recCos').hidden = recTab !== 'cos'; $('#recMer').hidden = recTab !== 'mer';
+  renderCol(); if (recTab === 'rul') renderMis(); if (recTab === 'mer') renderMer();
+@@ 3810 3810 1
+  if (t.dataset.cov) { if (t.classList.contains('lk')) { AU.tap(); t.classList.remove('nope'); void t.offsetWidth; t.classList.add('nope'); return; } AU.tap(); openStory(+t.dataset.cov, 0); return; }
+@@ 3820 3820 2
+const EVI = { barajar: '<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>', corta: '<rect x="4" y="5" width="9" height="14" rx="2"/><path d="M15 9l5 5M20 9l-5 5"/>', sobre: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', coraza: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>', pesado: '<path d="M4 9h16l-2 11H6zM9 9V6a3 3 0 0 1 6 0v3"/>', ayuno: '<rect x="3" y="7" width="15" height="10" rx="2"/><path d="M21 10v4M7 10v4M11 10v4"/>', llena: '<rect x="3" y="7" width="15" height="10" rx="2"/><path d="M21 10v4M6 10h9v4H6z"/>', cambio: '<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>', racha: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-9 0 4-4 7-4 12 0 5 3 8 7 8z"/>', cura: '<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 6-8 11-8 11z"/><path d="M12 9v6M9 12h6"/>', colapso: '<path d="M3 21h18M5 21l3-8 3 3 2-6 3 4 3 7"/><path d="M8 4l1 3M14 2v3M19 5l-2 2"/>', desgaste: '<path d="M6 3h12M6 21h12M7 3c0 5 10 7 10 9s-10 4-10 9M17 3c0 5-10 7-10 9"/>', furia: '<path d="M12 3c-5 0-8 3-8 8 0 3 2 5 3 6v3h10v-3c1-1 3-3 3-6 0-5-3-8-8-8z"/><path d="M9 11h.01M15 11h.01M10 16h4"/>' };
+const evIco = id => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (EVI[id] || '<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v5M12 18v.01"/>') + '</svg>';
+@@ 3821 3823 3
+function showEvPop(id, up) {   // banner que cruza la pantalla: icono, nombre, frase, a quién afecta y cuánto dura
+  const e = EVENTS[id], d = e.dur || 3, p = $('#evPop');
+  p.innerHTML = '<span class="evico">' + evIco(id) + '</span><b>' + e.name + '</b><small>' + e.text + '</small><span class="evtags"><span>Afecta a los dos</span><span>' + (d === 1 ? 'Solo un turno' : 'Dura ' + d + ' turnos') + '</span>' + (up ? '<span class="soon">Empieza el próximo turno</span>' : '') + '</span>';
+@@ 3824 3825 1
+  AU.evt(); buzz([40, 40, 40]); clearTimeout(evPopT); evPopT = setTimeout(() => { p.hidden = true; }, 3400);
+@@ 3826 3826 1
+document.addEventListener('click', e => { if (e.target.closest('#evPop')) { $('#evPop').hidden = true; clearTimeout(evPopT); } });
+@@ 3831 3832 1
+  m.innerHTML = '<b>' + evIco(id) + EVENTS[id].name + (G.ev ? ' · ' + G.ev.left + ' turno' + (G.ev.left > 1 ? 's' : '') : ' · empieza el próximo turno') + '</b>' + EVENTS[id].text + '<small>Toca para cerrar</small>';
+@@ 3848 3849 1
+// V13: en el teléfono los mensajes van por canales privados de Supabase Realtime (NETR); en pruebas locales, por MQTT (NETM).
+@@ 3851 3852 1
+const NETM = (() => {
+@@ 3921 3921 59
+// ===== V13: salas privadas con Supabase Realtime (canales privados: solo jugadores con sesión; en cada sala, solo sus 2 jugadores) =====
+const NETR = (() => {
+  const me = Math.random().toString(36).slice(2, 10);
+  let ws = null, ok = false, subs = [], onMsg = null, onState = null, seen = new Set(), seq = 0, ref = 0, hb = null, dead = true, chans = {}, lastAt = '', gen = 0;
+  const chOf = t => { const m = /^litopulso10\/(?:(lobby)|([A-Z]{4,6})\/([hg]))$/.exec(t || ''); return !m ? null : m[1] ? { ch: 'lobby', ev: 'm' } : { ch: 'sala:' + m[2], ev: m[3] }; };
+  const send = o => { try { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } } catch (e) {} return false; };
+  const report = () => { const up = !!ws && ws.readyState === 1 && Object.values(chans).some(c => c.ok); if (up !== ok) { ok = up; onState && onState(ok); } };
+  const wait = ms => new Promise(z => setTimeout(z, ms));
+  async function join(ch, g) {
+    const c = chans[ch]; if (!c) return;
+    if (ch.startsWith('sala:')) {   // entrar a la sala en el servidor (el anfitrión ya la abrió)
+      for (let i = 0; i < 20; i++) { if (g !== gen) return; let r = ''; try { r = await svRpc('dk_room_join', { p_code: ch.slice(5) }); } catch (e) {} if (r === 'ok') break; if (r === 'llena') { NETR.err = 'llena'; return; } await wait(1500); }
+    }
+    let s; try { s = await svSession(); } catch (e) { setTimeout(() => join(ch, g), 3000); return; }
+    if (g !== gen || !chans[ch]) return;
+    c.jr = String(++ref); c.ok = false; lastAt = s.at;
+    send({ topic: 'realtime:' + ch, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: true }, access_token: s.at }, ref: c.jr, join_ref: c.jr });
+  }
+  function onData(txt) {
+    let m; try { m = JSON.parse(txt); } catch (e) { return; }
+    const ch = (m.topic || '').replace(/^realtime:/, ''), c = chans[ch];
+    if (m.event === 'phx_reply' && c && m.ref === c.jr) { if (m.payload && m.payload.status === 'ok') { c.ok = true; c.tries = 0; } else { c.ok = false; NETR.err = (m.payload && m.payload.response && m.payload.response.reason) || 'sin permiso'; if ((c.tries = (c.tries | 0) + 1) < 8) setTimeout(() => join(ch, gen), 2000); } report(); return; }
+    if ((m.event === 'phx_error' || m.event === 'phx_close') && c) { c.ok = false; report(); if (!dead) setTimeout(() => join(ch, gen), 2000); return; }
+    if (m.event !== 'broadcast' || !c || !m.payload) return;
+    if (!c.evs.includes(m.payload.event)) return;   // solo lo del rival (cada lado manda con su papel)
+    const o = m.payload.payload; if (!o || !o.k || seen.has(o.k)) return;
+    seen.add(o.k); if (seen.size > 600) seen = new Set([...seen].slice(-300));
+    onMsg && onMsg(o);
+  }
+  function connect() {
+    if (dead) return; const g = gen;
+    try { ws = new WebSocket(SVC.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SVC.key) + '&vsn=1.0.0'); } catch (e) { setTimeout(connect, 2500); return; }
+    ws.onopen = () => { if (g !== gen) return; Object.keys(chans).forEach(ch => join(ch, g)); clearInterval(hb); hb = setInterval(() => { send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++ref) }); if (SV.s && SV.s.at && SV.s.at !== lastAt) { lastAt = SV.s.at; Object.keys(chans).forEach(ch => send({ topic: 'realtime:' + ch, event: 'access_token', payload: { access_token: lastAt }, ref: String(++ref), join_ref: chans[ch].jr })); } if (SV.s && SV.s.exp < Date.now() / 1000 + 300) svSession().catch(() => {}); }, 25000); };
+    ws.onmessage = e => onData(e.data);
+    ws.onclose = () => { Object.values(chans).forEach(c => { c.ok = false; }); report(); clearInterval(hb); if (!dead && g === gen) setTimeout(connect, 2500); };
+    ws.onerror = () => { try { ws.close(); } catch (e) {} };
+  }
+  const N = {
+    me, err: '',
+    get up() { return ok; },
+    start(topics, msgCb, stateCb) {
+      this.stop(); dead = false; gen++; onMsg = msgCb; onState = stateCb; N.err = ''; subs = topics;
+      topics.forEach(t => { const c = chOf(t); if (!c) return; (chans[c.ch] = chans[c.ch] || { evs: [], ok: false, jr: '' }).evs.push(c.ev); });
+      connect();
+    },
+    pub(topic, obj) {
+      const c = chOf(topic); if (!c) return;
+      if (!chans[c.ch]) { chans[c.ch] = { evs: [], ok: false, jr: '' }; join(c.ch, gen); }   // publicar en un canal sin escucharlo (no pasa hoy)
+      obj.k = me + ':' + (++seq);
+      const ch = chans[c.ch]; if (!ch.ok) return;
+      send({ topic: 'realtime:' + c.ch, event: 'broadcast', payload: { type: 'broadcast', event: c.ev, payload: obj }, ref: String(++ref), join_ref: ch.jr });
+    },
+    stop() { dead = true; gen++; Object.keys(chans).forEach(ch => send({ topic: 'realtime:' + ch, event: 'phx_leave', payload: {}, ref: String(++ref), join_ref: chans[ch].jr })); chans = {}; clearInterval(hb); try { ws && ws.close(); } catch (e) {} ws = null; ok = false; onMsg = onState = null; }
+  };
+  return N;
+})();
+// en el teléfono (con servidor) se usa Realtime; en pruebas locales y vista previa, el MQTT de antes
+const NET = { get me() { return (SVC.on ? NETR : NETM).me; }, get up() { return (SVC.on ? NETR : NETM).up; }, start(a, b, c) { return (SVC.on ? NETR : NETM).start(a, b, c); }, pub(a, b) { return (SVC.on ? NETR : NETM).pub(a, b); }, stop() { NETM.stop(); NETR.stop(); } };
+
+@@ 3933 3934 2
+  if (b.el != null) { if (typeof b.el !== 'object' || Array.isArray(b.el)) return false; const k = Object.keys(b.el), per = {}; k.forEach(id => { per[b.el[id]] = (per[b.el[id]] | 0) + 1; }); if (k.length > EL_MAX || Object.values(per).some(v => v > EL_EACH) || k.some(id => !b.cards.includes(id) || !ELEMS[b.el[id]])) return false; }
+  if (b.mods != null) { const ms = b.mods; if (!Array.isArray(ms) || ms.length > 3 || new Set(ms).size !== ms.length || ms.some(id => !MODS[id] || (MODS[id].robot && MODS[id].robot !== b.robot))) return false; const uni = ms.filter(id => MODS[id].part !== 'spec'); if (uni.length > 2 || new Set(uni.map(id => MODS[id].part)).size !== uni.length || ms.length - uni.length > 1) return false; }
+@@ 3953 3954 1
+  PVP.myB = { robot: build.robot, cards: build.cards.slice(), passives: build.passives.slice(), el: cleanEl(build), mods: (build.mods || []).filter(id => MODS[id] && (!MODS[id].robot || MODS[id].robot === build.robot)) };
+@@ 3967 3968 1
+  const bad = validBuild(build); if (bad || PEND) { pvpSay((bad || 'Tu mazo no está completo: te falta una Defensa o un Desvío.') + ' Arréglalo en el Garaje.'); return; }
+@@ 3973 3974 8
+  if (!SVC.on) { pvpStartNet(); return; }
+  $('#pvpWaitT').textContent = 'Abriendo tu sala…';   // V13: sala privada en el servidor
+  svReady().then(okk => okk ? svRpc('dk_room_open', { p_code: c }) : 'sin_red').then(r => {
+    if (PVP.code !== c) return;
+    if (r === 'ok') { $('#pvpWaitT').textContent = 'Comparte este código con tu rival:'; pvpStartNet(); }
+    else if (r === 'ocupada') pvpHost();
+    else { pvpSay('Sin conexión: jugar en línea necesita internet.'); pvpView('menu'); PVP.code = ''; }
+  }).catch(() => { if (PVP.code === c) { pvpSay('Sin conexión: jugar en línea necesita internet.'); pvpView('menu'); PVP.code = ''; } });
+@@ 3978 3979 1
+  const bad = validBuild(build); if (bad || PEND) { pvpSay((bad || 'Tu mazo no está completo: te falta una Defensa o un Desvío.') + ' Arréglalo en el Garaje.'); return; }
+@@ 4040 4041 1
+      if (G && !G.over && m.turn === G.turn && (!PVP.mine || PVP.mine.turn !== G.turn)) { setSlot($('#slotFoe'), 'back ready', '✓'); $('#msg').textContent = pvpVisorMsg() || 'Tu rival ya eligió.'; }
+@@ 4078 4079 1
+function pvpExchange(card, taps) {
+@@ 4081 4082 2
+  const mt = G.mt && G.mt.turn === t ? G.mt.you.slice() : [], late = (G.pend && G.pend.you || []).slice();
+  PVP.mine = { turn: t, c: card.id, q: Math.max(0, Math.min(99, taps | 0)), h: PVP.h0k === PVP.round + ':' + t ? PVP.h0 : pvpDigest(), m: mt.concat(late) };
+@@ 4088 4088 4
+      if (o.h !== PVP.mine.h) { pvpDesync(); res(null); return; }
+      // 1) módulos propios del rival (los míos ya se aplicaron al tocarlos)
+      const om = Array.isArray(o.m) ? o.m.filter((id, i, a) => typeof id === 'string' && MODS[id] && (G.foe.mods || []).includes(id) && a.indexOf(id) === i) : [];
+      for (const id of om) if (!MOD_LATE.includes(id) && !useMod(G, 'foe', id, G.foe.rng)) { pvpDesync(); res(null); return; }
+@@ 4090 4091 6
+      if (!legal) { pvpDesync(); res(null); return; }
+      // 2) módulos que tocan al otro: primero los del anfitrión, luego los del invitado
+      const mine = (G.pend && G.pend.you || []).slice(), theirs = om.filter(id => MOD_LATE.includes(id));
+      G.pend = { you: [], foe: [] };
+      const order = PVP.role === 'h' ? [['you', mine], ['foe', theirs]] : [['foe', theirs], ['you', mine]];
+      for (const [sd, l] of order) for (const id of l) useMod(G, sd, id, G[sd].rng);
+@@ 4098 4098 1
+function pvpVisorMsg() { if (!PVP.on || !G || PVP.visor !== G.turn) return ''; const o = PVP.picks[G.turn]; if (!o) return ''; const c = o.c === 'over' ? OVER : CARDS[o.c]; return c ? 'Visor: el rival jugará ' + c.name + '.' : ''; }
+@@ 4130 4130 1
+  const s0 = econSnap();
+@@ 4133 4133 1
+  if (!PVP.void) statWin(res);
+@@ 4147 4148 2
+  $('#endHome').textContent = PVP.ranked ? 'Hexx' : 'Salir'; $('#endStory').hidden = true;
+  endPrizes(s0);
+@@ 4174 4175 1
+const VER = 16;   // V13: cosméticos nuevos, logros y servidor (solo juegan entre sí teléfonos con la V13)
+@@ 4187 4187 1
+    try { localStorage.setItem('lito-mail-day', mailDay()); } catch (e) {}
+@@ 4197 4198 1
+    if (MAIL.some(m => m.imp && !rd.includes(m.id))) { const tryOpen = n => { if (!$('#homeView').hidden && $('#duelView').hidden && !document.querySelector('.sheet:not([hidden])') && $('#prizePop').hidden && $('#tut').hidden && !$('#com')) mailOpen(); else if (n > 0) setTimeout(() => tryOpen(n - 1), 4000); }; tryOpen(30); }
+@@ 4224 4224 7
+// el buzón se revisa al abrir la app y, al volver a ella desde segundo plano, una vez al día
+function mailDay() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  let last = ''; try { last = localStorage.getItem('lito-mail-day') || ''; } catch (e) {}
+  if (last !== mailDay()) mailLoad();
+});
+@@ 4227 4227 3
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+// Respaldo en archivo: el progreso va comprimido y cifrado (AES-GCM). Si alguien cambia un solo carácter del archivo,
+// el sello no coincide y el juego lo rechaza. No es imposible de romper (la llave vive en la app), pero no se puede editar a mano.
+@@ 4232 4232 6
+const BK_HEAD = 'DECKBOTS·RESPALDO\n', BK_P = [100, 107, 98, 45, 104, 120, 120, 45, 112, 237, 100, 45, 51, 55, 50, 49];
+async function bkKey(salt) {
+  const sec = new Uint8Array(BK_P.map((c, i) => c ^ ((i * 7 + 3) & 15)));
+  const base = await crypto.subtle.importKey('raw', sec, 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 60000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+@@ 4234 4237 6
+  let flag = 0, body = raw;
+  if (window.CompressionStream) { try { body = await bkPipe(raw, CompressionStream); flag = 1; } catch (e) { body = raw; flag = 0; } }
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await bkKey(salt), body));
+  const all = new Uint8Array(1 + 16 + 12 + ct.length); all[0] = flag; all.set(salt, 1); all.set(iv, 17); all.set(ct, 29);
+  return BK_HEAD + 'DKB3.' + bkB64(all);
+@@ 4238 4245 19
+async function bkRead(text) {
+  const t = String(text || '').replace(/^﻿/, '').replace(/DECKBOTS·RESPALDO/, '').replace(/\s+/g, '');
+  let o;
+  const n = /^DKB3\.([A-Za-z0-9_-]+)$/.exec(t);
+  if (n) {
+    let all; try { all = bkUnB64(n[1]); } catch (e) { throw new Error('fmt'); }
+    if (all.length < 40) throw new Error('fmt');
+    let u; try { u = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(17, 29) }, await bkKey(all.slice(1, 17)), all.slice(29))); } catch (e) { throw new Error('sum'); }
+    if (all[0] === 1) { if (!window.DecompressionStream) throw new Error('old'); u = await bkPipe(u, DecompressionStream); }
+    o = JSON.parse(new TextDecoder().decode(u));
+  } else {   // códigos de texto de la versión 11.2
+    const m = /^(DB[12])\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/.exec(t);
+    if (!m) throw new Error('fmt');
+    if (bkSum(m[2]) !== m[3]) throw new Error('sum');
+    let u = bkUnB64(m[2]);
+    if (m[1] === 'DB2') { if (!window.DecompressionStream) throw new Error('old'); u = await bkPipe(u, DecompressionStream); }
+    o = JSON.parse(new TextDecoder().decode(u));
+  }
+  const d = {};
+@@ 4251 4252 13
+function bkFileName() { const d = new Date(), z = n => String(n).padStart(2, '0'); return 'Deckbots-respaldo-' + ((localStorage.getItem('duelo-name') || 'jugador').replace(/[^A-Za-z0-9]+/g, '') || 'jugador') + '-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '.dkb'; }
+async function bkSaveFile(text, name) {
+  const P = CAP && CAP.Plugins;
+  if (NATIVE && P && P.Filesystem && P.Share) {
+    const w = await P.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+    await P.Share.share({ title: 'Respaldo de Deckbots', text: 'Mi respaldo de Deckbots', files: [w.uri], dialogTitle: 'Guardar tu respaldo' });
+    return 'share';
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return 'download';
+}
+let bkMode = '', bkPend = null, bkText = '';
+@@ 4253 4253 1
