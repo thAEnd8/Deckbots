@@ -1,0 +1,273 @@
+function bkWhoCard(d, t) { const w = $('#bkWho'); const when = t ? new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; w.innerHTML = '<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M4 2h18l8 8v28H4z" fill="#1d2530" stroke="var(--you)" stroke-width="2"/><path d="M22 2v8h8" fill="none" stroke="var(--you)" stroke-width="2"/><path d="M11 22h12M11 28h8" stroke="var(--you)" stroke-width="2" stroke-linecap="round"/></svg><div><b>' + esc(bkWho(d)) + '</b><small>' + (when ? 'Respaldo del ' + when : 'Tu progreso de hoy') + '</small></div>'; w.hidden = false; }
+@@ 4254 4257 3
+  bkMode = 'save'; bkPend = null; bkText = ''; $('#bkT').textContent = 'Respaldar progreso';
+  $('#bkS').textContent = 'Se crea un archivo con todo tu avance: nivel, cartas, cosméticos, monedas, códigos canjeados y el Hexx. Guárdalo en Drive o mándatelo por mensaje. Va cifrado: si alguien lo cambia, ya no sirve.';
+  $('#bkCode').hidden = true; $('#bkOldBtn').hidden = true; bkWhoCard(bkNow(), 0); $('#bkOk').textContent = 'Guardar archivo'; $('#bkOk').disabled = true; bkMsg('Preparando…');
+@@ 4258 4259 6
+  try { bkText = await bkMake(); $('#bkOk').disabled = false; bkMsg(''); } catch (e) { bkMsg('No se pudo crear el respaldo. Intenta otra vez.', 'bad'); }
+}
+async function bkSave() {
+  if (!bkText) return;
+  try { const how = await bkSaveFile(bkText, bkFileName()); try { localStorage.setItem('lito-bk-made', String(Date.now())); MAIL = MAIL.filter(m => m.id !== 'bk-new'); mailDot(); } catch (e) {} bkMsg(how === 'share' ? '¡Listo! Elige dónde guardarlo (Drive, WhatsApp, Archivos…).' : '¡Listo! El archivo se descargó.', 'ok'); }
+  catch (e) { bkMsg('No se pudo guardar el archivo. Intenta otra vez.', 'bad'); }
+@@ 4262 4264 2
+  $('#bkS').textContent = 'Elige el archivo de respaldo (.dkb) que guardaste. Va a reemplazar el progreso de este teléfono.';
+  $('#bkWho').hidden = true; $('#bkCode').hidden = true; $('#bkCode').value = ''; $('#bkOldBtn').hidden = false; $('#bkOk').textContent = 'Elegir archivo'; $('#bkOk').disabled = false; bkMsg('');
+@@ 4266 4274 3
+async function bkCheck(text) {
+  try { bkPend = await bkRead(text); }
+  catch (e) { bkPend = null; bkMsg(e.message === 'sum' ? 'El respaldo está dañado o fue modificado, así que no se puede usar.' : e.message === 'old' ? 'Este teléfono no puede abrir el respaldo: actualiza Chrome o "Android System WebView" en Play Store.' : 'Ese no es un respaldo de Deckbots.', 'bad'); return; }
+@@ 4275 4278 2
+  bkMode = 'confirm'; bkWhoCard(bkPend.d, bkPend.t); $('#bkOldBtn').hidden = true;
+  bkMsg('Va a reemplazar el progreso de este teléfono (' + bkWho(bkNow()) + ') y no se puede deshacer.', 'warn');
+@@ 4282 4283 1
+  try { Object.keys(old).forEach(k => localStorage.removeItem(k)); Object.keys(bkPend.d).forEach(k => localStorage.setItem(k, bkPend.d[k])); localStorage.setItem('lito-bk-made', String(Date.now())); }
+@@ 4287 4287 13
+// ---- ajustes nuevos: efectos reducidos, vibración, consejos, reportar ----
+function ajUi() {
+  try { svAcct(); } catch (e) {}
+  $('#fxTg').setAttribute('aria-pressed', String(FXLOW)); $('#vibTg').setAttribute('aria-pressed', String(VIB)); $('#tipsTg').setAttribute('aria-pressed', String(TIPS_ON));
+  let last = 0; try { last = +localStorage.getItem('lito-bk-made') || 0; } catch (e) {}
+  const sm = $('#bkSave small'); if (sm) sm.textContent = last > 1e9 ? 'Último respaldo: ' + new Date(last).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) : 'Aún no tienes un respaldo';
+  const v = appVer(), ua = navigator.userAgent.replace(/[;()]/g, ' ').slice(0, 160);
+  $('#reportBtn').href = 'mailto:thaend.games.8@gmail.com?subject=' + encodeURIComponent('Problema en Deckbots v' + v) + '&body=' + encodeURIComponent('Cuéntanos qué pasó:\n\n\n— Versión: ' + v + '\n— Teléfono: ' + ua);
+}
+$('#fxTg').addEventListener('click', () => { AU.tap(); FXLOW = !FXLOW; RM = FXLOW || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); document.documentElement.classList.toggle('fxlow', FXLOW); try { localStorage.setItem('lito-fx', FXLOW ? 'low' : 'all'); } catch (e) {} ajUi(); });
+$('#vibTg').addEventListener('click', () => { VIB = !VIB; AU.tap(); if (VIB) buzz(30); try { localStorage.setItem('lito-vib', VIB ? '1' : '0'); } catch (e) {} ajUi(); });
+$('#tipsTg').addEventListener('click', () => { AU.tap(); TIPS_ON = !TIPS_ON; try { localStorage.setItem('lito-tips', TIPS_ON ? '1' : '0'); } catch (e) {} if (!TIPS_ON && tipPage && !$('#tut').hidden) { tutKey = null; tipPage = null; tutEnd(); } ajUi(); });
+setTimeout(ajUi, 0);
+@@ 4288 4290 9
+$('#bkOk').addEventListener('click', () => {
+  AU.tap();
+  if (bkMode === 'save') bkSave();
+  else if (bkMode === 'load') { if (!$('#bkCode').hidden && $('#bkCode').value.trim()) bkCheck($('#bkCode').value); else { $('#bkFile').value = ''; $('#bkFile').click(); } }
+  else if (bkMode === 'confirm') bkApply();
+});
+$('#bkFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 2e6) { bkMsg('Ese archivo es demasiado grande para ser un respaldo.', 'bad'); return; } f.text().then(bkCheck, () => bkMsg('No se pudo leer el archivo.', 'bad')); });
+$('#bkOldBtn').addEventListener('click', () => { AU.tap(); $('#bkCode').hidden = false; $('#bkOldBtn').hidden = true; $('#bkOk').textContent = 'Revisar código'; $('#bkCode').focus(); });
+$('#bkCode').addEventListener('input', () => { if (bkMode === 'confirm') { bkMode = 'load'; bkPend = null; $('#bkWho').hidden = true; bkMsg(''); } $('#bkOk').textContent = $('#bkCode').value.trim() ? 'Revisar código' : 'Elegir archivo'; });
+@@ 4293 4293 39
+
+// ---- códigos de canje: la lista vive en la página (solo huellas SHA-256, no los códigos) ----
+const CODES_URL = 'https://thaend8.github.io/codigos.json';
+function cdUsed() { try { const a = JSON.parse(localStorage.getItem('lito-codes') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function cdNorm(t) { return String(t || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9]/g, ''); }
+async function cdHash(code) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('deckbots-codigo:' + code)); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); }
+function cdMsg(t, c) { const e = $('#cdMsg'); e.textContent = t || ''; e.className = 'bkmsg' + (c ? ' ' + c : ''); }
+let cdBusy = false;
+async function cdRedeem() {
+  if (cdBusy) return; const code = cdNorm($('#cdIn').value);
+  if (code.length < 4) { cdMsg('Escribe el código completo.', 'bad'); return; }
+  cdBusy = true; $('#cdOk').disabled = true; cdMsg('Revisando…');
+  try {
+    const h = await cdHash(code);
+    if (cdUsed().includes(h)) { cdMsg('Ya canjeaste este código.', 'warn'); return; }
+    let list = null;
+    try { const r = await fetch(CODES_URL + '?t=' + Math.floor(Date.now() / 300000), { cache: 'no-store' }); list = r.ok ? await r.json() : null; } catch (e) { list = null; }
+    if (!list || !Array.isArray(list.codes)) { cdMsg('No hay conexión. Intenta otra vez con internet.', 'bad'); return; }
+    const c = list.codes.find(x => x && x.h === h);
+    if (!c) { cdMsg('Ese código no existe. Revisa que esté bien escrito.', 'bad'); return; }
+    if (typeof c.hasta === 'string') { const lim = new Date(c.hasta + 'T23:59:59'); if (!isNaN(lim) && Date.now() > lim.getTime()) { cdMsg('Ese código ya caducó.', 'bad'); return; } }
+    const r = c.r || {}, got = [];
+    const tk = Math.max(0, Math.min(50, r.tk | 0)), fr = Math.max(0, Math.min(500, r.fr | 0));
+    if (tk) { col.tk += tk; got.push('+' + tk + ' ticket' + (tk > 1 ? 's' : '')); }
+    if (fr) { col.fr += fr; got.push('+' + fr + ' fragmentos'); }
+    if (typeof r.cos === 'string' && CBY[r.cos]) { const it = CBY[r.cos]; if (col.own[it.id]) { col.fr += DUPF[it.r] || 10; got.push(it.n + ' (ya lo tenías: +' + (DUPF[it.r] || 10) + ' fragmentos)'); } else { col.own[it.id] = 1; got.push(it.n); } }
+    if (!got.length) { cdMsg('Este código no trae premio todavía.', 'bad'); return; }
+    const used = cdUsed(); used.push(h); try { localStorage.setItem('lito-codes', JSON.stringify(used.slice(-200))); } catch (e) {}
+    saveCol(); updateBadge(); renderCol(); AU.win();
+    $('#cdSheet').hidden = true;
+    showPrize('<div class="prize pop"><div class="big">🎁</div><div><b>' + esc(String(c.n || 'Código canjeado').slice(0, 40)) + '</b><br><small>' + esc(got.join(' · ')) + '</small></div></div>');
+  } catch (e) { cdMsg('No se pudo canjear. Intenta otra vez.', 'bad'); }
+  finally { cdBusy = false; $('#cdOk').disabled = false; }
+}
+$('#cdBtn').addEventListener('click', () => { AU.tap(); $('#cdIn').value = ''; cdMsg(''); $('#cdSheet').hidden = false; setTimeout(() => $('#cdIn').focus(), 200); });
+$('#cdOk').addEventListener('click', () => { AU.tap(); cdRedeem(); });
+$('#cdIn').addEventListener('keydown', e => { if (e.key === 'Enter') cdRedeem(); });
+$('#cdNo').addEventListener('click', () => { AU.tap(); $('#cdSheet').hidden = true; });
+$('#cdSheet').addEventListener('click', e => { if (e.target.id === 'cdSheet') $('#cdSheet').hidden = true; });
+@@ 4319 4320 1
+  col.inv = Object.assign({ est: 0, xpb: 0, chat: 0, ac1: 0, ac2: 0, re: { hola: 1, buena: 1 }, cr: { fuego: 1 } }, col.inv || {});
+@@ 4335 4335 172
+// ===== V13: servidor (Supabase): cuenta e ID único, Pulso y ranking, Escudos (nivel 2) y progreso en línea (nivel 1) =====
+const SVC = { url: 'https://ktxwwrkyktjokyghbsjv.supabase.co', key: 'sb_publishable_PpFKn48sPdSDQ2FbOOTYLw_dcXjhxuG', on: true };   // Google: ver svGoogleOk (solo en el APK con el plugin)
+if (!NATIVE && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && !/[?&]sv=1/.test(location.search)) SVC.on = false;   // pruebas locales: sin servidor (dentro del APK Android también se llama localhost: ahí sí se conecta)
+var SV = { s: null, reg: '', regOk: false, me: null, busy: null, okAt: 0, saveT: 0, saved: 0, saveRes: '', ticket: null, err: '' };
+try { SV.s = JSON.parse(localStorage.getItem('dk_sv') || 'null'); } catch (e) {}   // la sesión NO entra en los respaldos (dk_ no es duelo-/lito-)
+function svStore() { try { localStorage.setItem('dk_sv', JSON.stringify(SV.s)); } catch (e) {} }
+async function svFetch(path, body, tok, ms) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 9000);
+  try {
+    const r = await fetch(SVC.url + path, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', apikey: SVC.key, Authorization: 'Bearer ' + (tok || SVC.key) }, body: JSON.stringify(body || {}) });
+    const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!r.ok) { const er = new Error((j && (j.message || j.msg || j.error_description || j.error)) || ('http ' + r.status)); er.status = r.status; er.code = j && (j.error_code || j.code); throw er; }
+    return j;
+  } finally { clearTimeout(t); }
+}
+function svKeep(j) { if (!j || !j.access_token) throw new Error('sin sesión'); const gg = !!(SV.s && SV.s.google) || !!(j.user && (j.user.identities || []).some(i => i.provider === 'google')); SV.s = { at: j.access_token, rt: j.refresh_token, exp: j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600)), uid: j.user && j.user.id, anon: !!(j.user && j.user.is_anonymous), google: gg }; svStore(); return SV.s; }
+async function svSession() {
+  if (!SVC.on) throw new Error('apagado');
+  if (SV.s && SV.s.at && SV.s.exp > Date.now() / 1000 + 60) return SV.s;
+  if (SV.s && SV.s.rt) { try { return svKeep(await svFetch('/auth/v1/token?grant_type=refresh_token', { refresh_token: SV.s.rt })); } catch (e) { if (!(e.status >= 400 && e.status < 500)) throw e; } }   // sin internet: no se crea otra cuenta
+  return svKeep(await svFetch('/auth/v1/signup', { data: {} }));   // cuenta anónima de este teléfono
+}
+async function svRpc(fn, args) { const s = await svSession(); try { return await svFetch('/rest/v1/rpc/' + fn, args || {}, s.at); } catch (e) { if (e.status === 401) { SV.s.exp = 0; const s2 = await svSession(); return svFetch('/rest/v1/rpc/' + fn, args || {}, s2.at); } throw e; } }
+async function svRegister() {   // ID único: el servidor revisa nombre#tag y da otro tag si ya existe
+  if (SV.regOk && SV.reg === pname + '#' + ptag) return SV.reg;
+  const got = String(await svRpc('dk_register', { p_name: pname, p_tag: ptag }) || '');
+  const m = /#(\d{4})$/.exec(got); if (m && m[1] !== ptag) { ptag = m[1]; try { localStorage.setItem('lito-tag', ptag); } catch (e) {} }
+  SV.reg = pname + '#' + ptag; SV.regOk = true; return SV.reg;
+}
+// V13: filtro de nombres (el mismo que revisa el servidor en dk_name_ok)
+const NAME_BAD = ["ashole", "bitch", "cabron", "chinga", "cock", "cono", "culer", "cunt", "dick", "estupid", "fag", "fuck", "fuk", "gilipo", "hdp", "hitler", "idiota", "imbecil", "joto", "kys", "mamada", "mamon", "maric", "mierda", "nazi", "niga", "pedof", "pendej", "porn", "ptm", "pusy", "puta", "puto", "retras", "sexo", "sexy", "shit", "slut", "vagina", "verga", "violad", "whore"], NAME_OKW = ["balcon", "canacon", "cocker", "computa", "conej", "cones", "dickens", "dickinson", "dickson", "diputa", "disputa", "escon", "icono", "iconos", "imputa", "maricel", "naconal", "reputa", "scunt", "sexta", "sexto"];
+function nameNorm(t) { let s = String(t || '').toLowerCase(); const a = 'áéíóúüñ013457@$', b = 'aeiouunoieastas'; s = s.replace(/[áéíóúüñ013457@$]/g, c => b[a.indexOf(c)]); return s.replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1'); }
+function nameOk(t) { let s = nameNorm(t); for (const w of NAME_OKW) s = s.split(w).join(''); return !NAME_BAD.some(w => s.includes(w)); }
+const NAME_NO = 'Ese nombre no se permite. Elige otro (lo ven otros jugadores en el ranking).';
+function svReady() {
+  if (!SVC.on) return Promise.resolve(false);
+  if (SV.busy) return SV.busy;
+  SV.busy = (async () => { try { await svRegister(); await svFlush(); SV.err = ''; return true; } catch (e) { SV.err = e.message || 'error'; return false; } finally { setTimeout(() => { SV.busy = null; }, 0); } })();
+  return SV.busy;
+}
+async function svMe() {   // el servidor manda: Pulso, mejor Pulso de la temporada y Escudos
+  const r = await svRpc('dk_me'); if (!r || typeof r.pulso !== 'number') return null;
+  SV.me = r; SV.okAt = Date.now(); if (!HX) hxLoad();
+  HX.p = r.pulso; HX.best = Math.max(HX.best | 0, r.mejor | 0); HX.cyc = hxCycle(); hxSave();
+  invInit(); col.inv.est = r.escudos | 0; saveColRaw();
+  try { if (curPage === 'home') hxRender(); } catch (e) {}
+  return r;
+}
+// Escudos: se piden al servidor (diario 1 al día; remanentes con tope por victorias del Hexx). Si no hay internet, se guardan para después.
+function svShield(src, n) { if (!SVC.on) return; col.svq = (col.svq || []).concat([[src, n | 0]]).slice(-30); saveColRaw(); svFlush().catch(() => {}); }
+async function svFlush() {
+  const q = col.svq || [];
+  while (q.length) { const [src, n] = q[0]; const r = await svRpc('dk_shield_add', { p_src: src, p_n: n }); q.shift(); col.svq = q; invInit(); if (r && typeof r.escudos === 'number') col.inv.est = r.escudos; saveColRaw(); }
+}
+// Pulso del Hexx: cada duelo se reporta; el bot necesita un boleto del servidor al empezar
+async function svHexx(res, oppRing, bot) {
+  if (!SVC.on) return;
+  try {
+    let r = null;
+    if (bot) { const t = SV.ticket; SV.ticket = null; if (!t) return; r = await svRpc('dk_bot_end', { p_ticket: t, p_result: res }); }
+    else {
+      if (!PVP.opp || !PVP.code) return;
+      r = await svRpc('dk_report_online', { p_match: 'v13-' + PVP.code + '-' + PVP.round + '-' + PVP.seed, p_opp_name: PVP.opp.name, p_opp_tag: PVP.opp.tag, p_result: res });
+      if (r && r.estado === 'esperando_rival') setTimeout(() => { svMe().catch(() => {}); }, 6000);
+    }
+    SV.last = r; await svMe();
+  } catch (e) { SV.err = e.message; }
+}
+// Progreso en línea (nivel 1): el servidor rechaza saltos imposibles
+function svSaveSoon() { if (!SVC.on) return; clearTimeout(SV.saveT); SV.saveT = setTimeout(svSaveNow, 15000); }
+async function svSaveNow() {
+  clearTimeout(SV.saveT); SV.saveT = 0; if (!SVC.on || !SV.regOk) return;
+  try { const r = await svRpc('dk_save', { p_data: bkNow(), p_xp: xp | 0, p_fr: col.fr | 0, p_tk: col.tk | 0, p_nu: col.nu | 0, p_cos: Object.keys(col.own || {}).length }); SV.saveRes = (r && r.estado) || ''; if (SV.saveRes === 'guardado') SV.saved = Date.now(); }
+  catch (e) { SV.err = e.message; }
+  try { svAcct(); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && SV.saveT) svSaveNow(); });
+async function svBoot() {
+  if (!SVC.on) return;
+  let first = false; try { first = !localStorage.getItem('lito-v13'); } catch (e) {}
+  if (first) {   // V13: temporada nueva para todos (Pulso en 0) y los Escudos que tenías pasan al servidor (máx. 3)
+    if (!HX) hxLoad(); HX.p = 0; HX.note = ''; HX.st = 0; hxSave();
+    invInit(); col.svq = (col.svq || []).concat([['inicio', Math.min(3, col.inv.est | 0)]]); col.v13msg = 1; saveColRaw();
+    try { localStorage.setItem('lito-v13', '1'); } catch (e) {}
+  }
+  if (await svReady()) { try { await svMe(); } catch (e) {} svSaveSoon(); }
+  try { svAcct(); } catch (e) {}
+  if (col.v13msg) v13Notice(40);
+}
+function v13Notice(n) {
+  const ok = !$('#homeView').hidden && $('#duelView').hidden && !document.querySelector('.sheet:not([hidden])') && $('#prizePop').hidden && !$('#com') && $('#tut').hidden && !(col && col.ecoMsg);
+  let guided = false; try { guided = !!localStorage.getItem('lito-guided'); } catch (e) {}
+  if (!ok || !guided) { if (n > 0) setTimeout(() => v13Notice(n - 1), 3000); return; }
+  showPrize('<div class="eco"><b class="ecot">Temporada nueva del Hexx</b><p class="sub">Desde la V13 el ranking es en línea: todos empiezan en el anillo I. Tu Pulso, tus Escudos y tu progreso se guardan en el servidor.</p><div class="ecor"><span class="o">El Hexx</span><span class="ar">→</span><span class="w">Necesita internet<small>Entrenar e Historia funcionan sin conexión</small></span></div></div>');
+  col.v13msg = 0; saveColRaw();
+}
+// Hexx con internet: antes de buscar rival se revisa la conexión
+function svGate(go) {
+  $('#seekBot').hidden = true; $('#seekT').textContent = 'Conectando'; $('#seekS').textContent = 'Revisando tu conexión con el Hexx…'; $('#seekClk').textContent = ''; $('#seek').hidden = false;
+  svReady().then(ok => ok ? svMe().then(() => true, () => false) : false).then(ok => { if ($('#seek').hidden) return; if (ok) go(); else { $('#seekT').textContent = 'Sin conexión'; $('#seekS').textContent = 'El Hexx necesita internet. Entrenar e Historia sí funcionan sin conexión.'; } });
+}
+// ---- ranking: top mundial y top de tu anillo ----
+let rkTab = 'all';
+document.addEventListener('click', async e => {   // V13: reportar un nombre ofensivo del ranking
+  const row = e.target.closest('#rkList .rkr'); if (!row || row.classList.contains('me')) return;
+  const full = row.dataset.rkN || '', m = /^(.*)#(\d{4})$/.exec(full); if (!m) return; const msg = $('#rkRep');
+  if (row.dataset.ask !== '1') { $$('#rkList .rkr').forEach(x => { x.dataset.ask = ''; x.classList.remove('ask'); }); row.dataset.ask = '1'; row.classList.add('ask'); msg.textContent = 'Toca otra vez a ' + full + ' para reportar su nombre.'; return; }
+  row.dataset.ask = ''; row.classList.remove('ask'); AU.tap();
+  try { const r = await svRpc('dk_report_name', { p_name: m[1], p_tag: m[2] }); msg.textContent = r === 'ok' ? 'Gracias: reportaste el nombre ' + full + '. Lo revisamos.' : r === 'ya' ? 'Ya habías reportado a ' + full + '.' : r === 'límite' ? 'Ya hiciste muchos reportes hoy.' : 'No se pudo reportar ese nombre.'; }
+  catch (x) { msg.textContent = 'No se pudo reportar. Revisa tu internet.'; }
+});
+async function rkOpen() { AU.tap(); rkTab = 'all'; $('#rkSheet').hidden = false; rkRender(); }
+async function rkRender() {
+  $$('#rkTabs [data-rk]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rk === rkTab)));
+  $('#rkList').innerHTML = '<p class="sub rkwait">Cargando…</p>'; $('#rkMe').textContent = '';
+  if (!(await svReady())) { $('#rkList').innerHTML = '<p class="sub">' + (/nombre no permitido/.test(SV.err || '') ? 'Tu nombre no se permite en el ranking. Cámbialo en tu Perfil.' : 'Sin conexión. El ranking necesita internet.') + '</p>'; return; }
+  try {
+    const me = await svMe(), ring = me ? me.anillo : hxRing();
+    const rows = await svRpc('dk_top', { p_ring: rkTab === 'all' ? null : ring, p_season: null, p_limit: 100 }) || [];
+    const mine = pname + '#' + ptag, nm = k => k === 6 ? 'Centro' : 'Anillo ' + ROMAN[k - 1];
+    $('#rkTabs [data-rk=ring]').textContent = nm(ring);
+    $('#rkMe').innerHTML = me ? 'Tú: <b>#' + (rkTab === 'all' ? me.lugar_mundial : me.lugar_anillo) + '</b> · ' + me.pulso + ' de Pulso · temporada ' + me.temporada : '';
+    $('#rkList').innerHTML = rows.length ? rows.map(r => '<div class="rkr' + (r.nombre === mine ? ' me' : '') + '" data-rk-n="' + esc(String(r.nombre)) + '"><span class="rkn">' + r.lugar + '</span><span class="rkh">' + (r.anillo === 6 ? '★' : ROMAN[r.anillo - 1]) + '</span><b>' + esc(String(r.nombre)) + '</b><span class="rkp">' + (r.pulso | 0) + '</span></div>').join('') : '<p class="sub">Todavía nadie en esta tabla. ¡Sé el primero!</p>';
+  } catch (e) { $('#rkList').innerHTML = '<p class="sub">No se pudo cargar el ranking. Intenta otra vez.</p>'; }
+}
+// ---- V13: Google (APK con el plugin SocialLogin). Vincula tu cuenta; en un teléfono nuevo recupera tu progreso ----
+const GOOGLE_WEB_ID = '125718525555-4u9val5qorft5oaggv54mmji63l11tvh.apps.googleusercontent.com';   // cliente Web (no es secreto)
+function svGoogleOk() { try { return SVC.on && NATIVE && !!(CAP.isPluginAvailable && CAP.isPluginAvailable('SocialLogin')); } catch (e) { return false; } }
+async function svGoogleToken() {
+  const SL = plug('SocialLogin'); await SL.initialize({ google: { webClientId: GOOGLE_WEB_ID } });
+  // V13: sin "scopes" (email y perfil ya vienen; en Android pedirlos truena) y con nonce: Google firma el hash y Supabase recibe el original
+  const raw = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
+  const r = await SL.login({ provider: 'google', options: { nonce: hash } });
+  const x = (r && r.result) || {}; if (!x.idToken) throw new Error('Google no devolvió la cuenta');
+  return { id_token: x.idToken, nonce: raw };
+}
+let gPend = null;
+async function svGoogle() {
+  const m = t => { $('#acctS').textContent = t; };
+  m('Abriendo Google…');
+  try {
+    const g = await svGoogleToken(), s = await svSession();
+    try {   // 1) vincular: tu cuenta de este teléfono queda guardada con Google
+      await svFetch('/auth/v1/token?grant_type=id_token', Object.assign({ provider: 'google', link_identity: true }, g), s.at);
+      SV.s.exp = 0; await svSession(); SV.s.google = true; svStore(); svSaveNow(); m('Cuenta vinculada con Google. Tu progreso queda guardado.'); AU.ready(); return;
+    } catch (e) { if (!/already|exist|linked/i.test(e.message + ' ' + (e.code || ''))) throw e; }
+    // 2) esa cuenta de Google ya tiene progreso (otro teléfono): preguntar antes de reemplazar
+    gPend = g; $('#gSheet').hidden = false; m('Esa cuenta de Google ya tiene progreso.');
+  } catch (e) { const d = String(e.message || e.code || 'error'); m(/cancel/i.test(d) ? 'Cancelaste el inicio con Google.' : 'No se pudo vincular con Google. Intenta otra vez. (' + d.slice(0, 70) + ')'); }
+}
+async function svGoogleLoad() {
+  const g = gPend; gPend = null; $('#gSheet').hidden = true; if (!g) return;
+  const m = t => { $('#acctS').textContent = t; };
+  try {
+    svKeep(await svFetch('/auth/v1/token?grant_type=id_token', Object.assign({ provider: 'google' }, g))); SV.s.google = true; svStore(); SV.regOk = false;
+    const r = await svRpc('dk_load');
+    if (!r || r.estado !== 'ok' || !r.data) { m('Entraste con Google, pero esa cuenta no tiene progreso guardado.'); return; }
+    bkPend = { d: r.data }; bkApply();   // reemplaza lo de este teléfono y recarga
+  } catch (e) { m('No se pudo cargar tu progreso: ' + (e.message || 'error')); }
+}
+// ---- cuenta en Configuración ----
+function svAcct() {
+  const el = $('#acctS'); if (!el) return;
+  if (!SVC.on) { el.textContent = 'Modo sin servidor (vista previa o pruebas)'; return; }
+  if (/nombre no permitido/.test(SV.err || '')) { el.textContent = 'Tu nombre no se permite en línea: cámbialo en tu Perfil.'; return; }
+  const ago = SV.saved ? Math.max(0, Math.round((Date.now() - SV.saved) / 60000)) : -1;
+  el.textContent = (SV.regOk ? SV.reg : pname + '#' + ptag) + ' · ' + (SV.regOk ? (ago < 0 ? 'conectado' : 'progreso guardado ' + (ago < 1 ? 'hace un momento' : 'hace ' + ago + ' min')) : 'sin conexión');
+  const gok = svGoogleOk(); $('#acctG').hidden = !gok || !!(SV.s && SV.s.google); if (gok && SV.s && SV.s.google) el.textContent += ' · Google ✓';
+}
+{ const base = hxGain; hxGain = function (res, oppRing, bot) { const g = base(res, oppRing, bot); svHexx(res, oppRing, bot); return g; }; }
+setTimeout(() => { svBoot().catch(() => {}); }, 1200);
+@@ 4336 4337 1
+function hxDefault() { return { p: 0, best: 0, cyc: hxCycle(), w: 0, l: 0, d: 0, rem: [null, null, null, null, null, null], note: '' }; }
+@@ 4343 4344 2
+  if (!Array.isArray(HX.rem)) HX.rem = [];
+  while (HX.rem.length < 6) HX.rem.push(null); if (HX.rem.length > 6) HX.rem.length = 6;
+@@ 4352 4352 1
+function remSlots() { const k = ringOf(Math.max(HX ? HX.p : 0, HX ? HX.best | 0 : 0)).k; return 4 + (k >= 3 ? 1 : 0) + (k >= 5 ? 1 : 0); }   // 4 al inicio; el anillo III y el V abren uno más
+@@ 4353 4354 1
+  const n = remSlots(), i = HX.rem.findIndex((x, j) => !x && j < n); if (i < 0) return null;
+@@ 4363 4364 1
