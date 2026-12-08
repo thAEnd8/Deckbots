@@ -215,7 +215,7 @@ async function rkRender() {
   } catch (e) { $('#rkList').innerHTML = '<p class="sub">No se pudo cargar el ranking. Intenta otra vez.</p>'; }
 }
 // ---- V13: Google (APK con el plugin SocialLogin). Vincula tu cuenta; en un teléfono nuevo recupera tu progreso ----
-const GOOGLE_WEB_ID = '125718525555-2op6th296op4lkugakc3a8224705g19m.apps.googleusercontent.com';   // cliente Web (no es secreto)
+const GOOGLE_WEB_ID = '125718525555-4u9val5qorft5oaggv54mmji63l11tvh.apps.googleusercontent.com';   // cliente Web (no es secreto)
 function svGoogleOk() { try { return SVC.on && NATIVE && !!(CAP.isPluginAvailable && CAP.isPluginAvailable('SocialLogin')); } catch (e) { return false; } }
 async function svGoogleToken() {
   const SL = plug('SocialLogin'); await SL.initialize({ google: { webClientId: GOOGLE_WEB_ID } });
