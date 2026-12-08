@@ -1,0 +1,6 @@
+@@ 6552 6553 1
+  const m = t => { SV.gmsg = { t: Date.now(), txt: t }; $('#acctS').textContent = t; };   // V13: el aviso de Google se queda 2 min (el guardado automático ya no lo tapa)
+@@ 6558 6559 1
+      SV.s.exp = 0; await svSession(); SV.s.google = true; svStore(); svSaveNow(); m('Cuenta vinculada con Google ✓. Tu progreso queda guardado.'); AU.ready(); return;
+@@ 6582 6582 1
+  if (SV.gmsg && Date.now() - SV.gmsg.t < 120000) el.textContent = SV.gmsg.txt;
