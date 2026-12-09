@@ -1,0 +1,282 @@
+#pgGar .ghero .grobfig .callout b{white-space:normal;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pgGar .ghero #gRobotInfo,#pgGar .ghero #gTrait{position:relative;z-index:2;min-width:0}
+#pgGar .ghero .grobfig{z-index:1;min-width:0}
+
+/* V13: datos del robot siempre dentro de su columna */
+#pgGar .ghero{grid-template-columns:150px minmax(0,1fr)!important}
+@media (max-width:440px){#pgGar .ghero{grid-template-columns:132px minmax(0,1fr)!important}}
+#gRobotInfo .rbn{flex-wrap:wrap;row-gap:0}#gRobotInfo .rbn b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#gRobotInfo .hbar{width:auto!important;max-width:100%}
+#gRobotInfo .eslots{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px!important;width:auto!important}
+#gRobotInfo .eslots u{min-width:0!important;width:auto!important}
+#gRobotInfo .lbl{gap:6px}#gRobotInfo .lbl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.przrow .ac svg { fill: none; stroke: #ffd34a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .przrow .ac svg .bolt { fill: #ffd34a; stroke: none; }
+.tlh svg .bolt { fill: var(--you); stroke: none; } #accSheet .btn .aci { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; } #accSheet .btn .aci .bolt { fill: currentColor; stroke: none; }
+.greq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}.greq span{font:600 11px var(--font-display);letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.greq span.y{color:#7ee08a;border-color:color-mix(in srgb,#7ee08a 45%,var(--line))}.greq span.n{color:#ff6b5a;border-color:#ff6b5a;background:color-mix(in srgb,#ff6b5a 12%,transparent)}
+.greq b{flex:1 1 100%;font:600 13px/1.35 var(--font-body);color:#ff8a7a;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#ff6b5a 12%,var(--panel));border:1px solid color-mix(in srgb,#ff6b5a 50%,var(--line))}.greq .btn-link{font-size:12px}
+.setrow#delAcct b{color:#ff8a7a}.btn.danger{background:linear-gradient(180deg,#ff6b5a,#d8432f);color:#fff;border-color:#ff6b5a}.delbtns{display:grid;gap:8px;margin-top:8px}
+#profNameMsg.bad{color:#ff8a7a}.rkr{cursor:pointer}.rkr.ask{outline:2px solid #ff6b5a;outline-offset:-2px}.rkrep{margin-top:8px;font-size:12px}
+.lic{display:grid;gap:8px;margin:8px 0;padding-left:18px;font-size:14px;line-height:1.4}.lic b{color:var(--fg)}
+#acctRow{grid-template-columns:40px 1fr}#acctRow #acctG{grid-column:2;justify-self:start}
+@@ 1279 1279 2
+    <div class="gsets" id="gSets" role="group" aria-label="Configuraciones guardadas"></div>
+    <div class="gtabs segs" id="gTabs"></div>
+@@ 1281 1281 1
+      <div class="grobfig" id="gRobFig"></div>
+@@ 1282 1282 2
+      <p class="gtrait" id="gTrait"></p>
+      <button class="persbtn g" id="persGar">✎ Skin y aspecto</button>
+@@ 1284 1285 1
+    <div class="sec" id="gHandSec">
+@@ 1286 1286 1
+      <div class="greq" id="gReq"></div>
+@@ 1289 1290 0
+@@ 1296 1296 6
+    <div class="sec" id="sEl" hidden>
+      <div class="sec-t"><h3>Elementos · en todas tus cartas</h3><span class="count" id="eCount"></span></div>
+      <div class="elpick" id="gElPick"></div>
+      <div class="elcards" id="gElCards"></div>
+      <p class="sub" id="gElTxt"></p>
+    </div>
+@@ 1300 1306 0
+@@ 1309 1311 1
+      <p class="sub gmhint">Toca un espacio para elegir su módulo.</p>
+@@ 1316 1318 2
+    <h2>Tienda</h2>
+    <div class="segs" id="recTabs" role="tablist" aria-label="Tienda"><button role="tab" data-rt="rul" aria-selected="true">Ruleta</button><button role="tab" data-rt="mer" aria-selected="false">Mejoras</button><button role="tab" data-rt="cos" aria-selected="false">Cosméticos</button></div>
+@@ 1320 1321 1
+      <p class="cslab" id="csLab">Toca una sección para ver qué trae</p><div class="csbox" id="csBox"><div class="cstrack" id="csTrack"></div><i class="csmark" aria-hidden="true"></i><div class="csfx" id="csFx"></div></div>
+@@ 1322 1322 1
+      <div class="tierchips" id="tierChips"></div>
+@@ 1323 1323 3
+<div id="colMis" hidden></div>
+      <div id="recMis"><h3 class="merh">Misiones</h3><button class="claimb" id="claimBtn" hidden></button><div id="misTop" class="rstats"></div><div id="misList"></div></div>
+      <div class="cdrow"><button class="btn ghost" id="cdBtn">🎁 Canjear código</button></div>
+@@ 1324 1325 1
+      
+@@ 1326 1330 6
+
+    <div id="recCos" hidden>
+      <p class="sub">Con fragmentos cambias cómo te ves. No dan ventaja en combate.</p>
+      <p class="sub colmsg" id="colMsg" aria-live="polite"></p>
+      <div class="ctabs" id="colTabs"></div>
+      <div class="cgrid" id="colGrid"></div>
+@@ 1343 1345 0
+@@ 1349 1349 6
+    <div class="money" id="hxMoney">
+      <span class="mc tk" id="hxTk" aria-label="Tickets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2.5"/><circle cx="3" cy="12" r="2" class="cut"/><circle cx="21" cy="12" r="2" class="cut"/></svg><b></b></span>
+      <span class="mc fr" id="hxFr" aria-label="Fragmentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path class="t" d="M12 2l8 5-8 5-8-5z"/></svg><b></b></span>
+      <span class="mc nu" id="hxNu" aria-label="Núcleos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="h" cx="12" cy="12" r="4.5"/><circle class="c" cx="12" cy="12" r="2.2"/></svg><b></b></span>
+      <span class="mc pu" id="hxPulse" aria-label="Pulso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="none"/><path d="M5 13h3l2-4 3 7 2-5 1 2h3" fill="none" class="l"/></svg><b></b></span>
+    </div>
+@@ 1350 1350 1
+    <button class="rkbtn" id="rkBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>Ranking</button>
+@@ 1352 1352 1
+    <div class="hxsum"><button class="sumc rm" id="sumRem"></button><button class="sumc ms" id="sumMis"></button></div>
+@@ 1360 1361 1
+    <p class="hxver"><span class="rec"></span> · v13.0</p>
+@@ 1384 1384 1
+    <div class="entact"><button class="seekb" id="entGo"><b></b><small></small></button></div>
+@@ 1387 1388 1
+    <div class="phero"><div id="profAv" class="profav"></div><input id="profName" class="field pname" maxlength="14" autocomplete="off" aria-label="Nombre (máx. 14 letras)"><small class="sub" id="profNameMsg">Toca el nombre para cambiarlo</small><div id="profLv" class="plv"></div><div id="profTag" class="ptag"></div><span id="profRob" class="profrob mini"></span><button class="persbtn" id="persProf">✎ Personalizar</button></div>
+@@ 1391 1392 1
+    <h3 class="rh">Herramientas</h3>
+@@ 1395 1400 7
+    <h3 class="rh">Récords</h3>
+    <div id="profRecs" class="precs"></div>
+    <h3 class="rh" id="profLogT">Logros</h3>
+    <div id="profLog" class="plog"></div>
+    <h3 class="rh">Colección</h3>
+    <div id="profCol" class="pcol"></div>
+    <p class="sub">Tu progreso se guarda en este teléfono y en el servidor. Para pasarlo a otro teléfono, usa Respaldar progreso en Configuración.</p>
+@@ 1408 1408 3
+    <div class="setrow"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></i><div class="stx"><b>Efectos reducidos</b><small>Menos partículas y temblor si tu teléfono va lento</small></div><button class="tg" id="fxTg" aria-label="Efectos reducidos" aria-pressed="false"></button></div>
+    <div class="setrow"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M3 9v6M21 9v6"/></svg></i><div class="stx"><b>Vibración</b><small>Al golpear, al ganar premios y en la Sobrecarga</small></div><button class="tg" id="vibTg" aria-label="Vibración" aria-pressed="true"></button></div>
+    <div class="setrow"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></i><div class="stx"><b>Consejos de P.I.D.</b><small>Avisos que explican cada pantalla</small></div><button class="tg" id="tipsTg" aria-label="Consejos de P.I.D." aria-pressed="true"></button></div>
+@@ 1409 1411 4
+    <div class="setrow" id="acctRow"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></i><div class="stx"><b>Tu cuenta</b><small id="acctS">…</small></div><button class="chipbtn" id="acctG" hidden>Vincular con Google</button></div>
+    <button class="setrow link" id="delAcct"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></i><div class="stx"><b>Borrar mi cuenta</b><small>Borra tu cuenta y tus datos del servidor</small></div><span class="go">›</span></button>
+    <button class="setrow link" id="bkSave"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></i><div class="stx"><b>Respaldar progreso</b><small>Crea un archivo cifrado con todo tu avance</small></div><span class="go">›</span></button>
+    <button class="setrow link" id="bkLoad"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 5h16"/></svg></i><div class="stx"><b>Recuperar progreso</b><small>Elige tu archivo de respaldo en este teléfono</small></div><span class="go">›</span></button>
+@@ 1414 1415 4
+    <a class="setrow link" id="privBtn" href="https://github.com/thAEnd8/Deckbots/blob/main/PRIVACIDAD.md" target="_blank" rel="noopener"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg></i><div class="stx"><b>Aviso de privacidad</b><small>Qué datos usa el juego y cómo borrarlos</small></div><span class="go">›</span></a>
+    <button class="setrow link" id="licBtn"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></i><div class="stx"><b>Licencias</b><small>Fuentes y herramientas que usa Deckbots</small></div><span class="go">›</span></button>
+    <a class="setrow link" id="reportBtn" href="mailto:thaend.games.8@gmail.com"><i class="shx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12H9l-4 4z"/></svg></i><div class="stx"><b>Reportar un problema</b><small>Abre un correo con tu versión y teléfono</small></div><span class="go">›</span></a>
+    <p class="ver">Deckbots · v12.0</p>
+@@ 1419 1420 1
+  <button data-go="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11z"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M10 20v-4h4v4"/></svg><em>Tienda</em><i class="bdg" id="tkBadge" hidden></i></button>
+@@ 1435 1436 1
+      <p class="sub">No hay nadie conectado cerca de tu anillo. Contra el bot ganas menos Pulso (+20 / −12).</p>
+@@ 1459 1459 8
+<div class="sheet" id="accSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-label="Acelerar remanente">
+    <h2 id="accT"></h2>
+    <p class="sub" id="accS"></p>
+    <div class="accb" id="accB"></div>
+    <button class="btn ghost" id="accX">Cerrar</button>
+  </div>
+</div>
+@@ 1468 1468 73
+<div class="sheet" id="persSheet" hidden>
+  <div class="sheet-card perscard" role="dialog" aria-label="Personalizar">
+    <div class="persh"><h2>Personalizar</h2><button class="icon-btn" id="persX" aria-label="Cerrar">✕</button></div>
+    <div class="persprev" id="persPrev"></div>
+    <div class="ctabs" id="persTabs"></div>
+    <p class="sub" id="persCnt"></p>
+    <p class="sub colmsg" id="persMsg" aria-live="polite"></p>
+    <div class="cgrid" id="persGrid"></div>
+  </div>
+</div>
+<div class="sheet" id="toolSheet" hidden>
+  <div class="sheet-card toolcard" role="dialog" aria-label="Herramientas">
+    <div class="persh"><h2>Herramientas</h2><button class="icon-btn" id="toolX" aria-label="Cerrar">✕</button></div>
+    <p class="sub">Lo que tienes, qué hace y dónde se usa.</p>
+    <div id="toolBody"></div>
+  </div>
+</div>
+<div class="sheet" id="modSheet" hidden>
+  <div class="sheet-card modcard" role="dialog" aria-label="Elegir módulo">
+    <div class="persh"><h2 id="modT">Módulos</h2><button class="icon-btn" id="modX" aria-label="Cerrar">✕</button></div>
+    <p class="sub" id="modS"></p>
+    <div class="pgrid" id="gMods"></div>
+    <div class="gup" id="gUp"></div>
+  </div>
+</div>
+<div class="sheet" id="secSheet" hidden>
+  <div class="sheet-card seccard" role="dialog" aria-label="Qué trae esta sección">
+    <h2 id="secT"></h2>
+    <div id="secL"></div>
+    <p class="sub" id="secN"></p>
+    <button class="btn" id="secOk">Entendido</button>
+  </div>
+</div>
+<div class="sheet" id="gSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-label="Cargar progreso de Google">
+    <h2>¿Cargar tu progreso?</h2>
+    <p class="sub">Esa cuenta de Google ya tiene progreso guardado (de otro teléfono). Si lo cargas, se reemplaza lo que hay en este teléfono.</p>
+    <div class="row2"><button class="btn ghost" id="gNo">Cancelar</button><button class="btn" id="gYes">Cargar mi progreso</button></div>
+  </div>
+</div>
+<div class="sheet" id="delSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-label="Borrar mi cuenta">
+    <h2>Borrar mi cuenta</h2>
+    <p class="sub">Se borra del servidor, para siempre: tu cuenta (y el vínculo con Google), tu nombre en el ranking, tu Pulso, tus Escudos y tu progreso guardado en línea.</p>
+    <p class="sub">Lo que tienes en este teléfono se queda. Si vuelves a jugar en línea, se crea una cuenta nueva desde 0 de Pulso.</p>
+    <p class="sub" id="delMsg"></p>
+    <div class="delbtns"><button class="btn danger" id="delGo">Borrar mi cuenta</button><button class="btn ghost" id="delX">Cancelar</button></div>
+  </div>
+</div>
+<div class="sheet" id="licSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-label="Licencias">
+    <div class="persh"><h2>Licencias</h2><button class="icon-btn" id="licX" aria-label="Cerrar">✕</button></div>
+    <p class="sub">Deckbots usa estas piezas de otras personas. Gracias.</p>
+    <ul class="lic">
+      <li><b>Chakra Petch</b> (Cadson Demak) e <b>Inter</b> (Rasmus Andersson): fuentes con licencia SIL Open Font License 1.1.</li>
+      <li><b>Capacitor</b> y sus plugins (Ionic): licencia MIT.</li>
+      <li><b>Capacitor Social Login</b> (Cap-go): licencia Mozilla Public License 2.0. Inicio con Google.</li>
+      <li><b>Supabase</b>: servidor de cuentas, ranking y duelos en línea.</li>
+      <li><b>Firebase Cloud Messaging</b> (Google): avisos push.</li>
+    </ul>
+    <p class="sub">Los textos completos de cada licencia vienen dentro del juego: <a href="licencias.txt" target="_blank" rel="noopener">ver licencias.txt</a>.</p>
+  </div>
+</div>
+<div class="sheet" id="rkSheet" hidden>
+  <div class="sheet-card rkcard" role="dialog" aria-label="Ranking del Hexx">
+    <div class="persh"><h2>Ranking</h2><button class="icon-btn" id="rkX" aria-label="Cerrar">✕</button></div>
+    <div class="segs" id="rkTabs" role="tablist"><button role="tab" data-rk="all" aria-selected="true">Mundial</button><button role="tab" data-rk="ring" aria-selected="false">Mi anillo</button></div>
+    <p class="sub rkme" id="rkMe"></p>
+    <div class="rklist" id="rkList"></div>
+    <p class="sub rkrep" id="rkRep">¿Un nombre ofensivo? Tócalo para reportarlo.</p>
+    <p class="sub">Temporada = ciclo del Hexx (28 días). Al terminar bajas 2 anillos.</p>
+  </div>
+</div>
+@@ 1501 1501 1
+      <p class="armhint" id="armHint" hidden></p>
+@@ 1517 1517 2
+<div class="holdcard" id="holdCard" hidden></div>
+<div class="chgov" id="chgOv" hidden><div class="chgring" id="chgRing"><b id="chgN">+0</b><small>daño extra</small></div><p>¡Toca rápido para cargar la Sobrecarga!</p><i class="chgbar"></i></div>
+@@ 1538 1541 3
+    <p class="sub"><b>Energía:</b> empiezas con la de tu robot, recuperas 2 por turno (máximo 10) y 1 extra si tu Defensa o Desvío aciertan. Nunca empiezas un turno con menos de 2, y si llevas 3 turnos seguidos empezando con 2, el tercero empiezas con 3.</p>
+    <p class="sub"><b>Racha y Sobrecarga:</b> la racha sube 1 cuando aciertas o ganas el intercambio, y se pierde si te golpean sin que golpees o si tu golpe falla. Con 5 puedes usar la Sobrecarga: quita 45 y siempre pega. Al usarla, toca rápido para cargarla: hasta +15 contra bots y +10 en línea. La Defensa frena una parte y el Desvío la reduce, pero nunca quita menos de 20; si te la reducen, te quedan 2 de racha. El rival también tiene la suya.</p>
+    <p class="sub">Gana quien deje al rival sin vida; tras 30 turnos gana quien tenga más. Del turno 20 en adelante siempre hay un evento de ataque (Golpes pesados o Frenesí).</p>
+@@ 1542 1543 1
+    <p class="sub"><b>Elementos:</b> en el Garaje puedes poner un cristal en cada una de tus cartas. Se activa cuando esa carta golpea o acierta. Fuego quema 4 por 2 turnos (puede debilitar), Hielo quita 1 de recarga por 2 turnos, Veneno hace 2 por turno durante 3 (se acumula, pero no baja de 1 de vida), Energía sube 1 tu racha, Acero te da coraza de 6 (en una Defensa también apaga y evita la quemadura), Rayo le quita 2 de energía al rival, Agua te cura 4, Viento hace que tu siguiente carta cueste 1 menos, Magneto hace que la siguiente carta del rival cueste 1 más y Luz te quita la quemadura, el veneno y el hielo (y si no traes nada, te cura 3).</p>
+@@ 1547 1548 1
+    <p class="sub"><b>Dificultad:</b> Fácil (rival con 17 % menos de vida; ganas cerca de 2 de cada 3), Normal (43 % más de vida y +2 de daño; ganas cerca de 1 de cada 4) y Difícil (60 % más de vida y +3 de daño, aprende cómo juegas; ganas cerca de 1 de cada 7).</p>
+@@ 1561 1561 1
+    <div class="money przrow" id="endPrz" hidden></div>
+@@ 1563 1567 2
+    <div class="endsmall"><button class="btn ghost" id="endLog">Historial</button><button class="btn ghost" id="endGarage">Garaje</button><button class="btn ghost" id="endHome">Inicio</button></div>
+    <button class="btn-link" id="endShare">Retar a un amigo</button>
+@@ 1599 1599 1
+    <ul class="infomx" id="infoX" hidden></ul>
+@@ 1621 1622 4
+    <div class="bkwho" id="bkWho" hidden></div>
+    <input type="file" id="bkFile" accept="*/*" hidden>
+    <button class="btn-link bkold" id="bkOldBtn" hidden>¿Tienes un código de la versión anterior?</button>
+    <textarea id="bkCode" class="bkcode" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Código de respaldo de la versión anterior" hidden></textarea>
+@@ 1623 1624 10
+    <div class="buyrow"><button class="btn ghost" id="bkNo">Cerrar</button><button class="btn gold" id="bkOk">Guardar archivo</button></div>
+  </div>
+</div>
+<div class="sheet" id="cdSheet" hidden>
+  <div class="sheet-card bkcard" role="dialog" aria-labelledby="cdT">
+    <h2 id="cdT">Canjear código</h2>
+    <p class="sub">Escribe un código que hayas visto en las redes de Deckbots. Cada código se canjea una vez y tiene fecha de caducidad.</p>
+    <input id="cdIn" class="field cdin" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="EJEMPLO: NAVIDAD26" aria-label="Código">
+    <p class="bkmsg" id="cdMsg" aria-live="polite"></p>
+    <div class="buyrow"><button class="btn ghost" id="cdNo">Cerrar</button><button class="btn gold" id="cdOk">Canjear</button></div>
+@@ 1645 1646 1
+const CFG = { hp: 100, energy: 5, maxEnergy: 10, regen: 2, bonus: 1, maxTurns: 30, scMax: 5, overDmg: 45, overMin: 20, overGuard: 0.7, overKeep: 2, chgTap: 3, chgMax: 15, chgNetTap: 1, chgNetMax: 10, chgBot: { easy: 4, normal: 8, hard: 12 }, handSize: 5, passiveSlots: 2, enFloor: 2, lowBoost: true };
+@@ 1651 1653 2
+  fast:     { id: 'fast',     name: 'Pulso',     type: 'attack', r: 'b', cost: 2, dmg: 16, interrupt: true, text: 'Quita 16 de vida. Si el rival juega Habilidad, la interrumpe: esa Habilidad hace la mitad.' },
+  heavy:    { id: 'heavy',    name: 'Derrumbe',  type: 'attack', r: 'r', cost: 4, dmg: 27, breakArm: true, crack: 2, text: 'Quita 27 de vida, rompe la coraza de Acero y deja 1 de daño extra por turno durante 2 turnos.' },
+@@ 1659 1660 1
+  dodge:    { id: 'dodge',    name: 'Giro',      type: 'dodge',  r: 'g', cost: 1, graze: 3, nextDisc: true, text: 'Evita la Habilidad y, si lo logra, tu siguiente carta cuesta 1 menos. Si te golpea un Ataque, recibes 3 menos.' },
+@@ 1661 1663 2
+  cauce:    { id: 'cauce',    name: 'Cauce',     type: 'dodge',  r: 'g', cost: 2, gain: 6, graze: 3, text: 'Evita la Habilidad y, si lo logra, recuperas 6 de energía. Si te golpea un Ataque, recibes 3 menos.' },
+  espejismo:{ id: 'espejismo',name: 'Espejismo', type: 'dodge',  r: 'b', cost: 2, drain: 6, graze: 3, text: 'Evita la Habilidad y, si lo logra, el rival pierde 6 de energía. Si te golpea un Ataque, recibes 3 menos.' },
+@@ 1664 1666 2
+  light:    { id: 'light',    name: 'Grieta',    type: 'skill',  r: 'b', cost: 4, dmg: 20, slow: true, text: 'Quita 20 de vida y, si golpea, el rival recupera 1 de energía menos el siguiente turno.' },
+  crush:    { id: 'crush',    name: 'Implosión', type: 'skill',  r: 'r', cost: 8, dmg: 41, richBonus: 10, text: 'Quita 41 de vida, y 10 más si el rival tiene 6 o más de energía.' },
+@@ 1684 1685 6
+  acero:   { n: 'Acero',   c: '#b4bdca', t: 'Coraza: el siguiente golpe que recibas hace 6 menos. En una Defensa, además apaga tu quemadura y no te pueden quemar mientras dure la coraza.' },
+  rayo:    { n: 'Rayo',    c: '#9d8cff', t: 'Descarga: el rival pierde 2 de energía en ese momento.' },
+  agua:    { n: 'Agua',    c: '#3aa0ff', t: 'Te curas 4 de vida.' },
+  viento:  { n: 'Viento',  c: '#7fe3c4', t: 'Tu siguiente carta cuesta 1 de energía menos.' },
+  iman:    { n: 'Magneto', c: '#ff5f9e', t: 'La siguiente carta del rival cuesta 1 de energía más.' },
+  luz:     { n: 'Luz',     c: '#fff1a8', t: 'Te quita la quemadura, el veneno y el hielo que traigas encima; si no traes nada, te curas 3.' }
+@@ 1686 1687 1
+const ELEM_IDS = Object.keys(ELEMS), EL_MAX = 5, EL_EACH = 2;   // V12: máximo 2 cartas con el mismo elemento   // desde la V12: cristal en todas las cartas de la mano
+@@ 1699 1704 5
+  reflex:   { robot: 'petreo',  name: 'Reflejos',         short: 'Reflejos', defBoost: 6, text: 'Si tu Defensa o Desvío aciertan, tu siguiente golpe hace +6.' },
+  stone: { robot: 'petreo', name: 'Versátil', short: 'Versátil', adaptAdd: 1, text: 'Adaptable te da 2 de energía en vez de 1.' },
+  fury:     { robot: 'petreo',  name: 'Furia',            short: 'Furia',    fury: 3, text: 'Tus golpes hacen +3 de daño mientras tengas menos vida que el rival.' },
+  g_roca:   { robot: 'granito', name: 'Lecho de roca',    short: 'Lecho',    dr: 2,    text: 'Cada golpe que recibes hace 2 menos de daño.' },
+  g_carga: { robot: 'granito', name: 'Coraza viva', short: 'Coraza', hardAdd: 4, hardStep: 1, text: 'Endurecer sube 3 por golpe y llega hasta 8.' },
+@@ 1705 1710 17
+  g_terco: { robot: 'granito', name: 'Inamovible', short: 'Inamovible', overRed: 15, text: 'La Sobrecarga del rival te hace 15 menos.' },
+  c_reson: { robot: 'cuarzo', name: 'Chispazo', short: 'Chispazo', atkDmg: 4, text: 'Tus Ataques hacen +4 de daño.' },
+  c_filo:   { robot: 'cuarzo',  name: 'Filo de cristal',  short: 'Filo',     edge: 2, text: 'Todos tus golpes hacen +2 de daño.' },
+  c_templa: { robot: 'cuarzo', name: 'Facetas', short: 'Facetas', skillDisc: 1, text: 'Tus Habilidades cuestan 1 menos.' },
+  c_destello:{ robot: 'cuarzo', name: 'Destello',         short: 'Destello', start: 2, edge: 2, text: 'Empiezas con 2 de energía extra y tus golpes hacen +2 de daño.' },
+  o_luz: { robot: 'opalo', name: 'Reflejo de luz', short: 'Reflejo', healHit: 4, text: 'Cuando tu rasgo te cura, el rival recibe 4 de daño.' },
+  o_calma:  { robot: 'opalo',   name: 'Calma',            short: 'Calma',    healAdd: 4, text: 'Tu rasgo cura 11 en vez de 7.' },
+  o_eco: { robot: 'opalo', name: 'Sanación', short: 'Sanación', idleHeal: 1, text: 'Te curas 1 en los turnos en que nadie recibe daño.' },
+  o_nacar:  { robot: 'opalo',   name: 'Nácar',            short: 'Nácar',    healEn: 3, text: 'Cuando tu rasgo te cura, también ganas 3 de energía.' },
+  x_filo: { robot: 'obsidiana', name: 'Filo negro', short: 'Filo negro', cutMax: 1, text: 'Los cortes llegan hasta 4 en vez de 3.' },
+  x_rabia: { robot: 'obsidiana', name: 'Erupción', short: 'Erupción', overCut: 2, text: 'Tu Sobrecarga hace +8 por corte en vez de +6.' },
+  x_chispa: { robot: 'obsidiana', name: 'Chispa',         short: 'Chispa',   cut0: 1, text: 'El rival empieza el duelo con 1 corte.' },
+  x_vidrio: { robot: 'obsidiana', name: 'Astilla', short: 'Astilla', dodgeCut: 1, text: 'Tu Desvío acertado le pone 1 corte al rival.' },
+  r_veta:   { robot: 'rodonita', name: 'Veta oscura',     short: 'Veta',     steal: 1, text: 'Tu rasgo roba 2 de energía en vez de 1.' },
+  r_presion: { robot: 'rodonita', name: 'Opresión', short: 'Opresión', lowEn: 4, text: 'Si el rival tiene 2 o menos de energía, tus golpes hacen +4.' },
+  r_coraza: { robot: 'rodonita', name: 'Espinas', short: 'Espinas', dotAdd: 2, text: 'Tu quemadura y tu veneno hacen 2 más de daño por turno.' },
+  r_raiz:   { robot: 'rodonita', name: 'Savia',           short: 'Savia',    healSteal: 3, text: 'Te curas 3 cada vez que tu rasgo roba energía.' }
+@@ 1712 1713 1
+  m_nuc:   { part: 'head', r: 'r', name: 'Núcleo comprimido', costHp: 25, pro: 'Tu racha sube +3 (máximo 5).', con: 'Pierdes 25 de vida.' },
+@@ 1715 1717 2
+  m_blind: { part: 'body', r: 'b', name: 'Blindaje',          costEn: 1,  pro: 'Este turno recibes la mitad del daño.', con: 'Cuesta 1 de energía.' },
+  m_reac:  { part: 'body', r: 'r', name: 'Reactor inestable', costHp: 14, pro: 'Ganas 5 de energía ahora.', con: 'Pierdes 14 de vida.' },
+@@ 1718 1719 1
+  m_imp:   { part: 'legs', r: 'b', name: 'Impulso',           costHp: 10, pro: 'Ganas 2 de racha ahora.', con: 'Pierdes 10 de vida.' },
+@@ 1721 1722 1

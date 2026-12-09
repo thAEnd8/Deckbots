@@ -1,0 +1,12 @@
+@@ 5881 5882 5
+const cleanName = s => { const n = String(s || 'Rival').replace(/[<>&"#]/g, '').slice(0, 14) || 'Rival'; return nameOk(n) ? n : 'Jugador'; };   // V13: el nombre ofensivo de un rival se ve como "Jugador"
+function nameGate() {   // V13: con un nombre que no se permite no se juega en línea (aunque venga de antes del filtro)
+  if (nameOk(pname)) return false;
+  $('#pvp').hidden = true; goPage('prof'); const m = $('#profNameMsg'); m.textContent = 'Tu nombre no se permite en línea. Cámbialo aquí para jugar.'; m.classList.add('bad'); return true;
+}
+@@ 5923 5923 1
+  if (nameGate()) return;
+@@ 5939 5939 1
+  if (nameGate()) return;
+@@ 6833 6833 1
+  if (nameGate()) return;

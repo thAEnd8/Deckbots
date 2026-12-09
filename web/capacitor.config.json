@@ -10,6 +10,20 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_deckbots",
       "iconColor": "#3FD9D2"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "alert",
+        "sound"
+      ]
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": false,
+        "twitter": false
+      }
     }
   }
 }

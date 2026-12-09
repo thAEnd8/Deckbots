@@ -1,0 +1,188 @@
+    '<g filter="url(#b3-blur2)"><path d="M-10 96 C60 40 120 100 190 62 S310 34 370 70 L370 40 C300 8 200 60 130 30 S20 40 -10 56Z" fill="url(#b3-aur1)" opacity=".7"/><path d="M-10 112 C80 76 150 118 230 88 S330 76 370 96 L370 80 C310 58 230 90 150 68 S40 82 -10 90Z" fill="url(#b3-aur1)" opacity=".45"/></g>' +
+    '<path d="M0 118 L40 104 L80 112 L130 96 L170 108 L220 92 L270 110 L320 100 L360 108 V126 H0Z" fill="#0a0f20"/>' +
+    '<rect y="124" width="360" height="20" fill="#0d1530"/><g opacity=".3" filter="url(#b3-blur2)"><path d="M0 130 C80 126 150 136 230 128 S330 126 360 130" stroke="url(#b3-aur1)" stroke-width="5" fill="none"/></g>'],
+  hexx: ['Corazón del Hexx', 'o',
+    '<rect width="360" height="144" fill="url(#b3-hx)"/>' +
+    '<g fill="none" stroke="url(#b3-gold)" stroke-width="1.2" opacity=".35">' + (() => { let o = ''; for (let r = 0; r < 6; r++) for (let c = 0; c < 14; c++) { const x = c * 28 + (r % 2) * 14 - 10, y = r * 25 + 8, d = Math.hypot(x - 180, y - 104); if (d < 50) continue; o += '<path d="M' + x + ' ' + (y - 12) + ' l11 6 v12 l-11 6 l-11 -6 v-12z" opacity="' + Math.max(.15, 1 - d / 220).toFixed(2) + '"/>'; } return o; })() + '</g>' +
+    '<g opacity=".35" stroke="#ffd34a" stroke-width="2">' + [...Array(12)].map((_, i) => { const a = i * 30 * Math.PI / 180; return '<path d="M' + (180 + 34 * Math.cos(a)).toFixed(1) + ' ' + (104 + 34 * Math.sin(a)).toFixed(1) + ' L' + (180 + 140 * Math.cos(a)).toFixed(1) + ' ' + (104 + 140 * Math.sin(a)).toFixed(1) + '"/>'; }).join('') + '</g>' +
+    '<g transform="translate(180 104) scale(.78) translate(-180 -80)"><circle cx="180" cy="80" r="56" fill="#ffd34a" opacity=".18" filter="url(#b3-blur)"/>' +
+    '<g filter="url(#cz-glow)"><polygon points="180,36 218,58 218,102 180,124 142,102 142,58" fill="none" stroke="url(#b3-gold)" stroke-width="4"/><polygon points="180,56 200,68 200,92 180,104 160,92 160,68" fill="url(#b3-gold)"/><polygon points="180,56 200,68 180,80 160,68" fill="#fff8d8" opacity=".7"/></g></g>' + dots(22, 21, 60, 300, 20, 140, '#ffd34a', .9)],
+  mina: ['Mina', 'g',
+    '<rect width="360" height="144" fill="url(#b3-min)"/>' +
+    '<path d="M0 0 H360 V40 Q300 56 240 44 Q180 34 120 48 Q60 58 0 44Z" fill="#14100b"/>' +
+    '<path d="M110 144 L170 70 H190 L250 144Z" fill="#1c160f"/><path d="M150 144 L176 74 M210 144 L184 74" stroke="#5a4a36" stroke-width="3"/>' + [80, 92, 108, 126].map((y, i) => '<path d="M' + (176 - (y - 74) * .42 - 4) + ' ' + y + ' H' + (184 + (y - 74) * .42 + 4) + '" stroke="#3e3226" stroke-width="' + (2 + i) + '"/>').join('') +
+    '<g stroke="#6b5a44" stroke-width="6"><path d="M40 144 V60"/><path d="M110 144 V60"/><path d="M34 62 H116"/><path d="M250 144 V60"/><path d="M320 144 V60"/><path d="M244 62 H326"/></g>' +
+    '<circle cx="75" cy="76" r="26" fill="url(#b3-lamp)"/><rect x="71" y="68" width="8" height="12" rx="2" fill="#ffcf7a"/><circle cx="285" cy="76" r="26" fill="url(#b3-lamp)"/><rect x="281" y="68" width="8" height="12" rx="2" fill="#ffcf7a"/>' +
+    '<g transform="translate(168 104)"><path d="M-14 0 H38 L32 22 H-8Z" fill="#5a4a38"/><path d="M-10 0 l6 -8 l10 4 l10 -6 l12 6 l8 4Z" fill="#c0a060"/><circle cx="-2" cy="24" r="5" fill="#2b241c"/><circle cx="26" cy="24" r="5" fill="#2b241c"/></g>' + dots(14, 8, 40, 320, 30, 120, '#ffcf7a', .6)],
+  bosque: ['Bosque de cristal', 'b',
+    '<rect width="360" height="144" fill="url(#b3-bos)"/>' + stars(30, 23, 2, 70) +
+    '<g opacity=".45">' + crys(30, 144, 70, 10, '#3a3a8a', '#8a8aff') + crys(110, 144, 90, 12, '#3a3a8a', '#8a8aff') + crys(200, 144, 76, 11, '#3a3a8a', '#8a8aff') + crys(300, 144, 96, 13, '#3a3a8a', '#8a8aff') + '</g>' +
+    crys(60, 144, 80, 12, 'url(#b3-cp)', '#fff') + crys(150, 144, 104, 15, 'url(#b3-cb)', '#fff') + crys(176, 144, 60, 9, 'url(#b3-cp)', '#fff') + crys(250, 144, 88, 13, 'url(#b3-cb)', '#fff') + crys(330, 144, 70, 11, 'url(#b3-cp)', '#fff') + crys(20, 144, 44, 8, 'url(#b3-cb)', '#fff') +
+    '<rect y="128" width="360" height="16" fill="#14123a" opacity=".8"/>' + dots(30, 31, 0, 360, 30, 140, '#c8b4ff', 1.1)],
+  ciudad: ['Ciudad del Hexx', 'b',
+    '<rect width="360" height="144" fill="url(#b3-ciu)"/>' + stars(24, 41, 2, 50) +
+    '<g fill="#0e1a2c">' + [[0, 80, 26], [30, 70, 20], [56, 88, 30], [90, 64, 18], [250, 74, 22], [276, 60, 18], [298, 84, 26], [328, 70, 32]].map(([x, y, w]) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (144 - y) + '"/>').join('') + '</g>' +
+    '<g fill="#152a40">' + [[10, 96, 24], [40, 90, 28], [74, 104, 24], [104, 86, 20], [236, 92, 26], [266, 100, 20], [290, 94, 30], [324, 102, 36]].map(([x, y, w]) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (144 - y) + '"/>').join('') + '</g>' +
+    (() => { let s = 5, o = ''; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 46; i++) { const side = r() < .5, x = side ? r() * 130 : 236 + r() * 124, y = 70 + r() * 66; o += '<rect x="' + x.toFixed(0) + '" y="' + y.toFixed(0) + '" width="3" height="3" fill="' + (r() < .7 ? '#3fd9d2' : '#ffd34a') + '" opacity="' + (.4 + r() * .6).toFixed(2) + '"/>'; } return o; })() +
+    '<path d="M150 144 L164 54 H196 L210 144Z" fill="#0b1626"/><circle cx="180" cy="46" r="34" fill="#3fd9d2" opacity=".18" filter="url(#b3-blur)"/>' +
+    '<g filter="url(#cz-glow)"><polygon points="180,22 202,34 202,58 180,70 158,58 158,34" fill="none" stroke="#3fd9d2" stroke-width="3"/><polygon points="180,36 190,42 190,52 180,58 170,52 170,42" fill="#3fd9d2"/></g>' +
+    '<rect y="104" width="360" height="40" fill="url(#b3-fog)"/>'],
+  tormenta: ['Tormenta', 'r',
+    '<rect width="360" height="144" fill="url(#b3-tor)"/><circle cx="140" cy="70" r="80" fill="url(#b3-flash)"/>' +
+    '<g fill="#1a1226"><ellipse cx="60" cy="20" rx="90" ry="26"/><ellipse cx="200" cy="14" rx="110" ry="24"/><ellipse cx="330" cy="24" rx="80" ry="24"/></g><g fill="#2a1e3a"><ellipse cx="110" cy="34" rx="70" ry="16"/><ellipse cx="270" cy="38" rx="80" ry="16"/></g>' +
+    '<g stroke="#a8b0d0" stroke-width="1" opacity=".25">' + (() => { let s = 3, o = ''; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 46; i++) { const x = r() * 380, y = 40 + r() * 90; o += '<path d="M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' l-6 14"/>'; } return o; })() + '</g>' +
+    '<g filter="url(#cz-glow)"><path d="M150 36 L130 72 L148 72 L124 116 L170 64 L152 64 L168 36Z" fill="#fff6c8"/><path d="M286 44 L274 66 L286 66 L270 94 L298 60 L286 60 L296 44Z" fill="#ffd34a" opacity=".85"/></g>' +
+    '<path d="M0 128 L80 120 L160 130 L240 118 L360 126 V144 H0Z" fill="#0c0814"/><path d="M0 128 L80 120 L160 130 L240 118 L360 126" stroke="#e2394f" stroke-width="1.5" fill="none" opacity=".5"/>'],
+  galaxia: ['Galaxia', 'r',
+    '<rect width="360" height="144" fill="url(#b3-gal)"/>' + stars(70, 51, 0, 144, true) +
+    '<ellipse cx="90" cy="40" rx="80" ry="34" fill="url(#b3-neb)"/><ellipse cx="300" cy="110" rx="70" ry="30" fill="url(#b3-neb)" opacity=".7"/>' +
+    '<g transform="rotate(-14 200 76)"><ellipse cx="200" cy="76" rx="130" ry="26" fill="#5a2aa8" opacity=".4" filter="url(#b3-blur)"/><ellipse cx="200" cy="76" rx="90" ry="15" fill="#c86ad8" opacity=".45" filter="url(#b3-blur)"/><ellipse cx="200" cy="76" rx="44" ry="8" fill="#ffd0ec" opacity=".6" filter="url(#b3-blur2)"/>' +
+    '<path d="M70 76 C120 56 160 64 200 76 S280 96 330 76" stroke="#ffd0ec" stroke-width="1.2" fill="none" opacity=".5"/><path d="M90 84 C140 70 170 74 200 76 S260 82 310 66" stroke="#9ae8ff" stroke-width="1" fill="none" opacity=".4"/></g>' +
+    '<circle cx="200" cy="76" r="20" fill="url(#b3-core)"/>']
+};
+
+const LI = {   // iconos centrados en 0,0 (±12), se pintan con el color que se pase
+  trofeo: c => '<path d="M-8 -11 h16 v6 a8 8 0 0 1 -16 0z M-3 3 h6 v4 h4 v4 h-14 v-4 h4z" fill="' + c + '"/><path d="M-8 -8 h-4 a4.5 4.5 0 0 0 4.5 6 M8 -8 h4 a4.5 4.5 0 0 1 -4.5 6" fill="none" stroke="' + c + '" stroke-width="2"/>',
+  anillo: c => '<polygon points="0,-12 10.4,-6 10.4,6 0,12 -10.4,6 -10.4,-6" fill="none" stroke="' + c + '" stroke-width="3.2"/><circle r="3" fill="' + c + '"/>',
+  rayo: c => '<path d="M2 -12 L-7 2 L-1 2 L-3 12 L7 -3 L1 -3Z" fill="' + c + '"/>',
+  puno: c => '<rect x="-9" y="-7" width="18" height="14" rx="4.5" fill="' + c + '"/><path d="M-9 -1 h18 M-3 -7 v6 M3 -7 v6" stroke="#0006" stroke-width="1.4"/>',
+  llama: c => '<path d="M0,-12 C7,-4 10,1 8,6 C6,11 -6,11 -8,6 C-10,1 -4,-3 -3,-7 C-2,-3 -1,-2 1,-1 C2,-6 1,-9 0,-12Z" fill="' + c + '"/>',
+  jefe: c => '<path d="M-10 5 L-11 -7 L-4.5 -1 L0 -10 L4.5 -1 L11 -7 L10 5Z" fill="' + c + '"/><rect x="-10" y="7" width="20" height="3.5" rx="1" fill="' + c + '"/>',
+  libro: c => '<path d="M-11 -8 q5.5 -3 11 1 q5.5 -4 11 -1 v16 q-5.5 -3 -11 1 q-5.5 -4 -11 -1z" fill="' + c + '"/><path d="M0 -7 v16" stroke="#0006" stroke-width="1.4"/>',
+  gema: c => '<polygon points="0,-12 9,-4 0,12 -9,-4" fill="' + c + '"/><polygon points="-9,-4 9,-4 0,-12" fill="#fff" opacity=".35"/>'
+};
+const LGD = '<svg width="0" height="0" style="position:absolute"><defs>' +
+  '<linearGradient id="lg-met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffd34a"/><stop offset="1" stop-color="#a8761a"/></linearGradient>' +
+  '<linearGradient id="lg-stl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a6678"/><stop offset=".5" stop-color="#2a3442"/><stop offset="1" stop-color="#1a222e"/></linearGradient>' +
+  '<linearGradient id="lg-shn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+  '</defs></svg>';
+// B · Placa del Hexx: hexágono de metal con remaches y el centro del color del logro
+window.lgPlc = (s, off) => { const [, c, num, ic] = s; return '<svg class="lgp' + (off ? ' off' : '') + '" viewBox="0 0 60 70"><polygon points="30,2 57,17.5 57,52.5 30,68 3,52.5 3,17.5" fill="url(#lg-stl)" stroke="#8d98a8" stroke-width="2"/><polygon points="30,12 48,22.5 48,47.5 30,58 12,47.5 12,22.5" fill="' + c + '" opacity=".9"/><polygon points="30,12 48,22.5 30,33 12,22.5" fill="#fff" opacity=".22"/><g fill="#cfd6df">' + [[30, 6], [53, 19.5], [53, 50.5], [30, 64], [7, 50.5], [7, 19.5]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1.8"/>').join('') + '</g><g transform="translate(30 ' + (num ? 31 : 35) + ') scale(.8)">' + LI[ic]('#0b1016') + '</g>' + (num ? '<text x="30" y="51" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0b1016" font-family="var(--font-display)">' + num + '</text>' : '') + '</svg>'; };
+window.LGD = LGD;
+
+  Object.entries(NEW_EMB).forEach(([k, v]) => { CZ_EMB[k] = v[2]; });
+  Object.entries(NEW_MAR).forEach(([k, v]) => { CZ_MAR[k] = v[2]; });
+  Object.keys(CZ_BAN).forEach(k => { delete CZ_BAN[k]; }); Object.entries(BAN3).forEach(([k, v]) => { CZ_BAN[k] = v[2]; });
+  NEW_SKN.forEach(([rb, k, n, pr, v, acc]) => { SKACC[k] = acc; });
+  const d = document.querySelector('#czDefs defs'); if (d) d.insertAdjacentHTML('beforeend', BAN3_DEFS + LGD.replace(/^<svg[^>]*><defs>/, '').replace(/<\/defs><\/svg>$/, ''));
+})();
+function czFrame(m) { return '<svg class="czb" viewBox="-54 -54 108 108" aria-hidden="true"><polygon points="' + CZ_HEX + '" fill="#16202b"/>' + (CZ_MAR[m] || CZ_MAR['f-simple']) + '</svg>'; }
+@@ 3277 3278 1
+  { id: 'e_cris', k: 'emb', r: 'b', n: 'Cristal', v: 'cris' }, { id: 'e_escu', k: 'emb', r: 'b', n: 'Escudo', v: 'escu' }, { id: 'e_llama', k: 'emb', r: 'r', n: 'Llama', v: 'llama' }, { id: 'e_ojo', k: 'emb', r: 'r', n: 'Ojo', v: 'ojo' },
+@@ 3279 3280 5
+  { id: 'm_neon', k: 'mar', r: 'b', n: 'Neón', v: 'f-neon' }, { id: 'm_remache', k: 'mar', r: 'g', n: 'Remache', v: 'f-remache' },
+  { id: 'm_cris', k: 'mar', r: 'b', n: 'Cristales', v: 'f-cris' }, { id: 'm_magma', k: 'mar', r: 'r', n: 'Magma', v: 'f-magma' },
+  // banners (desde la versión grande): el fondo de tu tarjeta de perfil
+  { id: 'b_cantera', k: 'ban', r: 'g', n: 'Cantera', v: 'cantera' }, { id: 'b_glaciar', k: 'ban', r: 'b', n: 'Glaciar', v: 'glaciar' }, { id: 'b_cuarzo', k: 'ban', r: 'b', n: 'Llanura de cuarzo', v: 'cuarzo' }, { id: 'b_circuito', k: 'ban', r: 'b', n: 'Circuito', v: 'circuito' },
+  { id: 'b_volcan', k: 'ban', r: 'r', n: 'Volcán', v: 'volcan' }, { id: 'b_aurora', k: 'ban', r: 'r', n: 'Aurora', v: 'aurora' }, { id: 'b_hexx', k: 'ban', r: 'o', n: 'Corazón del Hexx', v: 'hexx' },
+@@ 3290 3294 26
+  // skins temáticas (desde la versión grande): precio según lo llamativas. v = piedra 1|2|3|grietas|núcleo|efecto (b = brillo, a = animada)
+  { id: 't_p_selva', k: 'skn', r: 'k', p: 70, robot: 'petreo', n: 'Selva', v: '#3d5a34|#2a4024|#5d7d4a|#8ee26b|#8ee26b|' },
+  { id: 't_p_glaciar', k: 'skn', r: 'k', p: 90, robot: 'petreo', n: 'Glaciar', v: '#5f8aa3|#3d6680|#a9d6ea|#e9fbff|#e9fbff|b' },
+  { id: 't_p_volcan', k: 'skn', r: 'k', p: 110, robot: 'petreo', n: 'Volcán', v: '#3a2420|#26150f|#5a3226|#ff7a3a|#ff7a3a|a' },
+  { id: 't_g_tanque', k: 'skn', r: 'k', p: 70, robot: 'granito', n: 'Tanque', v: '#4a5a3a|#333f27|#6c7d55|#c9b87a|#ffd34a|' },
+  { id: 't_g_samurai', k: 'skn', r: 'k', p: 90, robot: 'granito', n: 'Samurái', v: '#3a1c22|#24100f|#6a2a30|#f2c14e|#ff4a5a|b' },
+  { id: 't_g_dragon', k: 'skn', r: 'k', p: 110, robot: 'granito', n: 'Dragón', v: '#1f3b2c|#12261b|#2f5a40|#7dff9a|#ffd34a|a' },
+  { id: 't_c_minero', k: 'skn', r: 'k', p: 70, robot: 'cuarzo', n: 'Minero', v: '#5a4a3a|#3e3226|#7a6650|#ffb84a|#ffd34a|' },
+  { id: 't_c_cyber', k: 'skn', r: 'k', p: 90, robot: 'cuarzo', n: 'Cyber', v: '#1c2234|#10141f|#2e3858|#ff3fd0|#3fe8ff|b' },
+  { id: 't_c_espectro', k: 'skn', r: 'k', p: 110, robot: 'cuarzo', n: 'Espectro', v: '#2a2f45|#1a1d2c|#454c6e|#b7c4ff|#e8ecff|a' },
+  { id: 't_o_perla', k: 'skn', r: 'k', p: 70, robot: 'opalo', n: 'Perla', v: '#e9dfe6|#c9b8c4|#fbf4f8|#f3a6c8|#ffd1e6|' },
+  { id: 't_o_aurora', k: 'skn', r: 'k', p: 90, robot: 'opalo', n: 'Aurora', v: '#2c3d4f|#1b2733|#3f5a70|#6effc8|#b48cff|b' },
+  { id: 't_o_celeste', k: 'skn', r: 'k', p: 110, robot: 'opalo', n: 'Celestial', v: '#1b2250|#10163a|#2c3778|#ffe9a8|#ffe9a8|a' },
+  { id: 't_x_ceniza', k: 'skn', r: 'k', p: 70, robot: 'obsidiana', n: 'Ceniza', v: '#6b6b70|#4a4a4f|#8d8d93|#c7c7cc|#ffffff|' },
+  { id: 't_x_ninja', k: 'skn', r: 'k', p: 90, robot: 'obsidiana', n: 'Ninja', v: '#16161c|#0c0c10|#2a2a33|#ff2e4d|#ff2e4d|b' },
+  { id: 't_x_inferno', k: 'skn', r: 'k', p: 110, robot: 'obsidiana', n: 'Infierno', v: '#2a0f0a|#180604|#4a1a10|#ffb03a|#ff5a1f|a' },
+  { id: 't_r_coral', k: 'skn', r: 'k', p: 70, robot: 'rodonita', n: 'Coral', v: '#c8665a|#9a4a40|#e88a7c|#ffd9c8|#4ad8d0|' },
+  { id: 't_r_sakura', k: 'skn', r: 'k', p: 90, robot: 'rodonita', n: 'Sakura', v: '#f2c4d6|#d49ab2|#fbe3ec|#ff6fa5|#ff6fa5|b' },
+  { id: 't_r_nebula', k: 'skn', r: 'k', p: 110, robot: 'rodonita', n: 'Nebulosa', v: '#2a1440|#1a0b29|#45206a|#ff8ad8|#9ae8ff|a' },
+  { id: 't_p_navidad', k: 'skn', r: 'k', p: 70, robot: 'petreo', n: 'Navideña', season: 12, v: '#a3262f|#6f1820|#e8eef4|#ffd34a|#ffd34a|b' },
+  { id: 't_g_navidad', k: 'skn', r: 'k', p: 70, robot: 'granito', n: 'Navideña', season: 12, v: '#a3262f|#6f1820|#e8eef4|#ffd34a|#ffd34a|b' },
+  { id: 't_c_navidad', k: 'skn', r: 'k', p: 70, robot: 'cuarzo', n: 'Navideña', season: 12, v: '#a3262f|#6f1820|#e8eef4|#ffd34a|#ffd34a|b' },
+  { id: 't_o_navidad', k: 'skn', r: 'k', p: 70, robot: 'opalo', n: 'Navideña', season: 12, v: '#a3262f|#6f1820|#e8eef4|#ffd34a|#ffd34a|b' },
+  { id: 't_x_navidad', k: 'skn', r: 'k', p: 70, robot: 'obsidiana', n: 'Navideña', season: 12, v: '#a3262f|#6f1820|#e8eef4|#ffd34a|#ffd34a|b' },
+  { id: 't_r_navidad', k: 'skn', r: 'k', p: 70, robot: 'rodonita', n: 'Navideña', season: 12, v: '#a3262f|#6f1820|#e8eef4|#ffd34a|#ffd34a|b' },
+  { id: 'x_col', k: 'col', r: 'x', n: 'Brillo del Hexx', v: '#ff7a3a', hint: 'Solo sale en remanentes arcoíris del Hexx.' }, { id: 'x_emb', k: 'emb', r: 'x', n: 'Cristal del Hexx', v: 'hexx', hint: 'Solo sale en remanentes arcoíris del Hexx.' }, { id: 'x_mar', k: 'mar', r: 'x', n: 'Anillo del Hexx', v: 'f-hexx', hint: 'Solo sale en remanentes arcoíris del Hexx.' }
+@@ 3295 3295 6
+CAT.push(   // V13 (maqueta 2)
+  { id: 'e_martillo', k: 'emb', r: 'g', n: 'Martillo', v: 'martillo' }, { id: 'e_tuerca', k: 'emb', r: 'g', n: 'Tuerca', v: 'tuerca' }, { id: 'e_pulsera', k: 'emb', r: 'b', n: 'Pulsera', v: 'pulsera' }, { id: 'e_nucleo', k: 'emb', r: 'b', n: 'Núcleo', v: 'nucleo' }, { id: 'e_garra', k: 'emb', r: 'r', n: 'Garra', v: 'garra' }, { id: 'e_cometa', k: 'emb', r: 'r', n: 'Cometa', v: 'cometa' },
+  { id: 'm_engr', k: 'mar', r: 'g', n: 'Engranaje', v: 'f-engr' }, { id: 'm_circ', k: 'mar', r: 'b', n: 'Circuito', v: 'f-circ' }, { id: 'm_escarcha', k: 'mar', r: 'b', n: 'Escarcha', v: 'f-escarcha' }, { id: 'm_espinas', k: 'mar', r: 'r', n: 'Espinas', v: 'f-espinas' },
+  { id: 'c_cobre', k: 'col', r: 'g', n: 'Cobre', v: '#b87348' }, { id: 'c_hueso', k: 'col', r: 'g', n: 'Hueso', v: '#e6dcc8' }, { id: 'c_jade', k: 'col', r: 'b', n: 'Jade', v: '#3fae7a' }, { id: 'c_coral', k: 'col', r: 'b', n: 'Coral', v: '#ff7f6a' }, { id: 'c_zafiro', k: 'col', r: 'r', n: 'Zafiro', v: '#2f4fd8' }, { id: 'c_neon', k: 'col', r: 'r', n: 'Neón', v: '#7dff4a' },
+  { id: 'b_mina', k: 'ban', r: 'g', n: 'Mina', v: 'mina' }, { id: 'b_bosque', k: 'ban', r: 'b', n: 'Bosque de cristal', v: 'bosque' }, { id: 'b_ciudad', k: 'ban', r: 'b', n: 'Ciudad del Hexx', v: 'ciudad' }, { id: 'b_tormenta', k: 'ban', r: 'r', n: 'Tormenta', v: 'tormenta' }, { id: 'b_galaxia', k: 'ban', r: 'r', n: 'Galaxia', v: 'galaxia' });
+NEW_SKN.forEach(([rb, k, n, p, v]) => CAT.push({ id: 't_' + { petreo: 'p', granito: 'g', cuarzo: 'c', opalo: 'o', obsidiana: 'x', rodonita: 'r' }[rb] + '_' + k, k: 'skn', r: 'k', p, robot: rb, n, v }));
+@@ 3297 3298 4
+const DUPF = { g: 2, b: 4, r: 6, k: 6 }, COSTF = { g: 25, b: 40, r: 60, k: 60, o: 100 };   // Dorado: solo el banner Corazón del Hexx se compra; los demás dorados son logros
+const OLD_SKINS = ['k_p_obs', 'k_p_jade', 'k_p_mag', 'k_g_art', 'k_g_oxi', 'k_g_mar', 'k_c_ame', 'k_c_neon', 'k_c_amb'], SKIN_COMP = 60;   // skins de color quitadas: 60 fragmentos cada una
+const costF = c => c.p || COSTF[c.r];
+const inSeason = c => !c.season || new Date().getMonth() + 1 === c.season || (c.season === 12 && new Date().getMonth() === 0 && new Date().getDate() <= 6);   // Navideña: diciembre y hasta el 6 de enero
+@@ 3302 3303 1
+function colDefault() { return { own: {}, fr: 0, tk: 1, since: 0, hp: 0, md: '', mn: 0, mdone: false, w: { petreo: 0, granito: 0, cuarzo: 0 }, cq: 0, mod: { m_blind: 1 }, eq: { col: '', emb: '', mar: '', ban: '' } }; }
+@@ 3304 3305 41
+function saveColRaw() { try { localStorage.setItem('duelo-col', JSON.stringify(col)); } catch (e) {} }
+function saveCol() { saveColRaw(); try { svSaveSoon(); } catch (e) {} }
+setTimeout(() => { try { invInit(); ecoMigrate(); nuSync(); } catch (e) {} try { hxRender(); updateBadge(); } catch (e) {} }, 0);   // la barra de monedas ya muestra lo convertido
+// aviso único: qué tenías y en qué se convirtió
+function ecoNotice(n) {
+  const m = col && col.ecoMsg; if (!m) return;
+  const ok = !$('#homeView').hidden && $('#duelView').hidden && !document.querySelector('.sheet:not([hidden])') && $('#prizePop').hidden && !$('#com') && $('#tut').hidden;
+  let guided = false; try { guided = !!localStorage.getItem('lito-guided'); } catch (e) {}
+  if (!ok || !guided) { if (n > 0) setTimeout(() => ecoNotice(n - 1), 3000); return; }
+  if (m.only) { showPrize('<div class="eco"><b class="ecot">Skins nuevas</b><p class="sub">Cambiamos las skins de color por skins temáticas. Por cada una que tenías te damos ' + SKIN_COMP + ' fragmentos.</p><div class="ecor"><span class="o"><b>' + m.sk + '</b> skin' + (m.sk > 1 ? 's' : '') + ' de color</span><span class="ar">→</span><span class="w">◆ +' + m.sk * SKIN_COMP + '<small>fragmentos</small></span></div></div>'); col.ecoMsg = null; saveCol(); return; }
+  const row = (o, w, note) => '<div class="ecor"><span class="o">' + o + '</span><span class="ar">→</span><span class="w">' + w + '<small>' + note + '</small></span></div>';
+  showPrize('<div class="eco"><b class="ecot">Tus monedas cambiaron</b><p class="sub">Ahora hay 3 monedas que se gastan y el Pulso aparte. No perdiste nada: así quedó lo que tenías.</p>' +
+    row('<b>' + m.tk + '</b> tickets', '🎟 ' + m.tk, 'solo para la ruleta') +
+    row('<b>' + m.fr + '</b> fragmentos' + (m.sk ? '<br>+ ' + m.sk + ' skin' + (m.sk > 1 ? 's' : '') + ' de color quitada' + (m.sk > 1 ? 's' : '') : ''), '◆ ' + (m.fr + (m.sk | 0) * SKIN_COMP), m.sk ? '+' + m.sk * SKIN_COMP + ' de compensación' : 'solo para cosméticos') +
+    row('<b>' + m.pts + '</b> puntos de habilidad<br><b>' + m.chat + '</b> de chatarra', NUI + ' ' + m.nu, 'Núcleos: todas las mejoras') +
+    row('Escudos, cristales de XP y de elemento', 'Herramientas', 'los mismos, en tu perfil') + '</div>');
+  col.ecoMsg = null; saveCol();
+}
+setTimeout(() => ecoNotice(40), 2500);
+// ---- Núcleos: la moneda de todas las mejoras (junta la chatarra y los puntos de habilidad de antes) ----
+const NU_LV = 20, NU_CHAT = 2, NU_PT = 20;   // núcleos por nivel (o estrella), por cada chatarra y por cada punto de habilidad
+function nuLvNow() { return levelOf(xp).level - 1 + starsOf(xp); }
+function nuAdd(n) { col.nu = (col.nu | 0) + n; }
+function nuSync() { const t = nuLvNow(); if (col.nuLv == null) col.nuLv = t; if (t > col.nuLv) { nuAdd(NU_LV * (t - col.nuLv)); col.nuLv = t; saveCol(); } }
+function skinMigrate() {   // quita las 9 skins de color y da 60 fragmentos por cada una
+  if (col.skV >= 1) return 0;
+  let n = 0; OLD_SKINS.forEach(id => { if (col.own && col.own[id]) { delete col.own[id]; n++; } });
+  if (col.eq && col.eq.sk) Object.keys(col.eq.sk).forEach(r => { if (OLD_SKINS.includes(col.eq.sk[r])) col.eq.sk[r] = ''; });
+  col.fr = (col.fr | 0) + n * SKIN_COMP; col.skV = 1;
+  if (n) { col.ecoMsg = col.ecoMsg || { chat: 0, pts: 0, nu: 0, tk: col.tk | 0, fr: (col.fr | 0) - n * SKIN_COMP, only: 1 }; col.ecoMsg.sk = n; }
+  saveCol(); return n;
+}
+function ecoMigrate() {
+  if (col.ecoV >= 2) { skinMigrate(); return; }
+  const inv = col.inv || {}, chat = inv.chat | 0;
+  let pts = 0; try { pts = mktPts(); } catch (e) {}
+  const nu = chat * NU_CHAT + pts * NU_PT;
+  col.nu = (col.nu | 0) + nu; if (col.inv) col.inv.chat = 0; col.nuLv = nuLvNow(); col.ecoV = 2;
+  if (xp > 0 || chat || pts) col.ecoMsg = { chat, pts, nu, fr: col.fr | 0, tk: col.tk | 0 };
+  saveCol(); skinMigrate();
+}
+@@ 3306 3307 1
+function skinVars(sid) { const c = CBY[sid]; if (!c || c.k !== 'skn') return ''; const v = c.v.split('|'), fx = v[5] || ''; return '--stone-1:' + v[0] + ';--stone-2:' + v[1] + ';--stone-3:' + v[2] + (v[3] ? ';--crack:' + v[3] + ';--crack-glow:drop-shadow(0 0 ' + (fx ? 3 : 2) + 'px ' + v[3] + ') drop-shadow(0 0 ' + (fx ? 8 : 5) + 'px ' + v[3] + ')' : '') + (v[4] ? ';--core:' + v[4] + ';--side:' + v[4] : '') + (fx === 'a' ? ';--skanim:skPulse' : '') + (fx ? ';--skaura:drop-shadow(0 0 7px ' + (v[3] || v[4]) + '88)' : ''); }   // grietas, núcleo, brillo (b) y animación (a)
+@@ 3309 3313 4
+function emblemSVG(v, r) { return czBadge(CZ_EMB[v] ? v : 'hex', '', r); }
+function myAv() { const e = col && CBY[col.eq.emb], m = col && CBY[col.eq.mar]; return { e: e && col.own[e.id] ? e.v : 'hex', m: m && col.own[m.id] ? m.v : 'f-simple', s: mySkin(build.robot), b: myBan(), l: myLg() }; }
+function cleanAv(x) { return { e: x && typeof x.e === 'string' && SVGE[x.e] ? x.e : 'hex', m: x && typeof x.m === 'string' && CAT.some(c => c.k === 'mar' && c.v === x.m) ? x.m : 'f-simple', s: x && typeof x.s === 'string' && CBY[x.s] && CBY[x.s].k === 'skn' ? x.s : '', b: x && typeof x.b === 'string' && CZ_BAN.hasOwnProperty(x.b) ? x.b : '', l: x && Array.isArray(x.l) ? x.l.filter(id => typeof id === 'string' && LGBY.hasOwnProperty(id)).slice(0, LG_MAX) : [] }; }
+function avOf(a, px) { return '<span class="av czav" style="--px:' + px + 'px">' + czBadge(a.e, a.m) + '</span>'; }
+@@ 3315 3316 1
+  return avOf({ e: e && col.own[e.id] ? e.v : 'hex', m: m && col.own[m.id] ? m.v : 'f-simple' }, px || 28);
+@@ 3317 3318 1
+function updateBadge() { const b = $('#tkBadge'); if (!b || !col) return; const tk = (typeof colShow !== 'undefined' && colShow || col).tk, pn = pendN(); b.hidden = tk <= 0 && !pn; b.textContent = pn ? '!' : tk; b.classList.toggle('claim', !!pn); }
+@@ 3319 3319 13
+// V12: las recompensas de misión no se entregan solas: se juntan y se reclaman con un botón (todas juntas)
+function pendOf() { col.pend = col.pend || { tk: 0, cos: [] }; col.pend.cos = (col.pend.cos || []).filter(id => CBY[id] && !col.own[id]); return col.pend; }
+function pendN() { const p = pendOf(); return (p.tk | 0) + (p.fr ? 1 : 0) + p.cos.length; }
+function pgrant(id) { const p = pendOf(); if (col.own[id] || p.cos.includes(id)) return false; p.cos.push(id); return true; }
+function claimAll() {
+  const p = pendOf(), n = pendN(); if (!n) return;
+  const parts = []; if (p.fr) { col.fr += p.fr; parts.push('<div class="prize pop"><div class="big">+' + p.fr + ' ◆</div><div><b>Fragmentos</b><br><small>De tu misión semanal</small></div></div>'); }
+  if (p.tk) { col.tk += p.tk; parts.push('<div class="prize pop"><div class="big">+' + p.tk + '</div><div><b>Ticket' + (p.tk > 1 ? 's' : '') + ' para la ruleta</b><br><small>De tus misiones</small></div></div>'); }
+  p.cos.forEach(id => { const c = CBY[id]; col.own[id] = 1; parts.push('<div class="prize r-' + c.r + ' pop"><div class="ptile">' + cosFace(c) + '</div><div><b>¡Nuevo!</b><br>' + c.n + '<br><small>Póntelo en tu Perfil</small></div></div>'); });
+  col.pend = { tk: 0, fr: 0, cos: [] }; saveCol(); updateBadge(); AU.win(); buzz([20, 30, 40]);
+  showPrize(parts.length > 1 ? '<div class="pr5">' + parts.join('') + '</div>' : parts[0]);
+  try { renderMis(); renderCol(); } catch (e) {} try { if (curPage === 'home') hxRender(); } catch (e) {}
+}
+@@ 3320 3321 1
+  const got = []; const st = starsOf(xp); const grant = pgrant;
+@@ 3332 3333 1

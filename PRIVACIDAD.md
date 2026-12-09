@@ -1,61 +1,58 @@
-# Política de privacidad de Deckbots
+# Aviso de privacidad de Deckbots
 
-**Última actualización:** 4 de diciembre de 2026
+**Última actualización:** 8 de diciembre de 2026
 
-Deckbots es un juego de cartas y duelos de robots creado por **thAEnd** (desarrollador independiente, México). Esta política explica qué información usa el juego y para qué. Resumen: **no tenemos servidores propios, no hay cuentas, no hay anuncios, no hay compras y no vendemos ni compartimos datos con nadie para publicidad.** Solo contamos visitas de forma anónima para saber cuánta gente juega.
+**Responsable:** thAEnd, Morelos, México. **Contacto:** thaend.games.8@gmail.com
 
-## 1. Información que se guarda en tu teléfono
+Deckbots es un juego de cartas y duelos de robots. Aquí explicamos qué datos usa, para qué y cómo controlarlos. No hay anuncios ni compras, y no vendemos ni compartimos tus datos para publicidad.
 
-El juego guarda en la memoria de la app, solo en tu teléfono:
+## 1. Datos que usamos y para qué
 
-- El **nombre de jugador** que tú eliges y un **número de 4 dígitos** que la app genera para distinguirte (por ejemplo `Nombre#1234`).
-- Tu **progreso**: nivel, experiencia, cartas, robots, módulos, cosméticos, tickets, remanentes, Pulso del Hexx y récord de partidas.
-- Tus **ajustes**: sonido, música, color de la interfaz, notificaciones y si ya viste el tutorial.
+- **Tu cuenta.** La primera vez que el juego se conecta a internet se crea una cuenta anónima (un número al azar, sin correo ni contraseña). Si eliges **Vincular con Google** (Configuración → Tu cuenta), guardamos el identificador de tu cuenta de Google, tu correo y el nombre e imagen de tu perfil de Google. Para qué: identificarte, guardar tu progreso y que no lo pierdas al cambiar de teléfono.
+- **Tu jugador.** El nombre que eliges y un número de 4 dígitos (Nombre#1234). Para qué: distinguirte en línea y en el ranking.
+- **Progreso y ranking.** Nivel, experiencia, cartas, robots, cosméticos, monedas, Escudos, Pulso, temporada y resultados de duelos. Para qué: guardar tu avance en línea, calcular el ranking y evitar trampas.
+- **Duelos en línea.** Mientras dura un duelo se envían a tu rival tu Nombre#número, tu anillo, tu aspecto (emblema, marco, banner, skin y logros) y tu equipo, y en cada turno las cartas que juegas y las reacciones que mandas. Van por canales privados de Supabase: solo entran los dos jugadores del duelo.
+- **Reportes de nombres.** Si reportas un nombre del ranking, guardamos quién reportó, a quién y cuándo, para revisar nombres ofensivos.
+- **Avisos push.** Si das permiso de notificaciones, Firebase (Google) le da a tu teléfono un código para recibir avisos del buzón. Para qué: avisarte de novedades del juego. Puedes apagarlos en Configuración.
+- **Avisos locales.** Con el mismo permiso, el juego programa avisos dentro de tu teléfono (por ejemplo, cuando un remanente está listo). No pasan por ningún servidor.
+- **Estadísticas anónimas.** GoatCounter cuenta visitas sin cookies ni datos personales (página abierta, sitio de donde llegaste, tamaño de pantalla, país y sistema aproximados). No se envía tu nombre, tu ID ni tu progreso.
+- **Datos técnicos.** Como cualquier servicio en internet, los servidores ven tu dirección IP al conectarte y pueden guardarla un tiempo en sus registros de seguridad.
 
-Esta información **no se envía a nosotros**. Si desinstalas la app o borras sus datos, se elimina por completo.
+## 2. Qué es público
 
-**Respaldo de progreso.** En *Configuración → Respaldar progreso* el juego puede crear un **código de respaldo** con la información de esta sección (nombre, número, progreso y ajustes). El código se crea dentro de tu teléfono y no se envía a nosotros ni a ningún servidor: tú decides dónde guardarlo (por ejemplo, en tus notas o en un mensaje para ti). Con *Recuperar progreso* pegas ese código en otro teléfono y el juego reemplaza el progreso de ese teléfono por el del código. Cualquiera que tenga tu código puede copiar tu progreso, así que no lo compartas.
+Tu Nombre#número, tu Pulso y tu anillo se ven en el ranking. Tus rivales en línea ven además tu aspecto, tus logros y tu equipo. **No pongas datos personales en tu nombre de jugador.** Tu correo y tu cuenta de Google nunca se muestran. El juego no deja usar nombres ofensivos.
 
-## 2. Duelos en línea
+## 3. Quién más trata tus datos
 
-Cuando juegas en línea (Hexx o sala con un amigo), tu teléfono se conecta con el del rival a través de servidores públicos de mensajería MQTT de terceros: **EMQX** (broker.emqx.io) y **HiveMQ** (broker.hivemq.com). Durante la búsqueda de rival y el duelo se envía únicamente:
+Solo servicios que usamos para que el juego funcione, que actúan por encargo nuestro:
 
-- Tu nombre de jugador y tu número de 4 dígitos.
-- Tu anillo del Hexx, tu emblema, marco y skin, y tu equipo (robot, cartas, pasivas y elementos).
-- Las cartas que eliges en cada turno, las reacciones rápidas que mandas y un identificador temporal de la sesión.
+- **Supabase** (servidores en Estados Unidos): cuentas, progreso, ranking y duelos en línea.
+- **Google**: inicio de sesión con Google y avisos push (Firebase).
+- **GoatCounter**: estadísticas anónimas.
+- **GitHub** (GitHub Pages): página, buzón de avisos y descargas.
 
-No se envía tu nombre real, correo, teléfono, ubicación, contactos ni ningún identificador del dispositivo. Estos mensajes **no van cifrados de punta a punta** y otras personas conectadas al mismo servidor público podrían verlos, por eso **no pongas datos personales en tu nombre de jugador**. Nosotros no guardamos estos mensajes; los servidores de EMQX y HiveMQ tienen sus propias políticas de privacidad. Si no quieres que se envíe nada, juega solo en Entrenamiento.
+Algunos de estos servidores están fuera de México; al usar el juego tus datos viajan a ellos solo para lo que dice este aviso. No vendemos tus datos ni los compartimos con nadie más, salvo que una autoridad lo exija conforme a la ley.
 
-## 3. Notificaciones
+## 4. Lo que se queda solo en tu teléfono
 
-Si das permiso, la app programa **notificaciones locales** en tu teléfono (por ejemplo, cuando un remanente está listo o un recordatorio para jugar). Se crean y se muestran dentro del teléfono, sin pasar por ningún servidor. Puedes apagarlas en *Configuración* dentro del juego o en los ajustes de Android.
+Ajustes, tu progreso mientras juegas sin internet, los códigos que canjeas y el **archivo de respaldo** (Configuración → Respaldar progreso). El archivo va cifrado; tú decides dónde guardarlo y con quién compartirlo. Quien tenga tu archivo puede copiar tu progreso, así que no lo compartas.
 
-## 4. Estadísticas anónimas
+## 5. Cuánto tiempo los guardamos
 
-Para saber cuántas personas juegan, el juego y la página web usan **GoatCounter** (goatcounter.com), un contador de visitas que no usa cookies ni guarda datos personales. Cuando abres el juego o el enlace se envía:
+Mientras tengas tu cuenta. Si la borras, se borran de inmediato tu cuenta, tu jugador, tu progreso en línea, tus Escudos, tu lugar en el ranking y tus reportes. Si lo pides por correo, lo hacemos en un máximo de 30 días. Las estadísticas anónimas no se pueden ligar a ti.
 
-- La página que se abrió (juego web, app o enlace corto) y desde qué sitio llegaste (por ejemplo, Facebook o TikTok).
-- Una vez al día, un aviso anónimo de "jugador activo" y, solo la primera vez, uno de "jugador nuevo".
-- El tamaño de la pantalla y, de forma aproximada, el país y el tipo de navegador o sistema.
+## 6. Tus derechos
 
-GoatCounter no guarda tu dirección IP: la usa solo para no contar dos veces la misma visita y después la descarta. **No se envía tu nombre de jugador, tu ID, tu progreso ni nada que te identifique.** Solo vemos totales, como "40 jugadores activos hoy". GoatCounter tiene su propia política de privacidad en goatcounter.com.
+Puedes pedir acceder, corregir, cancelar u oponerte al uso de tus datos (derechos ARCO) y retirar tu consentimiento escribiendo a **thaend.games.8@gmail.com** con tu Nombre#número. Te respondemos en un máximo de 20 días hábiles.
 
-**Buzón de avisos.** El juego descarga un archivo con los avisos del buzón de P.I.D. desde la página de thAEnd en GitHub Pages (thaend8.github.io). Solo se descarga: no se envía ningún dato tuyo. Como pasa con cualquier página web, GitHub puede ver tu dirección IP al entregar el archivo.
+**Borrar tu cuenta:**
+- En el juego: Configuración → Tu progreso → **Borrar mi cuenta**.
+- Si ya no tienes el juego: https://thaend8.github.io/borrar-cuenta.html
 
-## 5. Lo que el juego no hace
+## 7. Menores
 
-- No pide ni usa tu ubicación, cámara, micrófono, contactos, fotos ni archivos.
-- No tiene publicidad ni compras dentro de la app, y no te rastrea entre otras apps o sitios.
-- No crea cuentas ni pide correo o contraseña.
+Deckbots no está dirigido a menores de 13 años. Si eres madre, padre o tutor y crees que un menor creó una cuenta, escríbenos y la borramos.
 
-## 6. Niños
+## 8. Cambios a este aviso
 
-Deckbots no está dirigido a menores de 13 años y no recopila a sabiendas información personal de niños. Si eres madre, padre o tutor y crees que un menor escribió datos personales en su nombre de jugador, escríbenos.
-
-## 7. Cambios a esta política
-
-Si el juego cambia (por ejemplo, si agregamos cuentas o un servidor propio), actualizaremos esta página y la fecha de arriba antes de que el cambio llegue a la app.
-
-## 8. Contacto
-
-Para dudas sobre privacidad o para pedir ayuda con tus datos: **thaend.games.8@gmail.com**
+Si cambia lo que hace el juego con tus datos, actualizamos este aviso y la fecha de arriba antes de que el cambio llegue a la app, y lo avisamos en el buzón.

@@ -1,0 +1,157 @@
+  if (bot) d = res === 'win' ? 20 : res === 'lose' ? -12 : 7;   // V12: el Hexx justo da más Pulso
+@@ 4404 4405 1
+  const ang = [150, 210, 90, 30, 330, 250];
+@@ 4410 4410 3
+const REMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l4 2.5v5L12 17l-4-2.5v-5z"/></svg>';
+const MISI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>';
+document.addEventListener('click', e => { const t = e.target.closest('#sumRem, #sumMis'); if (!t) return; AU.tap(); if (t.id === 'sumMis') { goPage('rec'); recTab = 'rul'; renderRwd(); setTimeout(() => { const m = $('#recMis'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); } else { const r = $('.rems'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+@@ 4413 4416 4
+  { const lv = levelOf(xp), pr = L >= MAX_LEVEL ? starProg(xp) : Math.round(lv.into / lv.need * 100);   // anillo de nivel alrededor del emblema
+    $('#hxAv').innerHTML = avatarHTML(40) + '<i class="lvb">' + L + '</i>'; $('#hxAv').className = 'lvring'; $('#hxAv').style.setProperty('--p', pr + '%');
+    $('#hxName').innerHTML = esc(pname) + '<span class="htag">#' + myTag() + '</span>';
+    $('#hxLv').textContent = L >= MAX_LEVEL ? 'Nivel ' + L + ' · ' + ROBOTS[build.robot].name : 'Nivel ' + L + ' · ' + pr + ' % al ' + (L + 1); }
+@@ 4417 4418 1
+  $('#hxTk b').textContent = col.tk; $('#hxFr b').textContent = col.fr | 0; $('#hxNu b').textContent = col.nu | 0;
+@@ 4419 4420 1
+  $('#cycName').textContent = 'CICLO ' + (c + 1) + ' DEL HEXX'; $('#rkBtn').hidden = !SVC.on;
+@@ 4424 4426 2
+    '<div class="rch"><span class="rhex">' + (r.k === 6 ? '★' : ROMAN[r.k - 1]) + '</span><div class="rct"><span class="eyb">' + (r.k === 6 ? 'CENTRO' : 'ANILLO ' + ROMAN[r.k - 1]) + '</span><b>' + r.n + '</b></div><span class="rwl">' + HX.w + ' G · ' + HX.d + ' E · ' + HX.l + ' P' + ((HX.st | 0) >= 1 ? '<br><em class="hxst">Racha ' + HX.st + ' · mejor ' + (HX.bst | 0) + '</em>' : (HX.bst | 0) >= 2 ? '<br><em class="hxst">Mejor racha ' + HX.bst + '</em>' : '') + '</span></div>' +
+    '<p class="rrule"><i>' + (r.k === 1 ? '·' : '+') + '</i>' + ringRule(r.k) + '</p>' + (col.inv && col.inv.est ? '<p class="rest">Escudos: <b>' + col.inv.est + '</b> · protegen tu Pulso si pierdes</p>' : '') +
+@@ 4428 4429 5
+  { const n = remSlots(), have = HX.rem.filter(Boolean).length, rdy = HX.rem.filter(x => x && Date.now() >= x.at).length, mn = col.md === today() ? col.mn | 0 : 0;
+    $('#sumRem').innerHTML = '<i>' + REMI + '</i><span><b>Remanentes ' + have + '/' + n + '</b><small>' + (rdy ? rdy + ' listo' + (rdy > 1 ? 's' : '') + ' para abrir' : have ? 'Estabilizándose' : 'Gana en el Hexx') + '</small></span>'; $('#sumRem').classList.toggle('hot', !!rdy);
+    $('#sumMis').innerHTML = '<i>' + MISI + '</i><span><b>Misiones ' + misState().dm.l.filter(m => m.v >= DMIS[m.id].need).length + '/3</b><small>' + (pendN() ? '¡' + pendN() + ' por reclamar!' : 'en la Tienda') + '</small></span>'; $('#sumMis').classList.toggle('hot', !!pendN()); }
+  $('#teamRob').innerHTML = robotSVG(build.robot, null, mySkin(build.robot)); $('#teamRob').setAttribute('style', skinVars(mySkin(build.robot)));
+  const nSlots = remSlots();
+@@ 4430 4430 1
+    if (!x && i >= nSlots) return '<div class="rem lockd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span>Se abre al llegar al anillo ' + (i === 4 ? 'III' : 'V') + '</span></div>';
+@@ 4446 4447 1
+    if (!notifOn) { pushOff(); return; }
+@@ 4450 4450 1
+    pushSetup();
+@@ 4459 4459 19
+// ---- notificaciones push (Firebase): avisos que David manda desde la consola de Firebase ----
+const PN = () => window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.PushNotifications;
+let pushReady = false;
+async function pushSetup() {
+  const P = PN(); if (!P || !notifOn) return;
+  try {
+    const pm = await P.checkPermissions(); if (pm.receive !== 'granted') return;   // el permiso lo pide el mismo aviso de las notificaciones locales
+    if (!pushReady) {
+      pushReady = true;
+      try { await P.createChannel({ id: 'avisos', name: 'Avisos de Deckbots', description: 'Noticias, eventos y versiones nuevas', importance: 4, visibility: 1 }); } catch (e) {}
+      P.addListener('registration', t => { try { localStorage.setItem('lito-push', '1'); } catch (e) {} });
+      P.addListener('registrationError', () => { pushReady = false; });
+      P.addListener('pushNotificationReceived', () => { try { mailLoad(); } catch (e) {} });   // con la app abierta: revisa el buzón
+      P.addListener('pushNotificationActionPerformed', () => { setTimeout(() => { try { mailLoad(); mailOpen(); } catch (e) {} }, 600); });   // al tocar el aviso: abre el buzón
+    }
+    await P.register();
+  } catch (e) {}
+}
+async function pushOff() { const P = PN(); if (!P) return; try { await P.unregister(); } catch (e) {} }
+@@ 4469 4470 1
+  ['nu', '10 Núcleos', () => { nuAdd(10); }],
+@@ 4472 4473 1
+  ['es', '1 Escudo', () => { col.inv.est += 1; svShield('diario', 1); }],
+@@ 4505 4505 1
+const SH_P = { r: .10, o: .15, a: .20 };   // V13: Escudos más escasos (David): Rojo 10 %, Dorado 15 %, Arcoíris 20 %, siempre 1
+@@ 4507 4508 1
+  const chat = n => { nuAdd(n * NU_CHAT); add('nu', '+' + n * NU_CHAT + ' Núcleos'); }, est = n => { col.inv.est += n; svShield('remanente', n); add('es', '+' + n + ' Escudo' + (n > 1 ? 's' : '')); };
+@@ 4515 4518 3
+  else if (t === 'r') { tk(3); fr(8); if (Math.random() < SH_P.r) est(1); if (Math.random() < 0.5) cosm('r'); else piece(['r', 'b'], 8); cry(0.7); }
+  else if (t === 'o') { tk(5); fr(15); chat(8); if (Math.random() < SH_P.o) est(1); piece(['r', 'b'], 15); cry(1); }
+  else { tk(8); cry(1); const id = pickMissing(CAT.filter(c => c.r === 'x' && !col.own[c.id]).map(c => c.id)); if (id) { grant(id); add('co', 'Exclusivo del Hexx: ' + CBY[id].n); } else { chat(20); if (Math.random() < SH_P.a) est(1); } if (!react()) xpc(); }
+@@ 4521 4522 1
+const RICO = { nu: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', tk: '<path d="M3 8a2 2 0 0 0 0 8v3h18v-3a2 2 0 0 0 0-8V5H3z"/>', fr: '<path d="M12 3l7 5-7 13-7-13z"/>', ch: '<path d="M4 15l5-9 4 5 3-3 4 7z"/>', es: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>', co: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', pz: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><rect x="9" y="9" width="6" height="6"/>', re: '<path d="M4 5h16v11H9l-5 4z"/>', cr: '<path d="M12 2l6 6-6 14-6-14z"/><path d="M6 8h12"/>', xp: '<path d="M12 2l3 7 7 1-5 5 1.5 7L12 18l-6.5 4L7 15 2 10l7-1z"/>', ac: '<circle cx="12" cy="13.5" r="8"/><path d="M10 2.5h4M12 2.5v3M18.5 6.5l1.5-1.5"/><path class="bolt" d="M13.2 8.6 9.6 14h2.8l-1.2 4.4 3.6-5.4H12z"/>' };
+@@ 4524 4525 1
+  if (Date.now() < x.at) { AU.tap(); accOpen(i); return; }
+@@ 4537 4537 3
+$('#accB').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) accUse(+b.dataset.i, +b.dataset.acc); });
+$('#accX').addEventListener('click', () => { AU.tap(); $('#accSheet').hidden = true; });
+$('#accSheet').addEventListener('click', e => { if (e.target.id === 'accSheet') $('#accSheet').hidden = true; });
+@@ 4543 4544 2
+  const bad = validBuild(build); if (bad || PEND) { garFix(); return; }
+  if (SVC.on && !(SV.okAt > Date.now() - 60000)) { AU.init(); svGate(() => seekOpen(again)); return; }   // V13: el Hexx necesita internet
+@@ 4581 4582 1
+    NET.pub(LOBBY, { t: 'acc', to: m.from, from: NET.me, code: m.code, ring: hxRing(), v: VER, uid: SV.s && SV.s.uid });
+@@ 4583 4584 5
+  } else if (m.t === 'acc' && SEEK.pend && m.code === SEEK.pend.code && m.from === SEEK.pend.to) {
+    if (!SVC.on) { seekGo('h', m.code, m.ring); return; }
+    const code = m.code, ring = m.ring; SEEK.on = false;   // V13: la sala queda solo para los dos
+    svRpc('dk_room_open', { p_code: code, p_guest: typeof m.uid === 'string' && /^[0-9a-f-]{36}$/.test(m.uid) ? m.uid : null }).then(r => { if (r === 'ok') seekGo('h', code, ring); else { SEEK.on = true; SEEK.pend = null; } }).catch(() => { SEEK.on = true; SEEK.pend = null; });
+  }
+@@ 4594 4597 7
+async function seekBot() {
+  AU.tap();
+  if (SVC.on) {   // V13: el bot del Hexx necesita un boleto del servidor
+    $('#seekBot').hidden = true; $('#seekT').textContent = 'Preparando duelo';
+    try { SV.ticket = await svRpc('dk_bot_start'); } catch (e) { SV.ticket = null; $('#seekT').textContent = 'Sin conexión'; $('#seekS').textContent = 'El Hexx necesita internet. Entrenar e Historia sí funcionan sin conexión.'; return; }
+  }
+  seekCancel(); HXBOT = true; startDuel();
+@@ 4627 4629 2
+// ---- mejorar módulos con núcleos ----
+const UPC = [0, 20, 50];
+@@ 4632 4633 1
+  el.innerHTML = '<div class="guph"><b>Mejorar módulos</b><span>Núcleos: <em>' + (col.nu | 0) + '</em></span></div>' + (own.length ? own.map(id => {
+@@ 4636 4637 1
+    return '<div class="upr"><div><b>' + m.name + ' · Nv ' + lv + '</b><small>Cuesta ' + now + (max ? ' · nivel máximo' : ' → ' + nxt) + '</small></div>' + (max ? '' : '<button class="chipbtn" data-up="' + id + '"' + ((col.nu | 0) < cost ? ' disabled' : '') + '>' + cost + ' chatarra</button>') + '</div>';
+@@ 4641 4643 2
+  const id = b.dataset.up, lv = col.mlv[id] || 1, cost = UPC[lv]; if (lv >= 3 || (col.nu | 0) < cost) return;
+  col.nu -= cost; col.mlv[id] = lv + 1; saveCol(); AU.ready(); buzz(30); renderGarage();
+@@ 4646 4646 20
+// ===== V12: pantalla de Herramientas (como la maqueta): qué tienes, qué hace y dónde se usa =====
+function toolsOpen() { toolsRender(); $('#toolSheet').hidden = false; }
+function toolsRender() {
+  invInit(); const iv = col.inv, nre = REACTS.filter(r => iv.re[r[0]]).length, n = remSlots(), rem = HX ? HX.rem : [], have = rem.filter(Boolean).length, rdy = rem.filter(x => x && Date.now() >= x.at).length;
+  const tile = (ic, cnt, name, what, where, btn, off) => '<div class="tl' + (off ? ' off' : '') + '"><div class="tlh"><svg viewBox="0 0 24 24" aria-hidden="true">' + RICO[ic] + '</svg><b>' + cnt + '</b></div><h4>' + name + '</h4><p>' + what + '</p><small>' + where + '</small>' + (btn || '') + '</div>';
+  const crs = ELEM_IDS.filter(e => (iv.cr || {})[e] > 0);
+  $('#toolBody').innerHTML =
+    '<div class="tlsec"><span>Remanentes · ' + have + ' de ' + n + ' espacios</span></div>' +
+    '<div class="tlrem"><div class="tlslots">' + [...Array(6)].map((_, i) => { const x = rem[i]; return '<i class="' + (i >= n ? 'lk' : x ? (Date.now() >= x.at ? 'rdy' : 'on') : '') + '"></i>'; }).join('') + '</div><p>' + (rdy ? rdy + ' listo' + (rdy > 1 ? 's' : '') + ' para abrir.' : have ? 'Se estabilizan aunque no juegues.' : 'Gana un duelo en el Hexx para conseguir uno.') + ' Se abren en el inicio del Hexx.</p>' + (rdy ? '<button class="btn gold sm" data-go2="home">Ir a abrirlos</button>' : '') + '</div>' +
+    '<div class="tlsec"><span>Herramientas</span></div><div class="tlg">' +
+    tile('es', iv.est | 0, 'Escudo de Pulso', 'Si pierdes un duelo del Hexx, no pierdes Pulso.', 'Se gasta solo al perder en el Hexx', '', !iv.est) +
+    tile('xp', iv.xpb | 0, 'Cristal de XP', 'Tu siguiente duelo da el doble de XP.', 'Se gasta solo al terminar tu siguiente duelo', '', !iv.xpb) +
+    tile('ac', (iv.ac2 | 0) + ' · ' + (iv.ac1 | 0), 'Aceleradores', 'Restan 2 h o 1 h a un remanente que se está estabilizando.', 'Toca un remanente en el inicio del Hexx. Se ganan al ganar: Hexx 2 h, Entrenar 1 h', '', !(iv.ac1 || iv.ac2)) +
+    tile('re', nre + '/' + REACTS.length, 'Reacciones', 'Mensajes rápidos para tu rival.', 'Se usan en los duelos en línea (botón de mensaje)', '', !nre) +
+    '</div><div class="tlsec"><span>Cristales de elemento · ' + crs.length + ' de ' + ELEM_IDS.length + '</span></div>' +
+    '<div class="tlcr">' + ELEM_IDS.map(e => '<span class="emi elx' + ((iv.cr || {})[e] > 0 ? '' : ' lk') + '" style="--ec:' + ELEMS[e].c + '" data-el="' + e + '">' + eIco(e) + ELEMS[e].n + '</span>').join('') + '</div>' +
+    '<p class="sub" id="toolElTxt">Tócalos para ver qué hacen. Se ponen en tus cartas en el Garaje (máximo 2 cartas con el mismo elemento).</p>' +
+    '<button class="btn sm" data-go2="gar-el">Poner cristales en el Garaje</button>';
+}
+
+@@ 4650 4654 2
+  const crs = ELEM_IDS.filter(e => (iv.cr || {})[e] > 0).length;
+  el.innerHTML = '<button class="ivsum" id="toolOpen"><div class="ivg">' + cell('es', iv.est, 'Escudos') + cell('xp', iv.xpb, 'XP ×2') + cell('re', nre + '/' + REACTS.length, 'Reacciones') + '<div class="iv"><span class="ivcr">' + ELEM_IDS.filter(e => (iv.cr || {})[e] > 0).slice(0, 3).map(e => eIco(e)).join('') + '</span><b>' + crs + '/' + ELEM_IDS.length + '</b><small>Cristales</small></div></div><span class="ivgo">Ver qué hace cada una y dónde se usa ›</span></button>';
+@@ 4663 4664 2
+  const usedBy = {}; draft.cards.forEach(id => { const e = draft.el[id]; if (e) usedBy[e] = (usedBy[e] | 0) + 1; });
+  $('#gElPick').innerHTML = ELEM_IDS.filter(e => !gOwn || cr[e] > 0).map(e => { const own = cr[e] > 0, on = gElSel === e; return '<button class="elc' + (on ? ' on' : '') + (own ? '' : ' lk') + '" data-el="' + e + '" style="--ec:' + ELEMS[e].c + '" aria-pressed="' + on + '"' + (own ? '' : ' aria-label="' + ELEMS[e].n + ' (bloqueado)"') + '>' + eIco(e) + '<b>' + ELEMS[e].n + '</b>' + (usedBy[e] ? '<i class="elu' + (usedBy[e] >= EL_EACH ? ' full' : '') + '">' + usedBy[e] + '/' + EL_EACH + '</i>' : '') + '</button>'; }).join('');
+@@ 4665 4666 1
+  $('#gElTxt').innerHTML = gElSel ? '<b>' + ELEMS[gElSel].n + ':</b> ' + ELEMS[gElSel].t + ' Toca una de tus cartas para ponérselo.' : 'Elige un cristal y luego toca la carta donde lo quieres (máximo 2 cartas con el mismo elemento). Toca una carta con elemento para quitárselo. Los cristales salen en los remanentes.';
+@@ 4679 4679 2
+    const same = Object.keys(draft.el).filter(k => draft.cards.includes(k) && k !== id && draft.el[k] === gElSel).length;
+    if (same >= EL_EACH) { $('#gElTxt').innerHTML = '<b>' + ELEMS[gElSel].n + ':</b> máximo ' + EL_EACH + ' cartas con el mismo elemento. Quítaselo a una o elige otro cristal.'; return; }
+@@ 4686 4687 1
+  if (!miss.length) { nuAdd(4 * NU_CHAT); return ['nu', 'Cristal repetido: +' + 4 * NU_CHAT + ' Núcleos']; }
+@@ 4701 4702 1
+  { you: 'over', foe: 'atk', say: '¡Racha 5! Tu Sobrecarga está lista: tócala para quitar 45 de un golpe.' }
+@@ 4725 4725 1
+  guideArrow(st.you === 'over' ? el : null);
+@@ 4732 4733 7
+function guideArrow(el) {   // flecha grande que rebota hacia la Sobrecarga en el último paso
+  let a = $('#gArrow'); if (!el) { if (a) a.remove(); return; }
+  if (!a) { a = document.createElement('div'); a.id = 'gArrow'; a.setAttribute('aria-hidden', 'true'); a.innerHTML = '<svg viewBox="0 0 60 70"><path d="M18 2h24v30h16L30 68 2 32h16z"/></svg>'; document.body.appendChild(a); }
+  const put = () => { if (!a.isConnected || !el.isConnected) return; const r = el.getBoundingClientRect(); a.style.left = (r.left + r.width / 2 - 30) + 'px'; a.style.top = (r.top - 78) + 'px'; };
+  put(); setTimeout(put, 120); setTimeout(put, 450);
+}
+function guideHide() { $('#tut').hidden = true; guideArrow(null); $$('.gdim').forEach(e => e.classList.remove('gdim')); $$('.hl').forEach(e => e.classList.remove('hl')); }
+@@ 4750 4751 1
+  $('#endUp').hidden = true; $('#endGarage').hidden = true; $('#endShare').hidden = true; $('#endPrz').hidden = true;
+@@ 4815 4815 1
+    if (!nameOk(v)) { $('#comSay').innerHTML = NAME_NO; return; }
+@@ 4818 4820 2
+    $('#comSay').innerHTML = 'Mucho gusto, <b>' + esc(pname) + '</b>. Este es tu ID: así te reconocen en el Hexx aunque haya otro ' + esc(pname) + '.';
+    const id = $('#comId'); id.hidden = false; id.innerHTML = '<span>' + esc(pname) + '<em>#' + ptag + '</em></span><button class="btn" id="comGo">Probar mi pulsera</button>';
+@@ 4838 4839 1
+{ const _rp = renderProfile; renderProfile = function () { _rp(); renderInv(); const s = $('.phero > small.sub'); if (s) s.innerHTML = 'Tu ID: <b class="pid">' + esc(pname) + '#' + ptag + '</b>'; if (HX) $('#profHx').innerHTML = '<div><b>' + HX.p + '</b>Pulso</div><div><b>' + ROMAN[hxRing() - 1] + '</b>Anillo</div><div><b>' + HX.best + '</b>Mejor</div><div><b>' + HX.w + '-' + HX.d + '-' + HX.l + '</b>G-E-P</div>'; }; }
+@@ 4918 4918 1
+

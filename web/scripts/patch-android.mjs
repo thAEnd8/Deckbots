@@ -30,36 +30,32 @@ edit(join(A, 'app', 'build.gradle'), s => s
   .replace(/versionCode \d+/, `versionCode ${maj * 100000 + min * 1000 + build}`)
   .replace(/versionName "[^"]*"/, `versionName "${maj}.${min}.${build}"`));
 
-// firma fija: el mismo certificado en cada compilación para que el APK nuevo se instale encima del anterior
-// (antes Gradle no usaba la llave del repo y cada APK salía firmado distinto)
-{
-  const b64 = readFileSync(join(root, 'res', 'debug.keystore.b64'), 'utf8').replace(/[^A-Za-z0-9+/=]/g, '');
-  writeFileSync(join(A, 'app', 'litopulso.keystore'), Buffer.from(b64, 'base64'));
-  edit(join(A, 'app', 'build.gradle'), s => s.replace('android {', `android {
-    signingConfigs {
-        debug {
-            storeFile file('litopulso.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
-        }
-    }`));
-}
+// V13: ya no hay llave en el repo. El APK de la página y el AAB de Google Play se firman con llaves privadas
+// que viven en los secretos de GitHub (LP_KS_FILE / LP_KS_PASS / LP_KEY_ALIAS); sin llave, la compilación falla.
+if (!process.env.LP_KS_FILE) throw new Error('Falta la llave de firma (LP_KS_FILE): revisa los secretos de GitHub.');
 
-// versión para Google Play (taller "release"): se firma con la llave privada que vive en los secretos de GitHub,
-// nunca en el repo, y usa el identificador de la tienda (play.json)
-if (process.env.LP_KS_FILE) {
-  const play = JSON.parse(readFileSync(join(root, 'play.json'), 'utf8'));
-  edit(join(A, 'app', 'build.gradle'), s => s
-    .replace('    signingConfigs {', `    signingConfigs {
+// firma release con la llave de los secretos; el identificador de la tienda (play.json) solo para el AAB de Google Play
+edit(join(A, 'app', 'build.gradle'), s => s
+  .replace('android {', `android {
+    signingConfigs {
         release {
             storeFile file(System.getenv('LP_KS_FILE'))
             storePassword System.getenv('LP_KS_PASS')
             keyAlias System.getenv('LP_KEY_ALIAS') ?: 'upload'
             keyPassword System.getenv('LP_KS_PASS')
-        }`)
-    .replace('        release {\n            minifyEnabled false', '        release {\n            signingConfig signingConfigs.release\n            minifyEnabled false')
-    .replace(/applicationId "[^"]*"/, `applicationId "${play.appId}"`));
+        }
+    }`)
+  .replace('        release {\n            minifyEnabled false', '        release {\n            signingConfig signingConfigs.release\n            minifyEnabled false'));
+if (process.env.LP_PLAY === '1') {
+  const play = JSON.parse(readFileSync(join(root, 'play.json'), 'utf8'));
+  edit(join(A, 'app', 'build.gradle'), s => s.replace(/applicationId "[^"]*"/, `applicationId "${play.appId}"`));
+}
+
+// Firebase (avisos push): la plantilla de Capacitor aplica el plugin de Google solo si existe google-services.json
+{
+  const gs = join(root, 'res', 'google-services.json');
+  writeFileSync(join(A, 'app', 'google-services.json'), readFileSync(gs));
+  console.log('copiado google-services.json');
 }
 
 // Android 7 o más nuevo (Capacitor 8 ya trae 24; solo se ajusta si fuera distinto)
@@ -72,12 +68,17 @@ if (process.env.LP_KS_FILE) {
 edit(join(A, 'app', 'src', 'main', 'AndroidManifest.xml'), s => s
   .replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">')
   .replace('<uses-permission android:name="android.permission.INTERNET" />', '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />')
-  .replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"'));
+  .replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"')
+  .replace('</application>', `    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_deckbots" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/lp_accent" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="avisos" />
+    </application>`));
 
 // colores y pantalla de carga
 put(join(res, 'values', 'lp_colors.xml'), `<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="lp_bg">#0e1319</color>
+    <color name="lp_accent">#3FD9D2</color>
 </resources>
 `);
 edit(join(res, 'values', 'ic_launcher_background.xml'), s => s.replace(/#[0-9A-Fa-f]{6}/, '#0E1319'));

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "377264937581",
+    "project_id": "deckbots-4795d",
+    "storage_bucket": "deckbots-4795d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:377264937581:android:ad31f598c91ecaca993d64",
+        "android_client_info": {
+          "package_name": "com.thaend.deckbots"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFpMbyo0tDUWPixPJRXe7oyn17A7iiBTw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:377264937581:android:c4492c31ef8e16e7993d64",
+        "android_client_info": {
+          "package_name": "com.thaend.litopulso"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFpMbyo0tDUWPixPJRXe7oyn17A7iiBTw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

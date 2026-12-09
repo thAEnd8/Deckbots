@@ -1,0 +1,218 @@
+  kick(t, v) { const c = AU.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + .28); o.connect(g); g.connect(this.g); o.start(t); o.stop(t + .3); },
+  snare(t, v) { this.nz(t, .16, v, 'bandpass', 1900); this.osc('triangle', 190, t, .08, v * .5); },
+@@ 2270 2277 36
+      while (this.next < c.currentTime + (this.ahead || .3)) {
+        const st = this.step, i = st % 16, bar = Math.floor(st / 16);
+        if (i === 0 && st > 0) {   // avanza la forma
+          this.secBar++;
+          if (this.secBar >= this.form[this.sec][1]) { this.secBar = 0; this.sec = (this.sec + 1) % this.form.length; if (this.sec === 0 || this.form[this.sec][0] === 'B2') this.pickProg(); if (this.form[this.sec][0][0] === 'B') this.motif = null; }
+        }
+        const S = this.form[this.sec][0], last = this.secBar === this.form[this.sec][1] - 1, hot = this.heat && this.cur !== 'menu';
+        const ch = this.chord(bar), t = this.next + (i % 2 === 1 ? P.swing * s16 : 0);
+        // pad: acorde largo con filtro que respira
+        if (i === 0) ch.forEach((d, k) => { const f = this.hz(this.deg(d, 1)); this.osc('sawtooth', f, t, s16 * 16, S === 'br' ? .05 : .035, { lp: S === 'in' ? 500 : 700, lp2: S === 'br' ? 1800 : 1100, a: .35, det: k ? 7 : -7 }); });
+        // batería
+        const drums = S !== 'in' && S !== 'br';
+        if (drums) {
+          if (P.kick.includes(i) || (hot && i === 10)) this.kick(t, .8);
+          if (!last || i < 8) { if (P.snare.includes(i)) this.snare(t, .32); if (P.clap.includes(i)) this.nz(t, .12, .22, 'bandpass', 1400); }
+          if (last && i >= 8 && (i % 2 === 0 || this.cur !== 'menu')) this.snare(t, .12 + (i - 8) * .03);   // redoble al final de la sección
+          if (P.hat === '16' ? true : i % 4 === 2) this.nz(t, i % 4 === 2 ? .06 : .03, (i % 4 === 2 ? .16 : .07) * (.7 + this.rnd() * .5), 'highpass', 7500);
+        } else if (S === 'br' && i % 8 === 4) this.nz(t, .05, .06, 'highpass', 8000);
+        // bajo
+        const root = this.deg(ch[0], -1);
+        if (P.bass === 'drive' && S !== 'in') { const pat = [0, 2, 3, 6, 8, 10, 11, 14]; if (pat.includes(i)) this.osc('sawtooth', this.hz(root + (i === 11 || i === 14 ? 12 : 0)), t, s16 * 1.6, .22, { lp: 380, lp2: 160, q: 4 }); }
+        else if (P.bass === 'long' && (i === 0 || i === 10 || (S !== 'in' && i === 6))) this.osc('sine', this.hz(root + (i === 6 ? 7 : 0)), t, s16 * (i === 0 ? 6 : 4), .38);
+        // arpegio suave (sección A y entrada del duelo)
+        if ((S === 'A' || (S === 'in' && this.cur !== 'menu')) && i % 2 === 0) { const ord = [0, 1, 2, 1, 2, 0, 1, 2]; this.osc('triangle', this.hz(this.deg(ch[ord[(i / 2) % 8]], 2)), t, s16 * 1.5, .07, { fx: 1 }); }
+        // melodía: frases nuevas que se repiten con variación sobre cada acorde
+        if (S[0] === 'B' || S === 'br') {
+          if (!this.motif) this.motif = this.mkMotif();
+          const ph = st % 32;
+          for (const n of this.motif) if (n.st === ph) {
+            const var2 = this.secBar % 4 >= 2 ? (S === 'B2' ? 2 : 1) : 0;
+            const f = this.hz(this.deg(ch[0] + n.d + var2, S === 'br' ? 2 : 1));
+            if (P.lead === 'saw') { this.osc('sawtooth', f, t, s16 * (n.len + .5), .06, { lp: P.lp, lp2: 900, fx: 1 }); this.osc('square', f, t, s16 * (n.len + .5), .03, { det: 9, lp: P.lp }); }
+            else this.osc('square', f, t, s16 * (n.len + .8), .05, { lp: P.lp, lp2: 700, fx: 1 });
+          }
+          if (S === 'br' && i === 15 && this.secBar % 2 === 1) this.motif = null;
+        }
+@@ 2279 2280 1
+    } catch (e) { if (this.dbg) throw e; }
+@@ 2294 2294 1
+  if (!VIB) return;
+@@ 2301 2302 63
+const MODANC = { granito: { h: 44, b: 80, l: 122 }, cuarzo: { h: 26, b: 70, l: 116 } };   // dónde va cada parte en cada robot (cabeza, cuerpo, piernas)
+function modArt(id, mods) {   // módulos puestos en el robot, en gris metálico
+  if (!mods || !mods.length) return '';
+  const a = Object.assign({ h: 28, b: 76, l: 120 }, MODANC[id] || {}), M = 'class="mdm"', G = 'class="mdg"';
+  const art = {
+    m_visor: '<rect ' + M + ' x="42" y="' + (a.h - 3) + '" width="36" height="7" rx="3.5"/><rect ' + G + ' x="47" y="' + (a.h - 1) + '" width="26" height="3" rx="1.5"/>',
+    m_antena: '<path ' + M + ' d="M74 ' + (a.h - 8) + ' L84 ' + (a.h - 26) + '" stroke-width="3" fill="none"/><circle ' + G + ' cx="85" cy="' + (a.h - 28) + '" r="4"/>',
+    m_nuc: '<circle ' + M + ' cx="44" cy="' + (a.h - 10) + '" r="7"/><circle ' + G + ' cx="44" cy="' + (a.h - 10) + '" r="3.2"/>',
+    m_blind: '<rect ' + M + ' x="40" y="' + (a.b + 12) + '" width="40" height="8" rx="2"/><circle class="mdr" cx="45" cy="' + (a.b + 16) + '" r="1.5"/><circle class="mdr" cx="60" cy="' + (a.b + 16) + '" r="1.5"/><circle class="mdr" cx="75" cy="' + (a.b + 16) + '" r="1.5"/>',
+    m_reac: '<path ' + M + ' d="M88 ' + (a.b - 9) + ' l7 4 v8 l-7 4 l-7 -4 v-8 z"/><circle ' + G + ' cx="88" cy="' + (a.b - 1) + '" r="3"/>',
+    m_banco: '<rect ' + M + ' x="22" y="' + (a.b + 2) + '" width="13" height="16" rx="2"/><path class="mdr" d="M25 ' + (a.b + 7) + ' h7 M25 ' + (a.b + 12) + ' h7" stroke-width="1.5"/>',
+    m_imp: '<rect ' + M + ' x="38" y="' + (a.l - 6) + '" width="9" height="10" rx="2"/><rect ' + M + ' x="73" y="' + (a.l - 6) + '" width="9" height="10" rx="2"/><path ' + G + ' d="M40 ' + (a.l + 4) + ' l2.5 8 l2.5 -8 Z M75 ' + (a.l + 4) + ' l2.5 8 l2.5 -8 Z"/>',
+    m_anc: '<path ' + M + ' d="M30 ' + (a.l + 2) + ' h14 l-3 8 h-8 Z M76 ' + (a.l + 2) + ' h14 l-3 8 h-8 Z"/>',
+    m_salto: '<path ' + M + ' d="M40 ' + (a.l + 2) + ' l6 3 l-6 3 l6 3 M74 ' + (a.l + 2) + ' l6 3 l-6 3 l6 3" fill="none" stroke-width="2.4"/>',
+  };
+  return '<g class="mods">' + mods.map(m => art[m] || (MODS[m] && MODS[m].part === 'spec' ? '<path ' + M + ' d="M30 ' + (a.b - 22) + ' l6 3.5 v7 l-6 3.5 l-6 -3.5 v-7 z"/><path class="mdc" d="M30 ' + (a.b - 18) + ' l3 1.8 v3.6 l-3 1.8 l-3 -1.8 v-3.6 z"/>' : '')).join('') + '</g>';
+}
+const SKACC = {   // accesorio de cada skin temática (encima del robot)
+  selva: a => '<path class="ska" style="fill:#5fbf4a" d="M52 ' + (a.h - 14) + ' q-14 -10 -6 -22 q10 6 6 22z"/><path class="ska" style="fill:#8ee26b" d="M62 ' + (a.h - 14) + ' q4 -16 18 -18 q-2 14 -18 18z"/>',
+  glaciar: a => '<path class="ska" style="fill:#e9fbff" d="M40 ' + (a.h - 10) + ' q20 -14 40 0 l-4 6 l-3 -4 l-3 7 l-4 -6 l-3 8 l-3 -8 l-4 6 l-3 -7 l-3 4 z"/>',
+  volcan: a => '<path class="ska skfl" style="fill:#ff7a3a" d="M60 ' + (a.h - 34) + ' q12 12 6 20 q-2 -6 -6 -8 q-2 8 -8 8 q-6 -10 8 -20z"/>',
+  tanque: a => '<ellipse class="ska" style="fill:#2a3320" cx="30" cy="' + (a.b - 4) + '" rx="6" ry="3.5"/><ellipse class="ska" style="fill:#5d6a42" cx="90" cy="' + (a.b + 6) + '" rx="7" ry="4"/><ellipse class="ska" style="fill:#2a3320" cx="86" cy="' + (a.b - 14) + '" rx="5" ry="3"/>',
+  samurai: a => '<path class="ska" style="fill:#f2c14e" d="M60 ' + (a.h - 12) + ' q-22 -4 -26 -22 q12 10 26 12 q14 -2 26 -12 q-4 18 -26 22z"/>',
+  dragon: a => '<path class="ska" style="fill:#2f5a40" d="M18 ' + (a.b - 16) + ' l-14 -18 l6 22 l-10 4 l18 6z M102 ' + (a.b - 16) + ' l14 -18 l-6 22 l10 4 l-18 6z"/><path class="ska" style="fill:#7dff9a" d="M48 ' + (a.h - 12) + ' l-6 -14 l10 10z M72 ' + (a.h - 12) + ' l6 -14 l-10 10z"/>',
+  minero: a => '<path class="ska" style="fill:#ffb84a" d="M40 ' + (a.h - 8) + ' q20 -22 40 0z"/><rect class="ska" style="fill:#3e3226" x="38" y="' + (a.h - 9) + '" width="44" height="4" rx="2"/><circle class="ska skl" style="fill:#fff6c8" cx="60" cy="' + (a.h - 16) + '" r="4"/>',
+  cyber: a => '<path class="ska skn2" d="M38 ' + (a.b - 14) + ' h10 l6 6 h12 M82 ' + (a.b + 4) + ' h-10 l-6 -6 h-8" fill="none" stroke="#3fe8ff" stroke-width="1.6"/>',
+  espectro: a => '<path class="ska" style="fill:#b7c4ff;opacity:.35" d="M30 ' + (a.h + 6) + ' q30 -44 60 0 l-6 -2 q-24 -28 -48 0z"/>',
+  perla: a => [44, 52, 60, 68, 76].map((x, i) => '<circle class="ska" style="fill:#fff6fb" cx="' + x + '" cy="' + (a.b - 16 + Math.abs(i - 2) * -2 + 4) + '" r="3"/>').join(''),
+  aurora: a => '<path class="ska skn2" d="M30 ' + (a.h - 16) + ' q15 -12 30 0 t30 0" fill="none" stroke="#6effc8" stroke-width="3"/><path class="ska" d="M34 ' + (a.h - 22) + ' q13 -10 26 0 t26 0" fill="none" stroke="#b48cff" stroke-width="2"/>',
+  celeste: a => '<path class="ska sktw" style="fill:#ffe9a8" d="M86 ' + (a.h - 26) + ' a10 10 0 1 0 8 14 a8 8 0 1 1 -8 -14z"/><path class="ska sktw" style="fill:#fff" d="M30 ' + (a.h - 20) + ' l2 5 l5 0 l-4 3 l2 5 l-5 -3 l-5 3 l2 -5 l-4 -3 l5 0z"/>',
+  ceniza: a => '<circle class="ska" style="fill:#9a9aa0;opacity:.6" cx="52" cy="' + (a.h - 18) + '" r="5"/><circle class="ska" style="fill:#b5b5ba;opacity:.5" cx="60" cy="' + (a.h - 26) + '" r="6"/><circle class="ska" style="fill:#cfcfd4;opacity:.4" cx="70" cy="' + (a.h - 33) + '" r="7"/>',
+  ninja: a => '<rect class="ska" style="fill:#ff2e4d" x="40" y="' + (a.h - 4) + '" width="40" height="6" rx="2"/><path class="ska" style="fill:#ff2e4d" d="M80 ' + (a.h - 3) + ' l16 6 l-14 0 l12 10 l-16 -10z"/>',
+  inferno: a => '<path class="ska skfl" style="fill:#ff5a1f" d="M60 ' + (a.h - 36) + ' q14 14 7 23 q-2 -7 -7 -9 q-2 9 -9 9 q-7 -12 9 -23z"/><circle class="ska sktw" style="fill:#ffb03a" cx="40" cy="' + (a.h - 20) + '" r="2"/><circle class="ska sktw" style="fill:#ffb03a" cx="82" cy="' + (a.h - 12) + '" r="1.8"/>',
+  coral: a => '<path class="ska" d="M24 ' + (a.b - 18) + ' v-12 m0 6 l-6 -6 m6 2 l6 -7" fill="none" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/><path class="ska" d="M96 ' + (a.b - 18) + ' v-12 m0 6 l6 -6 m-6 2 l-6 -7" fill="none" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/>',
+  sakura: a => [[36, a.h - 10], [84, a.h - 16], [48, a.h - 26], [74, a.h - 30], [92, a.h + 4]].map(([x, y]) => '<path class="ska skpt" style="fill:#ff9cc4" d="M' + x + ' ' + y + ' q3 -5 6 0 q-3 5 -6 0z"/>').join(''),
+  nebula: a => [[30, a.h - 6], [90, a.h - 14], [24, a.b + 6], [96, a.b - 4], [60, a.h - 30]].map(([x, y], i) => '<path class="ska sktw" style="fill:' + (i % 2 ? '#9ae8ff' : '#ff8ad8') + ';animation-delay:' + (i * .3) + 's" d="M' + x + ' ' + (y - 5) + ' l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5z"/>').join(''),
+  navidad: a => '<path class="ska" style="fill:#d6283a" d="M40 ' + (a.h - 10) + ' q16 -24 36 -16 q-6 4 -4 16z"/><rect class="ska" style="fill:#fff" x="38" y="' + (a.h - 12) + '" width="40" height="6" rx="3"/><circle class="ska" style="fill:#fff" cx="77" cy="' + (a.h - 28) + '" r="4.5"/>'
+};
+function skinAcc(id, sk) { const c = sk && CBY[sk]; if (!c || !c.id.startsWith('t_')) return ''; const t = c.id.split('_')[2], f = SKACC[t]; return f ? '<g class="skacc">' + f(Object.assign({ h: 28, b: 76, l: 120 }, MODANC[id] || {})) + '</g>' : ''; }
+// ---- robots por piezas: separa el dibujo en cabeza, brazos, cuerpo y piernas para animarlos por separado ----
+(function liteCheck() {   // mide 2 s de cuadros; si el teléfono no llega, apaga los efectos más caros
+  try { if (localStorage.getItem('lito-lite') === '1') { document.documentElement.classList.add('lite'); return; } } catch (e) {}
+  let n = 0, slow = 0, last = 0; const t0 = performance.now();
+  const step = t => { if (last) { n++; if (t - last > 24) slow++; } last = t; if (t - t0 < 2200) requestAnimationFrame(step); else if (n > 20 && slow / n > 0.25) { document.documentElement.classList.add('lite'); try { localStorage.setItem('lito-lite', '1'); } catch (e) {} } };
+  setTimeout(() => requestAnimationFrame(step), 2500);
+})();
+function rigRobot(svg, id, tries) {
+  if (!svg || svg.dataset.rig) return;
+  if (!svg.getBoundingClientRect().width) { if ((tries | 0) < 40) setTimeout(() => rigRobot(svg, id, (tries | 0) + 1), 120); return; }
+  const a = Object.assign({ h: 28, b: 76, l: 120 }, MODANC[id] || {}), NS = 'http://www.w3.org/2000/svg', parts = {};
+  const part = n => { if (!parts[n]) { const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pt pt-' + n); parts[n] = g; } return parts[n]; };
+  const els = [...svg.querySelectorAll(':scope > :not(g), :scope > g.mods > *, :scope > g.skacc > *')];
+  const place = els.map(el => { let bb; try { bb = el.getBBox(); } catch (e) { bb = { x: 50, y: 70, width: 20, height: 1 }; } const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+    const n = cx < 34 && bb.width < 40 && cy < a.l - 6 ? 'arml' : cx > 86 && bb.width < 40 && cy < a.l - 6 ? 'armr' : cy > a.l - 22 && bb.width < 90 ? 'legs' : cy < a.h + 16 && bb.width < 70 ? 'head' : 'body'; return [el, n]; });
+  ['legs', 'body', 'arml', 'armr', 'head'].forEach(part);
+  place.forEach(([el, n]) => { const pg = el.parentNode; let t = parts[n]; if (pg !== svg) { const k = pg.getAttribute('class'); let sub = t.querySelector(':scope > g.' + k); if (!sub) { sub = document.createElementNS(NS, 'g'); sub.setAttribute('class', k); t.appendChild(sub); } t = sub; } t.appendChild(el); });
+  svg.querySelectorAll(':scope > g.mods, :scope > g.skacc').forEach(g => { if (!g.children.length) g.remove(); });
+  ['legs', 'body', 'arml', 'armr', 'head'].forEach(n => svg.appendChild(parts[n]));
+  svg.dataset.rig = 1; svg.classList.add('rigged');
+}
+setInterval(() => { if (document.hidden || FXLOW || document.documentElement.classList.contains('lite')) return; const r = document.getElementById('you-rob'); if (!r || !r.offsetParent || r.className.match(/atk|skl|grd|ddg|hit|ko/)) return; r.classList.add('tic'); setTimeout(() => r.classList.remove('tic'), 1150); }, 6000);   // pequeño movimiento de piezas de vez en cuando
+function rigIn(root) { if (root) root.querySelectorAll('svg[viewBox="0 0 120 140"]').forEach(sv => { const r = sv.closest('[data-rid]'); rigRobot(sv, r ? r.dataset.rid : 'petreo'); }); }
+function robotSVG(id, mods, sk) {
+@@ 2328 2328 31
+  else if (id === 'opalo') b = // ópalo: redondo y liso, halo flotante, brazos cortos; luz blanca que cura
+    '<ellipse class="s2" cx="60" cy="126" rx="24" ry="7"/>' +
+    '<path class="s3" d="M46 104 Q60 124 74 104 Z"/>' +
+    '<ellipse class="s2" cx="22" cy="78" rx="9" ry="15"/><ellipse class="s2" cx="98" cy="78" rx="9" ry="15"/>' +
+    '<circle class="s3" cx="20" cy="96" r="8"/><circle class="s3" cx="100" cy="96" r="8"/>' +
+    '<ellipse class="s1" cx="60" cy="78" rx="34" ry="30"/>' +
+    '<path class="crack" d="M36 70 Q44 64 50 72 M84 88 Q78 94 72 90"/>' +
+    '<circle class="core" cx="60" cy="80" r="12"/><circle class="core-in" cx="60" cy="80" r="5"/>' +
+    '<circle class="s1" cx="60" cy="34" r="18"/>' +
+    '<rect class="core" x="49" y="30" width="22" height="7" rx="3.5"/>' +
+    '<ellipse class="core" cx="60" cy="10" rx="18" ry="4" style="fill:none;stroke:var(--side);stroke-width:2.5"/>';
+  else if (id === 'obsidiana') b = // obsidiana: vidrio volcánico, todo en filos; brazos de cuchilla
+    '<path class="s2" d="M44 102 L38 132 L50 132 L54 104 Z"/><path class="s2" d="M76 102 L82 132 L70 132 L66 104 Z"/>' +
+    '<path class="s3" d="M20 52 L32 58 L14 104 L6 98 Z"/><path class="s3" d="M100 52 L88 58 L106 104 L114 98 Z"/>' +
+    '<path class="s1" d="M30 46 L90 46 L82 92 L60 108 L38 92 Z"/>' +
+    '<path class="crack" d="M30 46 L52 72 L38 92 M90 46 L68 72 L82 92"/>' +
+    '<path class="core" d="M60 58 L70 74 L60 90 L50 74 Z"/><path class="core-in" d="M60 66 L65 74 L60 82 L55 74 Z"/>' +
+    '<path class="s3" d="M32 46 L22 30 L42 42 Z"/><path class="s3" d="M88 46 L98 30 L78 42 Z"/>' +
+    '<path class="s1" d="M60 6 L78 24 L70 42 H50 L42 24 Z"/>' +
+    '<path class="core" d="M48 26 L72 26 L66 32 L54 32 Z"/>';
+  else if (id === 'rodonita') b = // rodonita: piedra rosa con vetas negras; hombros redondos y manos de garra
+    '<rect class="s2" x="38" y="100" width="17" height="24" rx="6"/><rect class="s2" x="65" y="100" width="17" height="24" rx="6"/>' +
+    '<rect class="s3" x="33" y="120" width="26" height="12" rx="5"/><rect class="s3" x="61" y="120" width="26" height="12" rx="5"/>' +
+    '<rect class="s2" x="10" y="58" width="16" height="34" rx="8"/><rect class="s2" x="94" y="58" width="16" height="34" rx="8"/>' +
+    '<path class="s3" d="M8 92 L28 92 L24 106 L18 100 L12 106 Z"/><path class="s3" d="M92 92 L112 92 L108 106 L102 100 L96 106 Z"/>' +
+    '<path class="s1" d="M26 50 Q60 36 94 50 L88 100 Q60 112 32 100 Z"/>' +
+    '<path class="crack" d="M32 60 Q44 66 40 78 Q38 88 46 96 M88 62 Q78 70 82 80 M60 52 Q56 60 62 66"/>' +
+    '<circle class="s3" cx="24" cy="54" r="13"/><circle class="s3" cx="96" cy="54" r="13"/>' +
+    '<circle class="core" cx="60" cy="78" r="11"/><circle class="core-in" cx="60" cy="78" r="5"/>' +
+    '<rect class="s1" x="40" y="14" width="40" height="30" rx="12"/>' +
+    '<path class="core" d="M46 26 L56 30 L46 34 Z M74 26 L64 30 L74 34 Z"/>';
+@@ 2341 2342 1
+  return '<svg viewBox="0 0 120 140" aria-hidden="true">' + b + skinAcc(id, sk) + modArt(id, mods) + '</svg>';
+@@ 2347 2348 1
+  atk:     { pro: 'Le gana al Desvío y su costo es medio.', con: 'La Defensa la frena por completo.' },
+@@ 2352 2353 1
+  dodge:   { pro: 'Costo 1, evita la Habilidad completa y amortigua 3 del Ataque.', con: 'No hace daño y el Ataque la golpea.' },
+@@ 2360 2362 2
+  cauce:   { pro: 'Evita la Habilidad y recuperas 6 de energía; amortigua 3 del Ataque.', con: 'Cuesta 2 y el Ataque la golpea.' },
+  espejismo:{ pro: 'Evita la Habilidad y el rival pierde 6 de energía; amortigua 3 del Ataque.', con: 'Cuesta 2 y el Ataque la golpea.' },
+@@ 2373 2374 1
+  g_carga: { pro: 'Cuantos más golpes recibes seguidos, más duro te pones.', con: 'Se pierde en cuanto golpeas.' },
+@@ 2375 2377 2
+  g_terco: { pro: 'Aguanta el golpe más fuerte del rival.', con: 'Solo sirve contra Sobrecargas.' },
+  c_reson: { pro: 'Tus Ataques pegan más fuerte.', con: 'No ayuda a Habilidades ni a la Sobrecarga.' },
+@@ 2378 2379 1
+  c_templa: { pro: 'Habilidades más seguido.', con: 'No ayuda a Ataques, Defensas ni Desvíos.' },
+@@ 2381 2387 9
+  reflex: { pro: 'Defender bien prepara un golpe más fuerte.', con: 'Si no aciertas Defensas ni Desvíos, no hace nada.' },
+  stone: { pro: 'Cambiar de tipo de carta rinde el doble.', con: 'Si repites tipo de carta, no hace nada.' },
+  fury: { pro: 'Cuando vas perdiendo, tus golpes hacen +3.', con: 'Solo se activa si tienes menos vida que el rival.' },
+  petreo:  { pro: 'Adaptable: +1 de energía cada vez que cambias de tipo de carta. Vida y energía parejas.', con: 'Si repites el mismo tipo de carta, su rasgo no hace nada.' },
+  granito: { pro: 'La mayor vida (165) y Endurecer: cada golpe recibido hace que el siguiente le haga 2 menos.', con: 'Empieza con solo 3 de energía y Endurecer se pierde en cuanto golpea.' },
+  cuarzo:  { pro: 'Empieza con 8 de energía y Ligereza: sus cartas baratas que aciertan le devuelven 1.', con: 'Poca vida (146): cada golpe duele más.' },
+  opalo:    { pro: 'Se cura 7 cada vez que su Defensa o su Desvío aciertan: aguanta duelos largos.', con: 'Empieza con 4 de energía y pega como cualquiera.' },
+  obsidiana:{ pro: 'Sus cortes se acumulan: cada Ataque pega más y la Sobrecarga puede quitar mucho de golpe.', con: 'Si falla varias veces seguidas no junta cortes, y la Sobrecarga se los lleva todos.' },
+  rodonita: { pro: 'Cada acierto le roba 1 de energía al rival: lo deja sin poder jugar sus cartas caras.', con: 'No tiene golpes extra: gana poco a poco y le cuesta remontar.' }
+@@ 2396 2397 1
+  $('#info').hidden = false; $('#closeInfo').focus(); $('#infoX').hidden = true;
+@@ 2409 2410 1
+  $('#diffText').innerHTML = SH[diff] + ' Ganas <b>' + xt.win + ' XP</b>.'; try { entGoUi(); } catch (e) {}
+@@ 2422 2423 1
+  gar: [{ t: 'Aquí armas tu equipo: robot, cartas y pasivas. Toca una carta para ponerla o quitarla; mantén presionada una de tu mano y arrástrala para cambiarla de lugar. Se guarda solo.', sel: '#gHand', pos: 'bot' }],
+@@ 2425 2427 2
+  prof: [{ t: 'Tu perfil: tu ID y tus récords. Los cosméticos se compran y se ponen en la Tienda. El engrane abre la configuración.', sel: '#gearBtn2', pos: 'bot' }],
+  el: [{ t: 'Elementos: elige un cristal y toca una carta. Cuando esa carta golpee o acierte, hace su efecto extra. Puedes ponerle a todas tus cartas.', sel: '#gElPick', pos: 'bot' }],
+@@ 2430 2430 1
+  if (!TIPS_ON) return;
+@@ 2432 2433 2
+  const tryTip = k => { if (curPage !== pg || curView !== 'home' || GUIDE.on || INTRO.on || !$('#tut').hidden) return; if (document.querySelector('.sheet:not([hidden])') || !$('#prizePop').hidden || $('#com')) { if (k > 0) setTimeout(() => tryTip(k - 1), 1500); return; } tipPage = pg; runTut(TIPS[n], 'tip_' + n).then(() => { tipPage = null; }); };   // espera a que no haya otro aviso abierto
+  setTimeout(() => tryTip(20), 500);
+@@ 2434 2435 2
+let tutRes = null, tutKey = null, tipPage = null;   // tipPage: pantalla del aviso de P.I.D. abierto (se cierra si te vas de ella)
+function tipLeave(n) { if (tipPage && tipPage !== n && !$('#tut').hidden) { tutKey = null; tipPage = null; tutEnd(); } }   // sin marcarlo como visto: vuelve a salir al regresar
+@@ 2480 2481 5
+const PRICE = { g: 1, b: 2, r: 3 };   // precio por color (hasta la V11); queda para cartas sin precio propio y compras viejas
+// desde la V12: precio por costo-beneficio, medido con miles de duelos (más fuerte = más caro). Mínimo 2 para las que piden estrategia.
+const CPRICE = { alud: 4, counter: 4, heavy: 4, bastion: 3, fast: 3, barrera: 3, light: 3, crush: 3, fortaleza: 3, ignicion: 3, taladro: 3, impeto: 3, drenaje: 2, iman: 2, grito: 2, feint: 2, sello: 2, purga: 2, espejismo: 2, retirada: 2, cauce: 1 };
+const priceOf = id => CPRICE[id] || PRICE[CARDS[id].r];
+const paidOf = id => mkt.p && mkt.p[id] != null ? mkt.p[id] : PRICE[CARDS[id].r];   // lo que pagaste, aunque el precio cambie después
+@@ 2483 2485 4
+function mktPts() { return Math.max(0, levelOf(xp).level - 1 + starsOf(xp) - mkt.b.reduce((t, id) => t + paidOf(id), 0)); }   // solo para convertir los puntos viejos
+const nuPrice = id => priceOf(id) * NU_PT;
+const NUI = '<svg class="nui" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="h" cx="12" cy="12" r="4.5"/><circle class="c" cx="12" cy="12" r="2.2"/></svg>';
+const UPF = [0, 20, 40];   // núcleos para subir una carta a nivel 2 y 3
+@@ 2488 2489 1
+  const sd = daySeed(), pool = CAT.filter(c => !c.hint && costF(c) && !col.own[c.id] && inSeason(c)).sort((a, b) => a.id < b.id ? -1 : 1);
+@@ 2490 2491 1
+  return { cos: c, cosP: c ? Math.round(costF(c) * 0.7) : 0, el: ELEM_IDS[sd % ELEM_IDS.length], elP: 15 };   // cosmético con fragmentos, cristal con núcleos
+@@ 2492 2493 3
+function colFace(v) { return '<svg class="czg" viewBox="-30 -30 60 60" aria-hidden="true"><polygon points="0,-26 22,-13 22,13 0,26 -22,13 -22,-13" fill="' + v + '"/><polygon points="0,-26 22,-13 0,-4 -22,-13" fill="#fff" opacity=".3"/><polygon points="-22,13 0,26 0,-4 -22,-13" fill="#000" opacity=".18"/><polygon points="0,-26 22,-13 22,13 0,26 -22,13 -22,-13" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></svg>'; }
+function cosFace(c, wide) { return c.k === 'col' ? colFace(c.v) : c.k === 'emb' ? emblemSVG(c.v, c.r) : c.k === 'skn' ? '<span class="skf" style="' + skinVars(c.id) + '">' + robotSVG(c.robot, null, c.id) + '</span>' : c.k === 'ban' ? banSVG(c.v, !wide) : czFrame(c.v); }
+function myBan() { const c = col && col.eq && CBY[col.eq.ban]; return c && c.k === 'ban' && col.own[c.id] ? c.v : ''; }
+@@ 2494 2497 3
+  const pts = col.nu | 0, lv = levelOf(xp).level; invInit();
+  const l = CARD_IDS.filter(id => natLevel(id) > lv && !mkt.b.includes(id)).sort((a, b) => (CARDS[a].ex | 0) - (CARDS[b].ex | 0) || priceOf(a) - priceOf(b));
+  $('#merHead').innerHTML = '<div class="rstats"><div class="rs nu"><b>' + pts + '</b><small>Núcleos</small></div><div class="rs"><b>' + (col.fr | 0) + '</b><small>Fragmentos</small></div></div><small class="fbl">Con Núcleos compras cartas antes de tiempo y mejoras cartas, módulos y elementos. Los ganas al subir de nivel y en remanentes.</small>';
+@@ 2500 2501 1
+    '<div class="upr"><span class="ctile mdt"><i class="sw2" style="background:' + E.c + '"></i></span><div><b>Cristal de ' + E.n + '</b><small>Para ponerlo en una carta en el Garaje · ' + o.elP + ' núcleos</small></div>' + (got('el') ? '<span class="mdone">Comprado</span>' : '<button class="chipbtn" data-day="el"' + ((col.nu | 0) < o.elP ? ' disabled' : '') + '>' + o.elP + ' ' + NUI + '</button>') + '</div>' +
+@@ 2502 2504 2
+  $('#merList').innerHTML = l.length ? l.map(id => { const c = CARDS[id], p = nuPrice(id);
+    return '<div class="mk"><div class="ctile r-' + c.r + '"><span class="cost">' + c.cost + '</span>' + infoTile('card', id) + cardFace(c) + '<em>' + statOf(c) + '</em></div><button class="btn mkb" data-id="' + id + '"' + (pts < p ? ' disabled' : '') + '>' + (pts < p ? 'Faltan ' + (p - pts) + ' ' : 'Comprar · ' + p + ' ') + NUI + '</button><small>' + (c.ex ? 'Exclusiva' : 'o nivel ' + natLevel(id)) + '</small></div>'; }).join('') : '<p class="sub">Ya tienes todas las cartas.</p>';
+@@ 2508 2509 1
+    return '<div class="upr"><div><b>' + c.name + ' · Nv ' + lv2 + '</b><small>' + eff + (max ? ' · nivel máximo' : '') + '</small></div>' + (max ? '' : '<button class="chipbtn" data-cup="' + id + '"' + ((col.nu | 0) < cost ? ' disabled' : '') + '>' + cost + ' ' + NUI + '</button>') + '</div>';
+@@ 2514 2515 1
+  else { if ((col.nu | 0) < o.elP) return; invInit(); col.nu -= o.elP; col.inv.cr[o.el] = (col.inv.cr[o.el] | 0) + 1; }
+@@ 2520 2522 2
+  const id = b.dataset.cup, lv2 = col.clv[id] || 1, cost = UPF[lv2]; if (lv2 >= 3 || (col.nu | 0) < cost) return;
+  col.nu -= cost; col.clv[id] = lv2 + 1; saveCol(); updateBadge(); AU.ready(); buzz(30); renderMer();
+@@ 2523 2524 1

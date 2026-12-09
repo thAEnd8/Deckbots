@@ -68,3 +68,19 @@ for (const [family, weights] of [['chakra-petch', [500, 600, 700]], ['inter', [4
   }
 }
 console.log('fuentes copiadas');
+
+// V13: avisos de licencias de terceros (MIT, MPL y OFL piden incluir su aviso al distribuir); el juego los muestra en Licencias
+{
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  let out = 'Deckbots usa estos componentes de terceros. Gracias a sus autores.\n';
+  for (const name of Object.keys(pkg.dependencies).sort()) {
+    const dir = join(root, 'node_modules', name);
+    const pj = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+    const lf = readdirSync(dir).find(f => /^(licen[cs]e|copying)/i.test(f));
+    if (!lf) { console.error('ERROR: ' + name + ' no trae archivo de licencia'); process.exit(1); }
+    out += `\n==== ${name} ${pj.version} (${pj.license}) ====\n` + readFileSync(join(dir, lf), 'utf8').trim() + '\n';
+  }
+  out += '\n==== Bibliotecas de Android (AndroidX, Firebase, Google Play services) ====\nApache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0\n';
+  writeFileSync(join(www, 'licencias.txt'), out);
+  console.log('licencias.txt listo');
+}

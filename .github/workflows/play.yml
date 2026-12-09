@@ -38,6 +38,7 @@ jobs:
       - name: Crear proyecto Android
         env:
           BUILD_NUMBER: ${{ github.run_number }}
+          LP_PLAY: "1"
         run: npx cap add android && node scripts/patch-android.mjs && npx cap sync android
 
       - name: Compilar AAB firmado

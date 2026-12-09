@@ -1,0 +1,8 @@
+@@ 1973 1973 1
+#pgGar .grobfig .callout{cursor:pointer;transition:padding .15s}#pgGar .grobfig .callout:not(.open){padding:5px;gap:0}#pgGar .grobfig .callout:not(.open)>span{display:none}#pgGar .grobfig .callout.open{z-index:5;box-shadow:0 6px 18px -6px #000}
+@@ 3709 3710 1
+var gTab = 'mods', gOwn = false, gCall = '';   // V13: recuadro del robot abierto (se abre al tocarlo para ver el nombre)
+@@ 3780 3781 1
+        ['head', 'body', 'legs', 'spec'].map(pt => { const id = ms.find(i => MODS[i].part === pt); return '<span class="callout ' + POS[pt] + (id ? ' on' : '') + (gCall === pt ? ' open' : '') + '" data-pt="' + pt + '" role="button" aria-label="' + PN[pt] + ': ' + (id ? MODS[id].name : 'Libre') + '"><i>' + MGLY[pt] + '</i><span><small>' + PN[pt] + '</small><b>' + (id ? MODS[id].name : 'Libre') + '</b></span></span>'; }).join('');
+@@ 3810 3810 1
+document.addEventListener('click', e => { const c = e.target.closest('#gRobFig .callout'); if (!c) { if (gCall && !e.target.closest('#gRobFig')) { gCall = ''; $$('#gRobFig .callout.open').forEach(x => x.classList.remove('open')); } return; } AU.tap(); gCall = gCall === c.dataset.pt ? '' : c.dataset.pt; $$('#gRobFig .callout').forEach(x => x.classList.toggle('open', x.dataset.pt === gCall)); });

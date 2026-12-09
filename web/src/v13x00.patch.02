@@ -1,0 +1,261 @@
+#hand .card.r-b::after,#hand .card.r-r::after,#hand .card.r-o::after{content:'';position:absolute;left:30%;right:30%;bottom:3px;height:3px;border-radius:2px;background:var(--rc)}
+#hand .card.r-b{--rc:#5aa7ff}#hand .card.r-r{--rc:#ff5a5a}#hand .card.r-o{--rc:#ffd34a}
+#hand .card.poor{filter:saturate(.25) brightness(.6)}
+#hand .card.armed{transform:translateY(-10px);box-shadow:0 0 0 2px var(--t),0 0 24px -2px var(--t);outline:none}
+/* módulos como botones */
+.modrow{gap:8px}
+.modb{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.modb .mgl{grid-row:1/3;width:30px;height:30px;border-radius:8px;background:var(--panel-2);display:grid;place-items:center;font-style:normal;font:700 12px var(--font-display);color:var(--fg)}
+.modb b{font:600 12px var(--font-display);letter-spacing:.04em}.modb small{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modb.rdy{border-color:var(--you);box-shadow:0 0 14px -6px var(--you)}
+/* presentación con tarjetas */
+.intro{background:radial-gradient(ellipse at 50% 50%,#141b24,var(--bg) 70%)}
+.intro .a,.intro .b{position:relative;display:grid;grid-template-columns:52px 1fr;align-items:end;gap:12px;width:min(340px,88vw);height:min(30vh,250px);padding:14px;border:2px solid var(--rc);border-left-width:2px;border-radius:20px 6px 20px 6px;background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 30%,var(--bg)),var(--bg) 75%);box-shadow:0 0 30px -8px var(--rc);overflow:hidden}
+.intro .irob{position:absolute;right:6px;top:8px;width:46%;height:86%;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--rc) 60%,transparent))}
+.intro .irob svg{width:100%;height:100%}
+.intro .bnn{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.intro .bnn b{font:700 24px/1.05 var(--font-display);letter-spacing:.04em;color:var(--fg)}
+.intro .bnn small{font:600 11px var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--rc)}
+.intro .av{position:relative;z-index:1}
+.intro .vsx{font:700 42px var(--font-display);letter-spacing:.1em;color:var(--gold);text-shadow:0 0 18px var(--gold)}
+
+/* ===== V12: rediseño del inicio del Hexx (maqueta audit/hexx.html) ===== */
+
+.lvring{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--you) var(--p,0%),#ffffff14 0);padding:3px}
+.lvring::before{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--bg)}
+.lvring>*{position:relative}
+.lvring .lvb{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:99px;background:var(--you);color:#071a1b;font:700 11px/20px var(--font-display);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.htag{font:600 12px var(--font-display);color:var(--muted);margin-left:2px}
+.ringcard .rch{display:flex;gap:12px;align-items:center}
+.ringcard .rct{flex:1;min-width:0}
+.rhex{flex:none;width:44px;height:50px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:color-mix(in srgb,var(--you) 25%,var(--panel-2));color:var(--you);font:700 15px var(--font-display)}
+.ringcard{border-color:color-mix(in srgb,var(--you) 55%,var(--line));box-shadow:0 0 24px -10px var(--you)}
+.ringcard .rrule{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:99px;background:#ffffff08;border:1px solid var(--line)}
+.ringcard .rrule i{width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a1405;display:grid;place-items:center;font:700 12px var(--font-display);font-style:normal;flex:none}
+.hxsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
+.sumc{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px 4px 14px 4px;background:var(--panel);border:1px solid var(--line);color:var(--fg)}
+.sumc i{width:30px;height:30px;flex:none;display:grid;place-items:center}.sumc svg{width:26px;height:26px;fill:none;stroke:var(--you);stroke-width:1.8;stroke-linejoin:round}
+.sumc.rm svg{stroke:#5aa7ff}.sumc.hot{border-color:var(--gold);box-shadow:0 0 16px -8px var(--gold)}
+.sumc span{display:flex;flex-direction:column;min-width:0}.sumc b{font:700 13px var(--font-display);letter-spacing:.02em}.sumc small{font-size:11px;color:var(--muted)}
+.hxact .teamb{display:none}.hxact .seekb{flex:1}
+.ringmap svg{width:min(210px,56vw,25vh)}.cyc{margin-bottom:0}
+.ringcard{padding:12px 14px}.ringcard .rrule{margin:8px 0 4px;font-size:13px;padding:4px 10px 4px 4px}.ringcard .rest{font-size:12px;margin:2px 0 6px}
+.ringcard .rch b{font-size:20px}
+.hxsum{margin-top:8px}.sumc{padding:7px 10px}.sumc b{font-size:12px;white-space:nowrap}.ringcard .rrule{display:flex}.ringcard .rest{display:none}
+.hxact{margin-top:10px}
+
+/* ===== V12: rediseño del garaje (maqueta audit/garaje.html) ===== */
+#gHand .hs,#gCards .ctile{--tc:var(--t);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-height:112px;padding:12px 3px 7px;border-radius:12px;background:linear-gradient(180deg,#1f2833,#141a22);border:1.5px solid var(--t);box-shadow:inset 0 0 14px -6px var(--t),0 6px 14px -8px #000;color:var(--fg)}
+#gHand .hs .cost,#gCards .ctile .cost{position:absolute;top:-8px;left:-5px;width:23px;height:23px;border-radius:50%;font:700 12.5px/19px var(--font-display);text-align:center;background:var(--bg);border:2px solid var(--you);color:var(--fg)}
+#gHand .cico,#gCards .cico{background:none;width:auto;height:auto}
+#gHand .cico svg,#gCards .cico svg{width:22px;height:22px;stroke:var(--t)}
+#gHand .cnum,#gCards .cnum{font:700 22px/1.05 var(--font-display);color:var(--t);text-shadow:0 0 10px color-mix(in srgb,var(--t) 60%,transparent)}
+#gHand .cnum.wd,#gCards .cnum.wd{font-size:12.5px;line-height:1.7;letter-spacing:.04em}
+#gHand .cnum sup,#gCards .cnum sup{font-size:.5em;vertical-align:top}
+#gHand .hs b,#gCards .ctile b{font:600 9.5px var(--font-display);letter-spacing:.03em;text-transform:uppercase}
+#gHand .ctp,#gCards .ctp{font-style:normal;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#gCards .ctile.locked{filter:saturate(.15) brightness(.55)}
+#gCards .ctile.on{filter:brightness(.55)}
+#gCards .tagl{position:absolute;left:4px;right:4px;bottom:16px;font:700 9px var(--font-display);font-style:normal;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:2px 0;border-radius:4px;background:#000a;color:var(--fg)}
+#gCards .tagl.in{background:color-mix(in srgb,var(--you) 35%,#000);color:#dffbf9}
+#gHand .hs.r-b::after,#gHand .hs.r-r::after,#gCards .ctile.r-b::after,#gCards .ctile.r-r::after{content:'';position:absolute;left:30%;right:30%;bottom:4px;height:3px;border-radius:2px;background:var(--rc)}
+#gHand .hs.r-b,#gCards .ctile.r-b{--rc:#5aa7ff}#gHand .hs.r-r,#gCards .ctile.r-r{--rc:#ff5a5a}
+.gavg{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.gavg .tb{flex:1;display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--panel-2)}.gavg .tb i{display:block}
+.gavg b{font:700 16px var(--font-display)}.gavg small{font-size:11.5px;color:var(--muted)}
+/* elegir robot: hexágonos en fila */
+#gPick .gsw{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#gPick .pk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;background:none;border:0;min-width:0}
+#gPick .pk .mini{width:46px;height:52px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--panel-2);padding:4px}
+#gPick .pk.on .mini{background:color-mix(in srgb,var(--c) 35%,var(--panel-2));box-shadow:none;outline:none}
+#gPick .pk.on{filter:drop-shadow(0 0 8px var(--c))}
+#gPick .pk b{font:600 10px var(--font-display);letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gPick .pk .mini svg{width:100%;height:100%}
+#gPick .pk small{font-size:9px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#gPick .pk.lk .mini{filter:grayscale(1) brightness(.5)}
+/* pestañas */
+#gTabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:none;border:0;padding:0}
+#gTabs button{border-radius:12px;border:1px solid var(--line);background:var(--panel);font:600 12px var(--font-display);letter-spacing:.08em;text-transform:uppercase;padding:10px 4px;color:var(--muted)}
+#gTabs button[aria-selected=true]{background:color-mix(in srgb,var(--you) 18%,var(--panel));border-color:var(--you);color:var(--fg)}
+
+/* ===== V12: perfil como tarjeta de jugador grande (maqueta audit/hexx.html) ===== */
+.phero.pcard2{padding:96px 14px 14px;min-height:220px;border-width:2px;border-radius:22px 6px 22px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,var(--bg)) 0,color-mix(in srgb,var(--c) 10%,var(--panel)) 46%,var(--panel) 100%)}
+.phero.pcard2 .profrob{top:8px;right:14px;width:104px;height:120px}
+.phero.pcard2::before{content:'';position:absolute;left:0;right:0;top:56px;height:40px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c) 8%,transparent));clip-path:polygon(0 100%,14% 30%,22% 60%,34% 10%,48% 70%,60% 40%,72% 80%,100% 50%,100% 100%);opacity:.9}
+.phero.pcard2 .profav{width:80px;height:70px}
+
+/* ===== V12: garaje · pestaña Robot con módulos señalados ===== */
+.grobfig{position:relative;height:300px;margin:6px 0 10px}
+.grobfig .grf{position:absolute;left:50%;top:10px;width:180px;height:210px;transform:translateX(-50%);filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 35%,transparent))}
+.grobfig .grf svg{width:100%;height:100%}
+.grobfig .callout{position:absolute;display:flex;gap:8px;align-items:center;padding:6px 10px 6px 6px;border-radius:12px;background:var(--panel);border:1px solid var(--line);max-width:47%}
+.grobfig .callout i{width:28px;height:28px;flex:none;border-radius:8px;background:var(--panel-2);display:grid;place-items:center;font-style:normal;font:700 12px var(--font-display);color:var(--muted)}
+.grobfig .callout small{display:block;font:600 9px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.grobfig .callout b{display:block;font:600 12.5px var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grobfig .callout.on{border-color:var(--you);box-shadow:0 0 14px -6px var(--you)}.grobfig .callout.on i{color:var(--you)}
+.grobfig .callout:not(.on) b{color:var(--muted)}
+.grobfig .p-head{right:0;top:30px}.grobfig .p-body{left:0;top:110px}.grobfig .p-spec{right:0;top:140px}.grobfig .p-legs{left:0;top:220px}
+.grobfig .callout::after{content:'';position:absolute;top:50%;width:26px;height:1px;background:var(--line)}
+.grobfig .p-head::after,.grobfig .p-spec::after{right:100%}.grobfig .p-body::after,.grobfig .p-legs::after{left:100%}
+.grobfig .callout.on::after{background:var(--you)}
+/* módulos como filas */
+#gMods{grid-template-columns:1fr}
+#gMods .ptile.mt{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;column-gap:10px;text-align:left;padding:10px 12px;border-radius:14px}
+#gMods .ptile.mt b{grid-column:1;font:600 14px var(--font-display)}
+#gMods .ptile.mt em{grid-column:2;grid-row:1;font:700 10px var(--font-display);letter-spacing:.08em;text-transform:uppercase;font-style:normal;padding:3px 8px;border-radius:6px;background:var(--panel-2);color:var(--muted);align-self:center}
+#gMods .ptile.mt.on em{background:var(--you);color:#071a1b}
+#gMods .ptile.mt small{grid-column:1/3;color:#8ee26b;font-size:12px}#gMods .ptile.mt small.con{color:#ff9a5a}
+#sPass{margin-top:6px}
+
+/* ===== V12: mantener presionada = carta grande con información ===== */
+.holdcard{position:fixed;inset:0;z-index:19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px max(20px,env(safe-area-inset-right,0px)) 20px max(20px,env(safe-area-inset-left,0px));background:#05080cf2}
+.holdcard[hidden]{display:none}
+.hcard{position:relative;width:132px;height:188px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,#1f2833,#141a22);border:2px solid var(--t);box-shadow:0 0 34px -6px var(--t);animation:hcIn .18s ease-out}
+@keyframes hcIn{from{transform:scale(.7);opacity:0}}
+.hcard .cost{position:absolute;top:-10px;left:-8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--font-display);background:var(--bg);border:2px solid var(--you)}
+.hcard .onc{position:absolute;top:-10px;right:-8px;width:28px;height:28px}
+.hcard .hi svg{width:38px;height:38px;stroke:var(--t)}
+.hcard .hn{font:700 44px/1 var(--font-display);color:var(--t);text-shadow:0 0 14px color-mix(in srgb,var(--t) 70%,transparent)}.hcard .hn.wd{font-size:22px}
+.hcard b{font:700 14px var(--font-display);letter-spacing:.04em;text-transform:uppercase}.hcard i{font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hinfo{width:min(330px,100%);padding:12px 14px;border-radius:14px;background:rgba(22,28,36,.97);border:1px solid var(--t);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hinfo>b{font:700 13px var(--font-display);letter-spacing:.05em;color:var(--t);text-transform:uppercase}
+.hinfo p{font-size:12.5px;margin:4px 0;color:var(--fg)}
+.hinfo ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:5px}
+.hinfo li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.hinfo li i svg{width:16px;height:16px;stroke:currentColor}
+.hinfo li em{margin-left:auto;font:700 13px var(--font-display);font-style:normal}
+.hinfo li.w{color:#8ee26b}.hinfo li.l{color:#ff6b6b}.hinfo li.m{color:var(--muted)}
+.hinfo .hel{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.hclose{font:600 11px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fxlow .hcard{animation:none}
+
+/* ===== V12: tienda · ruleta por rareza y misiones con palomita ===== */
+.tierchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}
+.tierchips span{text-align:center;font:600 12px var(--font-display);padding:6px 2px;border-radius:9px;border:1px solid var(--tc);color:var(--tc);background:color-mix(in srgb,var(--tc) 10%,transparent)}
+.mis .mhx.mck{width:30px;height:30px;border-radius:50%;clip-path:none;border:2px solid var(--line);background:transparent;display:grid;place-items:center}
+.mis.done .mhx.mck{background:var(--you);border-color:var(--you)}
+.mis .mhx.mck svg{width:18px;height:18px;fill:none;stroke:#071a1b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== V12: perfil · récords, logros y colección ===== */
+.precs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prc{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px}.prc b{font:700 15px var(--font-display)}
+.plog{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+.plog .lg{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.plog .lg svg{width:46px;height:50px}.plog .lg polygon{fill:var(--panel);stroke:var(--line);stroke-width:1.6}.plog .lg path{fill:var(--line)}
+.plog .lg.ok polygon{fill:color-mix(in srgb,var(--lc) 14%,var(--panel));stroke:var(--lc)}.plog .lg.ok svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--lc) 60%,transparent))}.plog .lg.ok path{fill:var(--lc)}
+.plog small{font-size:10.5px;line-height:1.2;color:var(--muted)}.plog .lg.ok small{color:var(--fg)}
+.pcol{display:grid;gap:8px}
+.pcr{display:grid;grid-template-columns:84px 1fr 48px;align-items:center;gap:10px;font-size:13px}
+.pcr i{height:8px;border-radius:5px;background:var(--panel-2);overflow:hidden}.pcr s{display:block;height:100%;background:#c08bff;border-radius:5px}
+.pcr b{text-align:right;font:600 12px var(--font-display);color:var(--muted)}
+
+/* ===== V12: pantallas bajas (menos de 800 px de alto) ===== */
+@media (max-height: 800px) {
+  #duelView .top{padding-top:4px;padding-bottom:2px;min-height:0}
+  #duelView .top .icon-btn{width:36px;height:36px}
+  .battle{height:334px}
+  .battle .fighter{padding:6px 10px;border-radius:14px}
+  .battle .stats{row-gap:2px}
+  .battle .hprow .bar{height:9px}.battle .hprow .num{font-size:19px}
+  .battle .who .tag{font-size:12px}
+  .battle .stg .rob{width:88px;height:102px}
+  .battle .stg.foe{top:78px}.battle .stg.you{top:150px}
+  .battle .slotcol{top:90px}.battle .vs2{top:122px}
+  .pcard{width:62px;height:84px}.pcard.face svg{width:22px;height:22px}.pcard .fnum{font-size:20px}
+  #hand .card{min-height:104px;padding-top:10px}
+  #hand .card .cico svg{width:22px;height:22px}
+  #hand .card .cnum{font-size:21px}#hand .card .ctp{display:none}
+  .msg{min-height:2.4em;margin:2px auto}.rule{display:none}
+  .modb{padding:4px 6px}.modb .mgl{width:26px;height:26px}
+  #overBtn{min-height:38px;padding:6px}
+  .ringmap svg{width:min(190px,50vw,24vh)}
+}
+@media (max-height: 690px) {
+  .battle{height:300px}
+  .battle .stg .rob{width:76px;height:88px}
+  .battle .stg.foe{top:72px}.battle .stg.you{top:134px}
+  .battle .slotcol{top:80px}.battle .vs2{top:108px}
+  .battle .enrow .lbl{display:none}
+  #hand .card{min-height:92px}#hand .card b{font-size:9px}
+}
+
+/* el botón Buscar rival siempre a la vista, arriba de la barra de abajo */
+.hxact{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6}
+.hxact .seekb{box-shadow:0 -10px 24px 4px var(--bg),0 8px 22px -10px var(--you)}
+@media (max-height: 640px) {
+  .battle{height:288px}
+  .battle .stg.you{top:126px}
+  .modb small{display:none}.modb{grid-template-rows:auto;padding:3px 6px}.modb .mgl{width:22px;height:22px;grid-row:auto}
+  #overBtn{min-height:32px;font-size:12px;padding:4px}
+  #duelView .top .icon-btn{width:32px;height:32px}
+  #hand .card{min-height:86px;padding-top:8px}#hand .card .cnum{font-size:19px}
+}
+
+/* ===== V12: información de la partida al mantener presionada ===== */
+.hcard.sm{width:96px;height:132px}.hcard.sm .hn{font-size:32px}.hcard.sm .hi svg{width:28px;height:28px}.hcard.sm b{font-size:12px}
+.hinfo .hcost{font-size:12.5px;color:var(--fg);margin:6px 0 8px}
+.hinfo .hcol{display:flex;justify-content:space-between;font:600 10px var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hinfo li span small{color:var(--muted);font-size:11px}
+.hinfo li em .g{color:#8ee26b}.hinfo li em .r{color:#ff6b6b}.hinfo .hcol .g{color:#8ee26b}.hinfo .hcol .r{color:#ff8a8a}
+.hinfo li.m{color:var(--muted)}.hinfo li.w{color:var(--fg)}.hinfo li.l{color:var(--fg)}
+.hinfo li.w i svg{stroke:#8ee26b}.hinfo li.l i svg{stroke:#ff6b6b}
+.hinfo .hsum{margin-top:8px;font-size:12.5px;color:var(--fg)}
+.hinfo .hact{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--fg)}
+.hinfo .nope2{color:#ff6b6b}
+.hinfo .hrv{margin-top:8px;font-size:12px;color:var(--muted)}
+
+/* ===== V12: duelo en una sola pantalla (sin deslizar, nada encimado) =====
+   La vista del duelo ocupa exactamente el alto de la pantalla. Arriba la barra del rival, en medio la arena
+   (robots en esquinas opuestas y cartas reveladas al centro, todo se encoge con la pantalla), abajo tu barra,
+   tu mano y los módulos. */
+#duelView:not([hidden]){position:fixed;inset:0;z-index:5;display:flex;justify-content:center;overflow:hidden;
+  padding:calc(env(safe-area-inset-top,0px) + 4px) max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(10px,env(safe-area-inset-left,0px))}
+#duelView #app{width:100%;max-width:460px;height:100%;min-height:0;display:flex;flex-direction:column;gap:5px;margin:0}
+#duelView .top{flex:none;padding:0;min-height:0}
+#duelView .top .icon-btn{width:34px;height:34px}
+#duelView .battle{flex:1 1 auto;min-height:0;height:auto!important;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;row-gap:4px}
+#duelView .battle .fighter{position:relative!important;inset:auto!important;width:auto!important;padding:6px 10px}
+#duelView #foe{grid-row:1;grid-column:1}#duelView #you{grid-row:3;grid-column:1}
+#duelView .battle .stg,#duelView .battle .slotcol,#duelView .battle .vs2{position:relative!important;inset:auto!important;grid-row:2;grid-column:1;margin:0}
+#duelView .battle .stg.foe{justify-self:end;align-self:start}
+#duelView .battle .stg.you{justify-self:start;align-self:end}
+#duelView .battle .stg .rob{height:clamp(58px,14dvh,124px);width:auto;aspect-ratio:120/140}
+#duelView .battle .slotcol{align-self:center;justify-self:center}
+#duelView .battle .slotcol.foe{transform:translateX(-44px)}#duelView .battle .slotcol.you{transform:translateX(44px)}
+#duelView .battle .vs2{align-self:center;justify-self:center;font-size:11px}
+#duelView .pcard{height:clamp(64px,11.5dvh,104px);width:auto;aspect-ratio:74/100}
+#duelView .pcard.face svg{width:clamp(16px,2.8dvh,26px);height:clamp(16px,2.8dvh,26px)}
+#duelView .pcard .fnum{font-size:clamp(15px,2.8dvh,24px)}#duelView .pcard.face b{font-size:clamp(8.5px,1.3dvh,11px)}
+#duelView .msg{flex:none;min-height:0;margin:0 auto;font-size:13px;line-height:1.3;max-height:2.6em;overflow:hidden}
+#duelView .rule{flex:none;min-height:0;margin:0}
+#duelView .controls{flex:none;gap:5px}
+#duelView #hand .card{min-height:0;height:clamp(78px,14dvh,128px);padding-top:clamp(6px,1.2dvh,12px)}
+#duelView #hand .card .cnum{font-size:clamp(17px,3dvh,25px)}#duelView #hand .card .cnum.wd{font-size:clamp(10.5px,1.8dvh,14px)}
+#duelView #hand .card .cico svg{width:clamp(16px,2.8dvh,26px);height:clamp(16px,2.8dvh,26px)}
+#duelView .armhint{position:absolute;left:50%;transform:translateX(-50%);margin:0;bottom:calc(100% + 6px);z-index:3;white-space:nowrap}
+#duelView .controls{position:relative}
+#duelView .modrow{margin:0}
+#duelView .modb small{white-space:nowrap}
+#duelView #overBtn{min-height:clamp(30px,5dvh,44px)}
+@media (max-height:700px){#duelView .battle .enrow .lbl{display:none}#duelView .modb small{display:none}#duelView #hand .card .ctp{display:none}}
+@media (max-height:600px){#duelView .battle .fighter .who{display:none}}
+.elc{position:relative}.elc .elu{position:absolute;top:2px;right:3px;font:700 9px var(--font-display);font-style:normal;color:var(--muted)}.elc .elu.full{color:#ffd34a}
+
+/* Entrenar: el botón de pelear siempre a la vista (igual que Buscar rival en el Hexx) */
+.entact{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;margin-top:12px}
+.entact .seekb{flex:1;box-shadow:0 -10px 24px 4px var(--bg),0 8px 22px -10px var(--you)}
+.entact .seekb.boss{background:linear-gradient(160deg,#ffe58a,#e0a92a);color:#2c1c00}
+#pgEnt .cmstrip{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#pgEnt .cmstrip .cmth{min-width:0}
+
+/* ===== V12: tarjeta de jugador con banner arriba (otra distribución) ===== */
+.phero.pcard2{display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;column-gap:12px!important;row-gap:6px!important;align-items:center;min-height:0!important;padding:86px 14px 14px!important;border-radius:20px 6px 20px 6px;background:var(--panel)!important}
+.phero.pcard2::before{content:'';position:absolute;left:0;right:0;top:0;height:74px;clip-path:none;opacity:1;background:radial-gradient(ellipse 60% 120% at 78% 100%,color-mix(in srgb,var(--c) 55%,transparent),transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--c) 32%,#0c1117),#0c1117 85%);border-bottom:1px solid color-mix(in srgb,var(--c) 45%,var(--line))}
+.phero.pcard2::after{display:none}
+.phero.pcard2 .profav{grid-column:1;grid-row:1/3;width:76px!important;height:66px!important;margin-top:-44px;align-self:start}
+.phero.pcard2 .field.pname{grid-column:2;grid-row:1;padding-right:92px;font-size:20px;align-self:end}
+.phero.pcard2>small{grid-column:2;grid-row:2;padding-right:92px;align-self:start;margin:0}
+.phero.pcard2 .plv{grid-column:1/3;grid-row:3;max-width:none;margin:4px 0 0}
+.phero.pcard2 .ptag{grid-column:1/3;grid-row:4;margin:2px 0 0}
+.phero.pcard2 .profrob{top:6px!important;right:12px!important;width:92px!important;height:108px!important}
+
+/* ===== V12: fondo del Hexx (vetas de mineral y cristales), en lugar del panal ===== */
+body{background:transparent!important}
