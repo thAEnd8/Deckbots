@@ -10,7 +10,7 @@ Juego de cartas y duelos de robots. Es un solo HTML empaquetado como app con Cap
 - `scripts/patch-android.mjs`: ajusta el proyecto Android (vertical, ícono, pantalla de carga, versión, firma, ícono de notificaciones, sin alarmas exactas).
 - `capacitor.config.json`: nombre de la app (Deckbots), identificador de pruebas (`com.thaend.litopulso`) y ícono de notificaciones.
 - `play.json`: identificador de la tienda (`com.thaend.deckbots`). No se puede cambiar después de subir la app a Google Play.
-- `res/debug.keystore.b64`: firma fija de **pruebas**, para que cada APK nuevo se instale encima del anterior. No sirve para la tienda.
+- Firma: desde la V13 el APK se firma con una llave privada que vive en los secretos de GitHub (`DECKBOTS_APK_KEYSTORE` y `DECKBOTS_APK_PASS`). Ya no hay llave en el repo. Guarda el archivo .jks y su contraseña fuera del repo: sin ellos no se puede volver a actualizar la app encima.
 
 ## Compilaciones (GitHub Actions)
 
