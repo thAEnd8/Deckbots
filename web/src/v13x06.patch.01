@@ -1,0 +1,21 @@
+@@ 160 161 1
+.pips span { flex: 1; min-width: 0; height: 8px; border-radius: 2px; background: var(--stone-2); transition: background-color .25s; }
+@@ 1418 1418 1
+.battle .enrow{min-width:0}.battle .pips:not(.sc){flex:1;min-width:0}.battle .pips:not(.sc) span{flex:1 1 0;width:auto;max-width:9px;min-width:3px}   /* V13.1: caben 15 de energía */
+@@ 2080 2081 1
+    <p class="hxver"><span class="rec"></span> · v13.1</p>
+@@ 2353 2354 1
+    <p class="sub"><b>Energía:</b> empiezas con la de tu robot, recuperas 2 por turno (máximo 15) y 1 extra si tu Defensa o Desvío aciertan. Si en un turno nadie recibe daño, los dos ganan energía extra: +1, y +2 y +3 si se repite seguido. Nunca empiezas un turno con menos de 2, y si llevas 3 turnos seguidos empezando con 2, el tercero empiezas con 3.</p>
+@@ 2472 2473 1
+const CFG = { hp: 100, energy: 5, maxEnergy: 15, regen: 2, bonus: 1, maxTurns: 30, scMax: 5, overDmg: 45, overMin: 20, overGuard: 0.7, overKeep: 2, chgTap: 3, chgMax: 15, chgNetTap: 1, chgNetMax: 10, chgBot: { easy: 4, normal: 8, hard: 12 }, handSize: 5, passiveSlots: 2, enFloor: 2, lowBoost: true };
+@@ 3013 3015 4
+  // V13.1: si nadie recibe daño, los dos ganan energía extra: +1, +2 y +3 si siguen seguidos (rompe los duelos estancados)
+  const still = r.toYou === 0 && r.toFoe === 0; r.stall = still ? Math.min(3, (g.still | 0) + 1) : 0; g.still = still ? (g.still | 0) + 1 : 0;
+  y.en = Math.min(CFG.maxEnergy, y.en + Math.max(0, (pc.noRegen ? 0 : y.regen) - (y.chill > 0 ? 1 : 0)) + r.bonusYou + (still ? y.idle : 0) + r.stall);
+  f.en = Math.min(CFG.maxEnergy, f.en + Math.max(0, (bc.noRegen ? 0 : f.regen) - (f.chill > 0 ? 1 : 0)) + r.bonusFoe + (still ? f.idle : 0) + r.stall);
+@@ 4183 4183 1
+  if (r.stall) { floatTxt('you', '+' + r.stall + ' energía', 'nrg', 0, 520); floatTxt('foe', '+' + r.stall + ' energía', 'nrg', 0, 520); }
+@@ 4204 4204 1
+  if (r.stall) t += ' Nadie recibió daño: los dos ganan +' + r.stall + ' de energía' + (r.stall < 3 ? ' (sube si se repite).' : '.');
+@@ 6157 6158 1
+const VER = 17;   // V13.1: energía máxima 15 y energía extra en turnos sin daño (solo juegan entre sí teléfonos con la V13.1)
