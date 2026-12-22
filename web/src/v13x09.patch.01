@@ -1,0 +1,43 @@
+@@ 2531 2532 1
+  core:     { robot: 'petreo',  name: 'Lectura', short: 'Lectura', readBoost: 6, text: 'Si el rival juega el mismo tipo de carta 2 turnos seguidos, tu siguiente golpe hace +6.' },   // V13.1: antes Núcleo eficiente
+@@ 2678 2678 1
+  if (d > 0 && atkF && atkF.rb && att.type !== 'over') d += atkF.rb;   // Lectura (V13.1)
+@@ 2956 2957 1
+  return { trait: r.trait || '', cuts: 0, robot: b.robot, hp, maxHp: hp, en: Math.max(0, Math.min(CFG.maxEnergy, r.en + sum('start'))), sc: 0, hand: b.cards.map(id => CARDS[id]), passives: b.passives.slice(), mods: (b.mods || []).slice(), regen: Math.max(0, CFG.regen + sum('regen')), idle: sum('idle'), bonus: Math.max(CFG.bonus, ...P.map(p => p.def || 0)) + M.reduce((t, p) => t + (p.bonus || 0), 0), fury: sum('fury'), edge: sum('edge'), overAdd: sum('overAdd'), takeAtk: sum('takeAtk'), refAdd: sum('refAdd'), dr: sum('dr'), leak: sum('leak'), adaptAdd: sum('adaptAdd'), hardAdd: sum('hardAdd'), overRed: sum('overRed'), lightAdd: sum('lightAdd'), defBoost: sum('defBoost'), readBoost: sum('readBoost'), atkDmg: sum('atkDmg'), nb: 0, lightCost: sum('lightCost'), hardStep: sum('hardStep'), skillDisc: sum('skillDisc'), healHit: sum('healHit'), healEn: sum('healEn'), idleHeal: sum('idleHeal'), cutMax: sum('cutMax'), overCut: sum('overCut'), dodgeCut: sum('dodgeCut'), lowEn: sum('lowEn'), dotAdd: sum('dotAdd'), healAdd: sum('healAdd'), cut0: sum('cut0'), steal: sum('steal'), healSteal: sum('healSteal'), el: cleanEl(b), burn: 0, chill: 0, pzn: 0, pzt: 0, armor: 0, cmb: null, dot: 0 };
+@@ 3049 3049 2
+  // V13.1 Lectura: si el rival repite tipo de carta, tu siguiente golpe hace +6 (se gasta al pegar)
+  for (const [me, oh, hit, k] of [[y, g.histFoe, r.toFoe, 'readYou'], [f, g.hist, r.toYou, 'readFoe']]) { if (!me.readBoost) continue; if (me.rb && hit > 0) me.rb = 0; const n = oh.length; if (n >= 2 && oh[n - 1] === oh[n - 2] && oh[n - 1] !== 'over' && !me.rb) { me.rb = me.readBoost; r[k] = 1; } }
+@@ 3465 3466 1
+  core:    { pro: 'Castiga al rival que repite: fíjate en lo que juega.', con: 'Si el rival siempre cambia de carta, no se activa.' },
+@@ 4128 4129 1
+  if (GUIDE.on && !guideOk(card)) { guideNudge(card); return; }
+@@ 4191 4191 2
+  if (r.readYou) floatTxt('you', '¡Lectura! +' + G.you.rb, 'el', 0, 640);
+  if (r.readFoe) floatTxt('foe', '¡Lectura! +' + G.foe.rb, 'el', 0, 640);
+@@ 7039 7044 6
+  // V13.1: el tutorial enseña a adivinar al rival (la pulsera da la pista y tú eliges); ya no dice qué carta tocar
+  { you: 'atk', foe: 'dodge', say: 'Es como piedra, papel o tijera con robots: tú y tu rival eligen al mismo tiempo y gana quien adivine al otro. Tu pulsera detecta que el rival va a esquivar (Desvío). ¿Qué carta le gana?' },
+  { you: 'guard', foe: 'atk', say: '¡Le leíste la mente! El Ataque le gana al Desvío. Ahora tu pulsera detecta que el rival va a atacar. ¿Qué carta frena un Ataque?' },
+  { you: 'skill', foe: 'guard', say: 'La Defensa frena el Ataque y te da energía extra. Ahora el rival se va a cubrir con Defensa. ¿Qué carta rompe una Defensa? (El número de la carta es su costo de energía.)' },
+  { you: 'dodge', foe: 'skill', say: 'La Habilidad rompe la Defensa. Ahora viene una Habilidad del rival, que pega fuerte. ¿Qué carta la evita?' },
+  { you: 'atk', foe: 'dodge', say: 'El Desvío evita la Habilidad. Cada vez que aciertas sube tu racha. El rival va a esquivar otra vez. ¿Qué le gana?' },
+@@ 7049 7050 1
+  GUIDE = { on: true, i: 0, miss: 0 };
+@@ 7065 7068 4
+  $$('.hl').forEach(e => e.classList.remove('hl')); $$('.gdim').forEach(e => e.classList.remove('gdim'));
+  if (GUIDE.turn !== G.turn) { GUIDE.turn = G.turn; GUIDE.miss = 0; }
+  const el = guideEl(st);
+  if (st.you === 'over' || GUIDE.miss >= 2) { $$('#hand .card, #overBtn').forEach(e => e.classList.add('gdim')); if (el) { el.classList.remove('gdim'); el.classList.add('hl'); } }   // a los 2 fallos te muestra la respuesta
+@@ 7069 7070 1
+  $('#tutT').textContent = GUIDE.why || st.say; GUIDE.why = '';
+@@ 7083 7084 10
+function guideNudge(card) {
+  const st = guideCur(); buzz(25);
+  if (card && st.you !== 'over') {   // V13.1: explica por qué esa carta pierde y deja intentar otra vez
+    const ft = CARDS[st.foe].type, ok = CARDS[st.you];
+    GUIDE.miss = (GUIDE.miss | 0) + 1;
+    GUIDE.why = 'Con ' + card.name + ' (' + TYPE_NAME[card.type] + ') no le ganas a su ' + TYPE_NAME[ft] + '. ' + (GUIDE.miss >= 2 ? 'Lo que le gana es ' + ok.name + ' (' + TYPE_NAME[ok.type] + '): toca esa carta.' : 'Piensa qué le gana a un ' + TYPE_NAME[ft] + ' e intenta otra vez.');
+    guideStep(); return;
+  }
+  const el = guideEl(st); if (el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
+}
