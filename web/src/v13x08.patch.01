@@ -1,0 +1,34 @@
+@@ 4586 4587 1
+const saveName = () => { const v = $('#profName').value.trim().slice(0, 14); if (v === pname) return; if (v && !nameFree(v)) { $('#profName').value = pname; $('#profNameMsg').textContent = nameOk(v) ? 'Elige un nombre tuyo: así te reconocen en el Hexx.' : NAME_NO; $('#profNameMsg').classList.add('bad'); return; } $('#profNameMsg').textContent = 'Toca el nombre para cambiarlo'; $('#profNameMsg').classList.remove('bad'); if (v) pname = v; try { localStorage.setItem('duelo-name', pname); } catch (e) {} if (SVC.on) { SV.regOk = false; svReady().then(() => { try { renderProfile(); svAcct(); } catch (e) {} }); } };
+@@ 5893 5895 4
+  if (hasName()) return false;
+  $('#pvp').hidden = true;
+  if (nameOk(pname)) { introStart('name'); return true; }   // V13.1: aún sin nombre: P.I.D. lo pide
+  goPage('prof'); const m = $('#profNameMsg'); m.textContent = 'Tu nombre no se permite en línea. Cámbialo aquí para jugar.'; m.classList.add('bad'); return true;
+@@ 6447 6447 2
+function nameFree(v) { return !!v && v.trim().toLowerCase() !== 'jugador' && nameOk(v); }
+function hasName() { return nameFree(pname); }   // V13.1: sin nombre elegido no se crea cuenta en el servidor
+@@ 6451 6452 2
+  if (!hasName()) throw new Error('sin nombre');
+  return svKeep(await svFetch('/auth/v1/signup', { data: {} }));   // cuenta anónima de este teléfono (solo ya con nombre)
+@@ 6468 6469 1
+  if (!SVC.on || !hasName()) return Promise.resolve(false);
+@@ 6531 6531 1
+  if (!hasName()) { introStart('name', () => { if (hasName()) svGate(go); }); return; }
+@@ 6544 6545 1
+async function rkOpen() { AU.tap(); if (SVC.on && !hasName()) { introStart('name', () => { if (hasName()) rkOpen(); }); return; } rkTab = 'all'; $('#rkSheet').hidden = false; rkRender(); }
+@@ 7100 7102 1
+  const named = hasName();   // V13.1: el nombre ya se pide al inicio; esto solo queda para quien venía sin nombre
+@@ 7143 7144 1
+  if (mode === 'name') { $('#com .cpage').hidden = true; $('#comArm').hidden = true; $('#comSay').innerHTML = 'Soy <b>P.I.D.</b> Para jugar en el Hexx necesitas un nombre. ¿Cómo te llamas?'; }
+@@ 7151 7152 2
+    if (mode !== 'name' && hasName()) { setTimeout(() => introEnd(true), 1200); return; }   // V13.1: sin nombre, P.I.D. lo pide aquí mismo
+    $('#comSkip').hidden = true;   // el nombre no se salta
+@@ 7160 7161 3
+    if (!nameFree(v)) { $('#comSay').innerHTML = 'Elige un nombre tuyo: así te reconocen en el Hexx.'; return; }
+    pname = v; try { localStorage.setItem('duelo-name', pname); localStorage.setItem('lito-named', '1'); } catch (e) {}
+    setTimeout(() => { svBoot().catch(() => {}); }, 300);   // V13.1: con el nombre ya elegido se crea la cuenta y se registra
+@@ 7170 7171 1
+  $('#comSkip').addEventListener('click', () => { AU.tap(); if (!INTRO.lit) { lightUp(); return; } if (hasName()) introEnd(false); });
+@@ 7176 7177 1
+  if (INTRO.mode === 'name') { renderHome(); if (INTRO.done) setTimeout(INTRO.done, 300); return; }

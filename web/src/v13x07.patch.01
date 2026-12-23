@@ -1,0 +1,8 @@
+@@ 2796 2797 1
+            over: 0.50, blunder: 0.12, foolish: 0,   trust: 0.2,  explore: 0.03, adapt: false, smart: false, econ: false, hp: 1, punish: 0.5 },
+@@ 2900 2900 5
+  }
+  // V13.1 (Hexx): si el jugador repite el mismo tipo de golpe, el bot se da cuenta y le contesta (atacar sin pensar no funciona)
+  if (D.punish && hist.length >= 3) {
+    const f = {}; hist.slice(-4).forEach(t => { f[t] = (f[t] || 0) + 1; }); const top = topOf(f);
+    if (f[top] >= 3 && top !== 'over' && rng() < D.punish) { const c = bestCard(opts, counterOf(top), rng, false); if (c) return done(c); }
